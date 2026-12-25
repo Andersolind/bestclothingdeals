@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { signInTestSession } from './helpers/authSession.js';
 
 const WCAG22_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -26,7 +27,8 @@ test.describe('Page Loading Spinner (Initial DOM Load & SPA Route Transitions)',
     }
   });
 
-  test('shows boot spinner until initial DOM & data finish loading, passes WCAG 2.2 AA while active, then removes it', async ({ page }) => {
+  test('shows boot spinner until initial DOM & data finish loading, passes WCAG 2.2 AA while active, then removes it', async ({ page, request }) => {
+    await signInTestSession(page, request);
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
 
@@ -68,7 +70,8 @@ test.describe('Page Loading Spinner (Initial DOM Load & SPA Route Transitions)',
     expect(errors).toEqual([]);
   });
 
-  test('displays localized route loading spinner on SPA transitions until target DOM is ready', async ({ page }) => {
+  test('displays localized route loading spinner on SPA transitions until target DOM is ready', async ({ page, request }) => {
+    await signInTestSession(page, request);
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
 
@@ -136,7 +139,8 @@ test.describe('Page Loading Spinner (Initial DOM Load & SPA Route Transitions)',
     expect(errors).toEqual([]);
   });
 
-  test('respects prefers-reduced-motion and removes loader immediately without animation errors', async ({ page }) => {
+  test('respects prefers-reduced-motion and removes loader immediately without animation errors', async ({ page, request }) => {
+    await signInTestSession(page, request);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/en-ca/deals');
     await page.locator('.vd-card').first().waitFor({ state: 'visible' });

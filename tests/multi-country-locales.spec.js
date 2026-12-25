@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { applyAndRecordPriceHistory } from '../server/src/services/priceHistoryTracker.js';
+import { signInTestSession } from './helpers/authSession.js';
 
 const WCAG22_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -42,7 +43,8 @@ test.describe('Multi-Country Expansion, Multi-Platform Feeds & Locales (CA / US 
     expect(itSug.categories.some((c) => c.href.startsWith('/it-it/'))).toBe(true);
   });
 
-  test('en-us, en-gb, pt-pt, and it-it locales render localized currency, SEO hreflang tags, boutiques, and pass WCAG 2.2 AA', async ({ page }) => {
+  test('en-us, en-gb, pt-pt, and it-it locales render localized currency, SEO hreflang tags, boutiques, and pass WCAG 2.2 AA', async ({ page, request }) => {
+    await signInTestSession(page, request);
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
 

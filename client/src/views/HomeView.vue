@@ -296,6 +296,10 @@ import SparklineSvg from '../components/SparklineSvg.vue';
 import NewsletterBand from '../components/NewsletterBand.vue';
 import AsyncPhoto from '../components/AsyncPhoto.vue';
 
+const props = defineProps({
+  backgroundPreview: { type: Boolean, default: false },
+});
+
 const app = useAppStore();
 const router = useRouter();
 
@@ -318,7 +322,7 @@ onMounted(() => {
 watch(
   () => [homeData.value, app.locale],
   () => {
-    if (!homeData.value) return;
+    if (props.backgroundPreview || !homeData.value) return;
     const loc = app.locale;
     const canonicalUrl = `${SITE_ORIGIN}/${loc}`;
     const title = app.t('seoHomeTitle');

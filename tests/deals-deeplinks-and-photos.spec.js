@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { signInTestSession } from './helpers/authSession.js';
 
 const WCAG22_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -19,6 +20,7 @@ async function waitForPageReady(page) {
 
 test.describe('Per-Photo HTTP Loader, Language-Relevant Products & Deep-Link Integrity', () => {
   test('shows per-photo loader while image HTTP promise is pending, reveals photo on resolve, and handles 404 fallback cleanly', async ({ page, request }) => {
+    await signInTestSession(page, request);
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
 
@@ -74,6 +76,7 @@ test.describe('Per-Photo HTTP Loader, Language-Relevant Products & Deep-Link Int
   });
 
   test('switching languages displays relevant local clothing deals on Home and Deals across all 6 locales', async ({ page, request }) => {
+    await signInTestSession(page, request);
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
 

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
+import { signInTestSession } from './helpers/authSession.js';
 
 const STATE_FILE = path.resolve('server/data/state.json');
 let originalStateSnapshot = null;
@@ -19,6 +20,7 @@ test.afterAll(() => {
 
 test.describe('Deep links & vendor validation flow', () => {
   test('Product page validates vendor deep links, closes popup on 404 failure, and supports verified fallback', async ({ page, request }) => {
+    await signInTestSession(page, request);
     const home = await (await request.get('/api/home?locale=en-ca')).json();
     const slug = home.dealOfTheMoment.slug;
 
@@ -81,7 +83,8 @@ test.describe('Deep links & vendor validation flow', () => {
     await fbPopup.close();
   });
 
-  test('Shops directory lists 26 Canadian boutiques and guards invalid/duplicate submissions', async ({ page }) => {
+  test('Shops directory lists 26 Canadian boutiques and guards invalid/duplicate submissions', async ({ page, request }) => {
+    await signInTestSession(page, request);
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
 

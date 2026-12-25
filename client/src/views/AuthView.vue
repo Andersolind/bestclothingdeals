@@ -1,13 +1,43 @@
 <template>
-  <div>
-    <nav class="vd-crumbs" aria-label="Breadcrumb">
+  <div :class="{ 'bb-auth-gated-wrap': gated }">
+    <nav v-if="!gated" class="vd-crumbs" aria-label="Breadcrumb">
       <span class="vd-crumbs__item">
         <RouterLink :to="`/${app.locale}`">Best Clothing Deals</RouterLink>
       </span>
       <span class="vd-crumbs__item">{{ app.user ? app.t('authAccountTitle') : app.t('authSignInTitle') }}</span>
     </nav>
 
-    <section class="vd-section bb-auth-section">
+    <!-- Compact brand, locale & theme controls when rendered as the full-site login gate -->
+    <div v-if="gated" class="bb-auth-gate__bar">
+      <BrandLogo />
+      <div class="bb-auth-gate__tools">
+        <div class="vd-toggle bb-locale-toggle" role="group" aria-label="Region and language">
+          <button type="button" :aria-pressed="app.locale === 'fr-ca'" title="Canada (Français · CAD)" @click="switchGateLocale('fr-ca')">FR</button>
+          <button type="button" :aria-pressed="app.locale === 'en-ca'" title="Canada (English · CAD)" @click="switchGateLocale('en-ca')">EN</button>
+          <button type="button" :aria-pressed="app.locale === 'en-us'" title="United States (USD)" @click="switchGateLocale('en-us')">US</button>
+          <button type="button" :aria-pressed="app.locale === 'en-gb'" title="United Kingdom (GBP)" @click="switchGateLocale('en-gb')">UK</button>
+          <button type="button" :aria-pressed="app.locale === 'pt-pt'" title="Portugal (EUR · IVA incl.)" @click="switchGateLocale('pt-pt')">PT</button>
+          <button type="button" :aria-pressed="app.locale === 'it-it'" title="Italy (EUR · IVA incl.)" @click="switchGateLocale('it-it')">IT</button>
+        </div>
+        <button
+          type="button"
+          class="vd-icon-btn bb-act-icon"
+          :aria-label="app.theme === 'dark' ? app.t('switchToLight') : app.t('switchToDark')"
+          :title="app.theme === 'dark' ? app.t('switchToLight') : app.t('switchToDark')"
+          @click="app.toggleTheme()"
+        >
+          <svg v-if="app.theme === 'dark'" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4" />
+          </svg>
+          <svg v-else width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <section class="vd-section bb-auth-section" :class="{ 'bb-auth-section--gated': gated }">
       <!-- Signed-in Member Portal Dashboard -->
       <div v-if="app.user" class="bb-auth-grid">
         <div class="vd-panel bb-auth-card" data-auth-dashboard>
@@ -691,10 +721,23 @@ import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router';
 import { useAppStore } from '../stores/app.js';
 import { api } from '../services/api.js';
+import BrandLogo from '../components/BrandLogo.vue';
+
+const props = defineProps({
+  gated: { type: Boolean, default: false },
+});
 
 const app = useAppStore();
 const route = useRoute();
 const router = useRouter();
+
+function switchGateLocale(nextLocale) {
+  if (app.locale === nextLocale) return;
+  const pathRest = /^\/(en-ca|fr-ca|en-us|en-gb|pt-pt|it-it)(\/|\?|#|$)/i.test(route.fullPath)
+    ? route.fullPath.replace(/^\/(en-ca|fr-ca|en-us|en-gb|pt-pt|it-it)/i, '')
+    : '';
+  router.push(`/${nextLocale}${pathRest}`);
+}
 
 const mode = ref('signin'); // signin | register | magic | reset
 const name = ref('');
@@ -1259,6 +1302,11 @@ onBeforeUnmount(() => {
 });
 
 onMounted(() => {
+  if (props.gated) {
+    syncSetupDefaults();
+    handleQueryToken();
+    return;
+  }
   app.runPageLoad(async () => {
     await app.fetchCurrentUser();
     syncSetupDefaults();

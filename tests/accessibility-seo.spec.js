@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { SEO_KEYWORDS } from '../server/src/config/seoKeywords.js';
+import { signInTestSession } from './helpers/authSession.js';
 
 const WCAG22_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -56,6 +57,7 @@ test.describe('Best Clothing Deals — SEO, Prerendering & WCAG 2.2 AA Complianc
   });
 
   test('verifies ClothingStore JSON-LD, canonicals, hreflang, dynamic product/FAQ/builder schemas, and noindex routes', async ({ page, request }) => {
+    await signInTestSession(page, request);
     await page.goto('/en-ca');
     await waitForRouteReady(page);
 
@@ -104,6 +106,7 @@ test.describe('Best Clothing Deals — SEO, Prerendering & WCAG 2.2 AA Complianc
   });
 
   test('passes WCAG 2.2 AA across all primary routes in BOTH dark and light themes', async ({ page, request }) => {
+    await signInTestSession(page, request);
     const home = await (await request.get('/api/home?locale=en-ca')).json();
     const slug = home.dealOfTheMoment.slug;
     const routes = [

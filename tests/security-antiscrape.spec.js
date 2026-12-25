@@ -5,6 +5,7 @@ import {
   isAllowedOrigin,
 } from '../server/src/security.js';
 import { evaluateEdgeRequest } from '../netlify/edge-functions/anti-scrape.js';
+import { signInTestSession } from './helpers/authSession.js';
 
 test.describe('Anti-Scrape, Strict CORS, Rate Limiting & Security Headers', () => {
   test('enforces strict CORS, same-origin checks, scraper UA blocking, and rate-limit headers on /api/*', async ({ request }) => {
@@ -217,6 +218,7 @@ test.describe('Anti-Scrape, Strict CORS, Rate Limiting & Security Headers', () =
   });
 
   test('serves expanded robots.txt and strict page security headers with zero CSP console errors', async ({ request, page }) => {
+    await signInTestSession(page, request);
     const robotsRes = await request.get('/robots.txt');
     expect(robotsRes.status()).toBe(200);
     const robots = await robotsRes.text();

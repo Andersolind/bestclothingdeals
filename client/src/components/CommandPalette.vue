@@ -1,6 +1,6 @@
 <template>
   <div
-    v-if="app.commandOpen"
+    v-if="app.commandOpen && app.user"
     class="bb-cmdk-layer"
     role="dialog"
     aria-modal="true"
@@ -250,6 +250,7 @@ function submitSearch() {
 }
 
 function onGlobalKeydown(e) {
+  if (!app.user) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault();
     app.commandOpen = !app.commandOpen;

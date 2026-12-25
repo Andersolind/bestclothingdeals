@@ -1,14 +1,47 @@
 <template>
   <a class="vd-skip" href="#contenu">{{ app.t('skipToContent') }}</a>
-  <LiveTicker />
-  <SiteHeader />
 
-  <main id="contenu" tabindex="-1" :aria-busy="app.pageLoading ? 'true' : undefined">
-    <RouterView />
-  </main>
+  <!-- Full store behind the auth gate (20% translucent & non-interactive while signed out) -->
+  <div
+    class="bb-gate-backdrop"
+    :class="{ 'is-locked': showAuthGateOverlay }"
+    :inert="showAuthGateOverlay ? '' : undefined"
+    :aria-hidden="showAuthGateOverlay ? 'true' : undefined"
+    data-gate-backdrop
+  >
+    <LiveTicker />
+    <SiteHeader />
 
-  <SiteFooter />
-  <CompareDock />
+    <component
+      :is="showAuthGateOverlay ? 'div' : 'main'"
+      :id="showAuthGateOverlay ? undefined : 'contenu'"
+      :tabindex="showAuthGateOverlay ? undefined : -1"
+      :aria-busy="!showAuthGateOverlay && app.pageLoading ? 'true' : undefined"
+    >
+      <HomeView v-if="showAuthGateOverlay && route.name === 'signin'" :background-preview="true" />
+      <RouterView v-else />
+    </component>
+
+    <SiteFooter />
+    <CompareDock v-if="!showAuthGateOverlay" />
+  </div>
+
+  <!-- Full-viewport Login Gate overlay shown whenever the user is not signed in -->
+  <div
+    v-if="showAuthGateOverlay"
+    class="bb-auth-gate"
+    data-auth-gate
+  >
+    <main
+      id="contenu"
+      tabindex="-1"
+      class="bb-auth-gate__shell"
+      :aria-busy="app.pageLoading ? 'true' : undefined"
+    >
+      <AuthView :gated="true" />
+    </main>
+  </div>
+
   <CommandPalette />
   <PageLoader />
 
@@ -18,7 +51,7 @@
 </template>
 
 <script setup>
-import { watch, onMounted } from 'vue';
+import { computed, watch, onMounted, onBeforeUnmount } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAppStore } from './stores/app.js';
 import { isSupportedLocale, getMarket } from './config/markets.js';
@@ -38,9 +71,32 @@ import SiteFooter from './components/SiteFooter.vue';
 import CompareDock from './components/CompareDock.vue';
 import CommandPalette from './components/CommandPalette.vue';
 import PageLoader from './components/PageLoader.vue';
+import AuthView from './views/AuthView.vue';
+import HomeView from './views/HomeView.vue';
 
 const route = useRoute();
 const app = useAppStore();
+
+const showAuthGateOverlay = computed(() => app.authLoaded && !app.user);
+
+watch(
+  showAuthGateOverlay,
+  (locked) => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.classList.toggle('is-auth-gated', locked);
+    }
+    if (locked) {
+      app.commandOpen = false;
+    }
+  },
+  { immediate: true }
+);
+
+onBeforeUnmount(() => {
+  if (typeof document !== 'undefined') {
+    document.documentElement.classList.remove('is-auth-gated');
+  }
+});
 
 const NOINDEX_ROUTES = new Set(['search', 'saved', 'alerts', 'signin']);
 
@@ -148,7 +204,6 @@ watch(
 
 onMounted(() => {
   app.applyTheme(app.theme);
-  app.fetchCurrentUser();
-  app.runPageLoad(() => app.refreshBootstrap());
+  app.runPageLoad(() => Promise.all([app.fetchCurrentUser(), app.refreshBootstrap()]));
 });
 </script>

@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { signInTestSession } from './helpers/authSession.js';
 
 const WCAG22_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -40,7 +41,8 @@ test.describe('Live Clothing Catalog & Multilingual Fashion Search', () => {
     expect(sneakerSug.total).toBeGreaterThanOrEqual(20);
   });
 
-  test('searching "hoodie" and "sneakers" in browser renders real results, query-scoped categories, and vendor fallback', async ({ page }) => {
+  test('searching "hoodie" and "sneakers" in browser renders real results, query-scoped categories, and vendor fallback', async ({ page, request }) => {
+    await signInTestSession(page, request);
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
 
@@ -63,7 +65,8 @@ test.describe('Live Clothing Catalog & Multilingual Fashion Search', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Command Palette renders trending fashion queries, category shortcuts, and passes WCAG 2.2 AA', async ({ page }) => {
+  test('Command Palette renders trending fashion queries, category shortcuts, and passes WCAG 2.2 AA', async ({ page, request }) => {
+    await signInTestSession(page, request);
     await page.goto('/en-ca');
     await page.locator('main h1').waitFor({ state: 'visible' });
 

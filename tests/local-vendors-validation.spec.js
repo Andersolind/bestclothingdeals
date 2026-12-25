@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { signInTestSession } from './helpers/authSession.js';
 
 const WCAG22_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -19,6 +20,7 @@ async function waitForPageReady(page) {
 
 test.describe('Local Boutiques by Language Switch & Structural Validation', () => {
   test('switching languages on Home displays all local boutiques with valid metadata and WCAG 2.2 AA compliance', async ({ page, request }) => {
+    await signInTestSession(page, request);
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
 
@@ -56,6 +58,7 @@ test.describe('Local Boutiques by Language Switch & Structural Validation', () =
   });
 
   test('switching languages on Shops directory resets to all local boutiques and opens valid shop detail banners', async ({ page, request }) => {
+    await signInTestSession(page, request);
     const expectedByCountry = {};
     for (const country of ['CA', 'US', 'GB', 'PT', 'IT']) {
       expectedByCountry[country] = (await (await request.get(`/api/shops?country=${country}`)).json()).shops;

@@ -563,4 +563,73 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
 
     expect(errors).toEqual([]);
   });
+
+  test('Full-site auth gate requires sign-in on all routes and shows a 20% translucent non-interactive background until authenticated', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const email = `gate-shopper-${Date.now()}@example.ca`;
+
+    // 1. Visiting /en-ca/deals while signed out triggers the Auth Gate overlay
+    await page.goto('/en-ca/deals');
+    const gate = page.locator('[data-auth-gate]');
+    const backdrop = page.locator('[data-gate-backdrop]');
+    await expect(gate).toBeVisible();
+    await expect(backdrop).toHaveAttribute('aria-hidden', 'true');
+    await expect(backdrop).toHaveAttribute('inert', '');
+
+    const backdropStyles = await backdrop.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return {
+        opacity: Number(parseFloat(cs.opacity).toFixed(2)),
+        pointerEvents: cs.pointerEvents,
+        overflow: cs.overflow,
+      };
+    });
+    expect(backdropStyles.opacity).toBeCloseTo(0.2, 2);
+    expect(backdropStyles.pointerEvents).toBe('none');
+
+    // Ctrl+K cannot open Command Palette while signed out
+    await page.keyboard.press('Control+k');
+    await expect(page.locator('.bb-cmdk-layer')).toHaveCount(0);
+
+    // WCAG 2.2 AA compliance on Auth Gate in both Dark and Light themes
+    const gateDarkAxe = await new AxeBuilder({ page }).withTags(WCAG22_TAGS).analyze();
+    expect(gateDarkAxe.violations, 'WCAG violations on Auth Gate [dark]').toEqual([]);
+
+    await gate.locator('.bb-auth-gate__bar .bb-act-icon[aria-label*="light" i]').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await page.waitForTimeout(250);
+    const gateLightAxe = await new AxeBuilder({ page }).withTags(WCAG22_TAGS).analyze();
+    expect(gateLightAxe.violations, 'WCAG violations on Auth Gate [light]').toEqual([]);
+
+    // 2. Register with default 2-way auth directly inside the Auth Gate on /en-ca/deals
+    await gate.locator('[data-auth-tab="register"]').click();
+    await gate.locator('#auth-reg-name').fill('Gate Tester');
+    await gate.locator('#auth-reg-email').fill(email);
+    await gate.locator('#auth-reg-password').fill('GateSecret2026!');
+    await gate.locator('[data-auth-submit="register"]').click();
+
+    await expect(gate.locator('[data-auth-2fa-challenge]')).toBeVisible();
+    const code = (await gate.locator('[data-dev-code]').textContent())?.trim() || '';
+    expect(code).toMatch(/^\d{6}$/);
+    await gate.locator('#auth-2fa-code').fill(code);
+    await gate.locator('[data-auth-submit="2fa-verify"]').click();
+
+    // 3. Gate dissolves cleanly and unlocks /en-ca/deals at 100% opacity
+    await expect(gate).toHaveCount(0);
+    await expect(backdrop).not.toHaveAttribute('aria-hidden', 'true');
+    const unlockedOpacity = await backdrop.evaluate((el) => Number(parseFloat(getComputedStyle(el).opacity).toFixed(2)));
+    expect(unlockedOpacity).toBe(1);
+    await expect(page).toHaveURL(/\/en-ca\/deals$/);
+    await expect(page.locator('.vd-card').first()).toBeVisible();
+
+    // 4. Signing out immediately re-locks the site behind the 20% translucent Auth Gate
+    await page.goto('/en-ca/signin');
+    await expect(page.locator('[data-auth-dashboard]')).toBeVisible();
+    await page.locator('[data-auth-logout]').click();
+    await expect(page.locator('[data-auth-gate]')).toBeVisible();
+    await expect(backdrop).toHaveAttribute('aria-hidden', 'true');
+
+    expect(errors).toEqual([]);
+  });
 });

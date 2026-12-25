@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { signInTestSession } from './helpers/authSession.js';
 
 const WCAG22_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -10,7 +11,8 @@ async function waitForDealsReady(page) {
 }
 
 test.describe('Instant Catalog & Home Filters (onchange + Active Filter Button)', () => {
-  test('activates Filters button and filters catalog instantly on every onchange option', async ({ page }) => {
+  test('activates Filters button and filters catalog instantly on every onchange option', async ({ page, request }) => {
+    await signInTestSession(page, request);
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
 
@@ -108,7 +110,8 @@ test.describe('Instant Catalog & Home Filters (onchange + Active Filter Button)'
     expect(errors).toEqual([]);
   });
 
-  test('mobile (390x844): full-screen Filters sheet has circular Close X, Search size, Gender, live count button, and WCAG 2.2 AA', async ({ page }) => {
+  test('mobile (390x844): full-screen Filters sheet has circular Close X, Search size, Gender, live count button, and WCAG 2.2 AA', async ({ page, request }) => {
+    await signInTestSession(page, request);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/en-ca/deals');
     await waitForDealsReady(page);

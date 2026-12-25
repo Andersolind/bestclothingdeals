@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { signInTestSession } from './helpers/authSession.js';
 
 const WCAG22_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -16,6 +17,7 @@ async function assertNoHorizontalOverflow(page, label) {
 
 test.describe('Responsive Layout Verification (Mobile, Tablet & Desktop)', () => {
   test('Mobile (360x800 & 390x844): zero overflow, crisp 2-row header, collapsible filters, and WCAG 2.2 AA', async ({ page, request }) => {
+    await signInTestSession(page, request);
     const home = await (await request.get('/api/home?locale=en-ca')).json();
     const slugs = (home.allCatalogPreview || []).slice(0, 2).map((p) => p.slug);
     const sampleSlug = home.dealOfTheMoment.slug;
@@ -73,6 +75,7 @@ test.describe('Responsive Layout Verification (Mobile, Tablet & Desktop)', () =>
   });
 
   test('Tablet (768x1024 & 1024x768): single-row header, zero overflow across key routes', async ({ page, request }) => {
+    await signInTestSession(page, request);
     const home = await (await request.get('/api/home?locale=en-ca')).json();
     const sampleSlug = home.dealOfTheMoment.slug;
     for (const vp of [
@@ -91,7 +94,8 @@ test.describe('Responsive Layout Verification (Mobile, Tablet & Desktop)', () =>
     }
   });
 
-  test('Desktop (1280x800 & 1440x900): full single-row header with zero overflow, sidebar always visible', async ({ page }) => {
+  test('Desktop (1280x800 & 1440x900): full single-row header with zero overflow, sidebar always visible', async ({ page, request }) => {
+    await signInTestSession(page, request);
     for (const vp of [
       { width: 1280, height: 800 },
       { width: 1440, height: 900 },
