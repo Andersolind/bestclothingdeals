@@ -28,11 +28,11 @@ export const PAGE_SECURITY_HEADERS = {
   'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
   'Content-Security-Policy': [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline'",
+    "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://plausible.io",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com data:",
     "img-src 'self' https: data: blob:",
-    "connect-src 'self'",
+    "connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://plausible.io",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -227,6 +227,26 @@ export function evaluateApiSecurity({
   // Always allow health checks
   if (cleanPath === '/health' && upperMethod === 'GET') {
     return { allowed: true, status: 200, headers: baseHeaders };
+  }
+
+  // Signed Resend webhooks and RFC 8058 one-click email unsubscribes arrive server-to-server without browser Origin/Referer headers;
+  // authenticity is cryptographically enforced via Svix HMAC or signed JWT inside the route handlers.
+  if (
+    (cleanPath === '/webhooks/resend' && upperMethod === 'POST') ||
+    (cleanPath === '/newsletter/unsubscribe' && upperMethod === 'POST')
+  ) {
+    const ip = extractClientIp(headers, remoteIp);
+    const rl = rateLimiter({ ip, tier: 'read' });
+    const mergedHeaders = { ...baseHeaders, ...rl.headers };
+    if (!rl.allowed) {
+      return {
+        allowed: false,
+        status: 429,
+        headers: mergedHeaders,
+        body: { error: 'Too many webhook requests.', retryAfter: rl.retryAfter },
+      };
+    }
+    return { allowed: true, status: 200, headers: mergedHeaders };
   }
 
   // 1. Strict CORS origin check (rejects disallowed third-party Origin headers, including OPTIONS preflight)

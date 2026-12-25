@@ -3,7 +3,10 @@ import { createPinia } from 'pinia';
 import App from './App.vue';
 import router from './router/index.js';
 import { useAppStore } from './stores/app.js';
+import { initAnalytics } from './utils/analytics.js';
 import './styles/design-system.css';
+
+initAnalytics();
 
 const app = createApp(App);
 const pinia = createPinia();

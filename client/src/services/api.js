@@ -78,8 +78,27 @@ export const api = {
   deleteAlert: (id) =>
     request(`/alerts/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   runNightlyScan: () => request('/alerts/scan', { method: 'POST' }),
-  subscribeNewsletter: (email, locale) =>
-    request('/newsletter', { method: 'POST', body: JSON.stringify({ email, locale }) }),
+  subscribeNewsletter: (emailOrPayload, locale) => {
+    const body =
+      typeof emailOrPayload === 'object' && emailOrPayload !== null
+        ? emailOrPayload
+        : { email: emailOrPayload, locale };
+    return request('/newsletter', { method: 'POST', body: JSON.stringify(body) });
+  },
+  getNewsletterPreferences: (params = {}) => {
+    const qs = new URLSearchParams();
+    Object.entries(params || {}).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== '') qs.set(k, String(v));
+    });
+    const q = qs.toString();
+    return request(`/newsletter/preferences${q ? `?${q}` : ''}`);
+  },
+  updateNewsletterPreferences: (payload = {}) =>
+    request('/newsletter/preferences', { method: 'PUT', body: JSON.stringify(payload) }),
+  previewNewsletterMatches: (payload = {}) =>
+    request('/newsletter/preview', { method: 'POST', body: JSON.stringify(payload) }),
+  unsubscribeNewsletter: (payload = {}) =>
+    request('/newsletter/unsubscribe', { method: 'POST', body: JSON.stringify(payload) }),
   getSaved: () => request('/saved'),
   toggleSaved: (slug) => request(`/saved/${encodeURIComponent(slug)}`, { method: 'POST' }),
   validateVendorLink: ({ productSlug, shopSlug, lang = 'en' }) =>
@@ -94,6 +113,8 @@ export const api = {
     request('/auth/login', { method: 'POST', body: JSON.stringify(payload) }),
   authVerify2fa: (payload) =>
     request('/auth/2fa/verify', { method: 'POST', body: JSON.stringify(payload) }),
+  auth2faStatus: (payload) =>
+    request('/auth/2fa/status', { method: 'POST', body: JSON.stringify(payload) }),
   authResend2fa: (payload) =>
     request('/auth/2fa/resend', { method: 'POST', body: JSON.stringify(payload) }),
   authSetup2fa: (payload) =>
@@ -113,4 +134,55 @@ export const api = {
   authResetPassword: (payload) =>
     request('/auth/reset-password', { method: 'POST', body: JSON.stringify(payload) }),
   authLogout: () => request('/auth/logout', { method: 'POST' }),
+  getAdminSignups: (params = {}) => {
+    const qs = new URLSearchParams();
+    Object.entries(params || {}).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== '') qs.set(k, String(v));
+    });
+    const q = qs.toString();
+    return request(`/admin/signups${q ? `?${q}` : ''}`);
+  },
+  downloadAdminSignupsCsv: async (params = {}) => {
+    const qs = new URLSearchParams();
+    Object.entries(params || {}).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== '') qs.set(k, String(v));
+    });
+    const q = qs.toString();
+    const res = await fetch(`${API_BASE}/admin/signups/export${q ? `?${q}` : ''}`, {
+      credentials: 'same-origin',
+      headers: { 'X-BCD-Client': 'web' },
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.error || `Export failed (${res.status})`);
+    }
+    return res.text();
+  },
+  getAdminEmailLogs: (params = {}) => {
+    const qs = new URLSearchParams();
+    Object.entries(params || {}).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== '') qs.set(k, String(v));
+    });
+    const q = qs.toString();
+    return request(`/admin/email-logs${q ? `?${q}` : ''}`);
+  },
+  refreshAdminEmailLog: (id) =>
+    request(`/admin/email-logs/${encodeURIComponent(id)}/refresh`, { method: 'POST' }),
+  sendAdminTestEmail: (payload = {}) =>
+    request('/admin/email-diagnostics/test', { method: 'POST', body: JSON.stringify(payload) }),
+  confirmAdminTestEmail: (payload = {}) =>
+    request('/admin/email-diagnostics/confirm', { method: 'POST', body: JSON.stringify(payload) }),
+  sendAdminWeeklyDigest: (payload = {}) =>
+    request('/admin/mailing-list/send-digest', { method: 'POST', body: JSON.stringify(payload) }),
+  downloadAdminMailingListCsv: async () => {
+    const res = await fetch(`${API_BASE}/admin/mailing-list/export`, {
+      credentials: 'same-origin',
+      headers: { 'X-BCD-Client': 'web' },
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.error || `Export failed (${res.status})`);
+    }
+    return res.text();
+  },
 };

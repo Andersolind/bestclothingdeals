@@ -11,7 +11,14 @@ const app = express();
 const PORT = Number(process.env.PORT || 3001);
 
 app.disable('x-powered-by');
-app.use(express.json({ limit: '64kb' }));
+app.use(
+  express.json({
+    limit: '64kb',
+    verify: (req, _res, buf) => {
+      req.rawBody = buf ? buf.toString('utf8') : '';
+    },
+  })
+);
 
 // Apply baseline security headers to all non-API responses
 app.use((req, res, next) => {
@@ -49,6 +56,7 @@ app.use('/api', async (req, res) => {
       pathname: req.path,
       query: req.query,
       body: req.body,
+      rawBody: req.rawBody || '',
       headers: req.headers,
     });
     if (result.headers) {
@@ -58,6 +66,9 @@ app.use('/api', async (req, res) => {
     }
     if (result.status === 204) {
       return res.status(204).end();
+    }
+    if (typeof result.rawBody === 'string') {
+      return res.status(result.status).send(result.rawBody);
     }
     return res.status(result.status).json(result.data);
   } catch (err) {

@@ -101,8 +101,47 @@ export function createInitialState(seedCatalog = []) {
     shopSuggestions: [],
     users: [],
     authCodes: [],
+    signupEvents: [],
+    emailLogs: [],
+    approvedChallenges: [],
+    digestRuns: [],
     lastNightlyScan: new Date().toISOString(),
     priceOverrides: {},
+  };
+}
+
+function normalizeNewsletterEntry(entry) {
+  if (!entry || typeof entry !== 'object') return null;
+  const email = String(entry.email || '').trim().toLowerCase();
+  if (!email || !email.includes('@')) return null;
+  const now = new Date().toISOString();
+  const minDisc = Number(entry.minDiscountPct);
+  return {
+    id: String(entry.id || `sub-${Buffer.from(email).toString('hex').slice(0, 10)}`),
+    email,
+    name: String(entry.name || '').trim().slice(0, 80),
+    userId: String(entry.userId || ''),
+    status: entry.status === 'unsubscribed' ? 'unsubscribed' : 'active',
+    locale: String(entry.locale || 'en-ca').toLowerCase(),
+    frequency: entry.frequency === 'drops_only' ? 'drops_only' : 'weekly',
+    minDiscountPct: Number.isFinite(minDisc) && minDisc >= 0 && minDisc <= 90 ? Math.round(minDisc) : 20,
+    includeTodaysDrops: entry.includeTodaysDrops !== false,
+    includeRecordLows: entry.includeRecordLows !== false,
+    followedCategories: Array.isArray(entry.followedCategories)
+      ? [...new Set(entry.followedCategories.map((s) => String(s).trim().toLowerCase()).filter(Boolean))]
+      : [],
+    followedBrands: Array.isArray(entry.followedBrands)
+      ? [...new Set(entry.followedBrands.map((s) => String(s).trim().toLowerCase()).filter(Boolean))]
+      : [],
+    followedShops: Array.isArray(entry.followedShops)
+      ? [...new Set(entry.followedShops.map((s) => String(s).trim().toLowerCase()).filter(Boolean))]
+      : [],
+    lastDigestSentAt: entry.lastDigestSentAt || null,
+    lastDigestDealsCount: Number(entry.lastDigestDealsCount || 0) || 0,
+    digestsSentCount: Number(entry.digestsSentCount || 0) || 0,
+    createdAt: entry.createdAt || now,
+    updatedAt: entry.updatedAt || entry.createdAt || now,
+    unsubscribedAt: entry.unsubscribedAt || null,
   };
 }
 
@@ -115,10 +154,16 @@ function normalizeState(raw, seedCatalog = []) {
       ? raw.followedBrands
       : base.followedBrands,
     savedSlugs: Array.isArray(raw.savedSlugs) ? raw.savedSlugs : base.savedSlugs,
-    newsletter: Array.isArray(raw.newsletter) ? raw.newsletter : [],
+    newsletter: Array.isArray(raw.newsletter)
+      ? raw.newsletter.map(normalizeNewsletterEntry).filter(Boolean)
+      : [],
     shopSuggestions: Array.isArray(raw.shopSuggestions) ? raw.shopSuggestions : [],
     users: Array.isArray(raw.users) ? raw.users : [],
     authCodes: Array.isArray(raw.authCodes) ? raw.authCodes : [],
+    signupEvents: Array.isArray(raw.signupEvents) ? raw.signupEvents : [],
+    emailLogs: Array.isArray(raw.emailLogs) ? raw.emailLogs : [],
+    approvedChallenges: Array.isArray(raw.approvedChallenges) ? raw.approvedChallenges : [],
+    digestRuns: Array.isArray(raw.digestRuns) ? raw.digestRuns : [],
     lastNightlyScan:
       typeof raw.lastNightlyScan === 'string'
         ? raw.lastNightlyScan
@@ -704,15 +749,182 @@ class Store {
     return { brandSlug, following, followedBrands: this.state.followedBrands };
   }
 
-  subscribeNewsletter(email, locale = 'en-ca') {
+  getNewsletterSubscriber(email) {
     const clean = String(email || '').trim().toLowerCase();
-    if (!clean.includes('@')) throw new Error('Invalid email');
-    const exists = this.state.newsletter.some((n) => n.email === clean);
-    if (!exists) {
-      this.state.newsletter.push({ email: clean, locale, createdAt: new Date().toISOString() });
-      this.saveState();
+    if (!clean) return null;
+    return (this.state.newsletter || []).find((n) => n.email === clean) || null;
+  }
+
+  getActiveNewsletterSubscribers() {
+    return (this.state.newsletter || []).filter((n) => n && n.status !== 'unsubscribed');
+  }
+
+  upsertNewsletterSubscription({
+    email,
+    name,
+    userId,
+    locale = 'en-ca',
+    frequency,
+    minDiscountPct,
+    includeTodaysDrops,
+    includeRecordLows,
+    followedCategories,
+    followedBrands,
+    followedShops,
+    status = 'active',
+  } = {}) {
+    const clean = String(email || '').trim().toLowerCase();
+    if (!clean || !clean.includes('@')) throw new Error('Invalid email');
+    if (!Array.isArray(this.state.newsletter)) this.state.newsletter = [];
+
+    const now = new Date().toISOString();
+    const existingIdx = this.state.newsletter.findIndex((n) => n.email === clean);
+    const existing = existingIdx >= 0 ? normalizeNewsletterEntry(this.state.newsletter[existingIdx]) : null;
+    const linkedUser = this.getUserByEmail(clean);
+
+    const validCatSlugs = new Set(this.categories.map((c) => c.slug));
+    const validBrandSlugs = new Set(this.brands.map((b) => b.slug));
+    const validShopSlugs = new Set(this.shops.map((s) => s.slug));
+
+    const cleanSlugList = (arr, validSet) => {
+      if (!Array.isArray(arr)) return null;
+      return [...new Set(arr.map((s) => String(s || '').trim().toLowerCase()).filter((s) => validSet.has(s)))].slice(0, 40);
+    };
+
+    const nextCategories = cleanSlugList(followedCategories, validCatSlugs);
+    const nextBrands = cleanSlugList(followedBrands, validBrandSlugs);
+    const nextShops = cleanSlugList(followedShops, validShopSlugs);
+
+    const parsedMinDisc =
+      minDiscountPct !== undefined && minDiscountPct !== null && minDiscountPct !== ''
+        ? Number(minDiscountPct)
+        : null;
+
+    const record = normalizeNewsletterEntry({
+      ...(existing || {}),
+      id: existing?.id || `sub-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+      email: clean,
+      name: name !== undefined ? String(name || '').trim().slice(0, 80) : existing?.name || linkedUser?.name || '',
+      userId: userId || existing?.userId || linkedUser?.id || '',
+      status: status === 'unsubscribed' ? 'unsubscribed' : 'active',
+      locale: String(locale || existing?.locale || linkedUser?.locale || 'en-ca').toLowerCase(),
+      frequency:
+        frequency === 'drops_only' || frequency === 'weekly'
+          ? frequency
+          : existing?.frequency || 'weekly',
+      minDiscountPct:
+        parsedMinDisc !== null && Number.isFinite(parsedMinDisc)
+          ? Math.max(0, Math.min(80, Math.round(parsedMinDisc)))
+          : existing?.minDiscountPct ?? 20,
+      includeTodaysDrops:
+        typeof includeTodaysDrops === 'boolean'
+          ? includeTodaysDrops
+          : existing?.includeTodaysDrops ?? true,
+      includeRecordLows:
+        typeof includeRecordLows === 'boolean'
+          ? includeRecordLows
+          : existing?.includeRecordLows ?? true,
+      followedCategories: nextCategories ?? existing?.followedCategories ?? [],
+      followedBrands: nextBrands ?? existing?.followedBrands ?? [],
+      followedShops: nextShops ?? existing?.followedShops ?? [],
+      createdAt: existing?.createdAt || now,
+      updatedAt: now,
+      unsubscribedAt: status === 'unsubscribed' ? now : null,
+    });
+
+    if (existingIdx >= 0) {
+      this.state.newsletter[existingIdx] = record;
+    } else {
+      this.state.newsletter.push(record);
+      this.recordSignupEvent({
+        type: 'newsletter_subscribed',
+        userId: record.userId,
+        email: clean,
+        name: record.name,
+        locale: record.locale,
+        channel: 'newsletter',
+        meta: {
+          frequency: record.frequency,
+          followedCount:
+            record.followedCategories.length +
+            record.followedBrands.length +
+            record.followedShops.length,
+        },
+      });
     }
-    return { ok: true, email: clean, alreadySubscribed: exists };
+    this.saveState();
+    return {
+      ok: true,
+      email: clean,
+      alreadySubscribed: Boolean(existing && existing.status === 'active'),
+      subscriber: record,
+    };
+  }
+
+  unsubscribeNewsletter(email) {
+    const clean = String(email || '').trim().toLowerCase();
+    if (!clean) return null;
+    const idx = (this.state.newsletter || []).findIndex((n) => n.email === clean);
+    if (idx === -1) return null;
+    const now = new Date().toISOString();
+    const updated = normalizeNewsletterEntry({
+      ...this.state.newsletter[idx],
+      status: 'unsubscribed',
+      unsubscribedAt: now,
+      updatedAt: now,
+    });
+    this.state.newsletter[idx] = updated;
+    this.recordSignupEvent({
+      type: 'newsletter_unsubscribed',
+      userId: updated.userId,
+      email: clean,
+      name: updated.name,
+      locale: updated.locale,
+      channel: 'newsletter',
+    });
+    this.saveState();
+    return updated;
+  }
+
+  recordDigestSent({ email, dealsCount = 0 } = {}) {
+    const sub = this.getNewsletterSubscriber(email);
+    if (!sub) return null;
+    const now = new Date().toISOString();
+    sub.lastDigestSentAt = now;
+    sub.lastDigestDealsCount = Number(dealsCount) || 0;
+    sub.digestsSentCount = (Number(sub.digestsSentCount) || 0) + 1;
+    sub.updatedAt = now;
+    this.saveState();
+    return sub;
+  }
+
+  recordDigestRun(run = {}) {
+    if (!Array.isArray(this.state.digestRuns)) this.state.digestRuns = [];
+    const entry = {
+      id: `dig-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+      triggeredBy: String(run.triggeredBy || 'manual'),
+      testOnly: Boolean(run.testOnly),
+      totalSubscribers: Number(run.totalSubscribers || 0),
+      sentCount: Number(run.sentCount || 0),
+      skippedCount: Number(run.skippedCount || 0),
+      failedCount: Number(run.failedCount || 0),
+      sentAt: new Date().toISOString(),
+    };
+    this.state.digestRuns.unshift(entry);
+    if (this.state.digestRuns.length > 50) {
+      this.state.digestRuns = this.state.digestRuns.slice(0, 50);
+    }
+    this.saveState();
+    return entry;
+  }
+
+  subscribeNewsletter(email, locale = 'en-ca', prefs = {}) {
+    return this.upsertNewsletterSubscription({
+      email,
+      locale,
+      ...prefs,
+      status: 'active',
+    });
   }
 
   suggestShop({
@@ -775,8 +987,10 @@ class Store {
     name,
     passwordHash = '',
     locale = 'en-ca',
-    twoFactorEnabled = false,
+    twoFactorEnabled = true,
     twoFactorChannel = 'email',
+    signupMethod = 'password_2fa',
+    signupSource = '',
   }) {
     const cleanEmail = String(email || '').trim().toLowerCase();
     const cleanPhone = normalizePhoneNumber(phone);
@@ -790,10 +1004,15 @@ class Store {
       name: String(name || '').trim() || 'Shopper',
       passwordHash,
       verified: false,
+      verifiedAt: null,
       phoneVerified: false,
       twoFactorEnabled: Boolean(twoFactorEnabled),
       twoFactorChannel: resolvedChannel,
       locale,
+      signupMethod: String(signupMethod || 'password_2fa').slice(0, 40),
+      signupSource: String(signupSource || '').trim().slice(0, 120),
+      lastEmailStatus: null,
+      lastEmailMessageId: null,
       createdAt: now,
       lastLoginAt: now,
     };
@@ -824,15 +1043,275 @@ class Store {
   markUserVerified(id, { emailVerified = false, phoneVerified = false } = {}) {
     const user = this.getUserById(id);
     if (!user) return null;
+    const now = new Date().toISOString();
     if (emailVerified || (!emailVerified && !phoneVerified)) {
       user.verified = true;
+      if (!user.verifiedAt) user.verifiedAt = now;
     }
     if (phoneVerified) {
       user.phoneVerified = true;
+      if (!user.verifiedAt) user.verifiedAt = now;
     }
-    user.lastLoginAt = new Date().toISOString();
+    user.lastLoginAt = now;
     this.saveState();
     return user;
+  }
+
+  updateUserEmailDelivery(userIdOrEmail, { status, messageId = null } = {}) {
+    if (!userIdOrEmail || !status) return null;
+    const user =
+      this.getUserById(userIdOrEmail) ||
+      this.getUserByEmail(userIdOrEmail);
+    if (!user) return null;
+    user.lastEmailStatus = String(status);
+    if (messageId) user.lastEmailMessageId = String(messageId);
+    this.saveState();
+    return user;
+  }
+
+  recordSignupEvent({
+    type,
+    userId = '',
+    email = '',
+    phone = '',
+    name = '',
+    locale = 'en-ca',
+    channel = 'email',
+    provider = '',
+    messageId = null,
+    meta = null,
+  }) {
+    if (!Array.isArray(this.state.signupEvents)) this.state.signupEvents = [];
+    const entry = {
+      id: `evt-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+      type: String(type || 'signup_started'),
+      userId: String(userId || ''),
+      email: String(email || '').trim().toLowerCase(),
+      phone: String(phone || '').trim(),
+      name: String(name || '').trim().slice(0, 80),
+      locale: String(locale || 'en-ca').toLowerCase(),
+      channel: String(channel || 'email'),
+      provider: String(provider || ''),
+      messageId: messageId ? String(messageId) : null,
+      meta: meta && typeof meta === 'object' ? meta : null,
+      createdAt: new Date().toISOString(),
+    };
+    this.state.signupEvents.unshift(entry);
+    if (this.state.signupEvents.length > 2000) {
+      this.state.signupEvents = this.state.signupEvents.slice(0, 2000);
+    }
+    this.saveState();
+    return entry;
+  }
+
+  recordEmailLog({
+    messageId = null,
+    direction = 'outbound',
+    kind = 'twoFactor',
+    from = '',
+    to = '',
+    subject = '',
+    provider = 'preview',
+    userId = '',
+    challengeNonce = '',
+    status = 'sent',
+    error = '',
+    detail = '',
+  }) {
+    if (!Array.isArray(this.state.emailLogs)) this.state.emailLogs = [];
+    const now = new Date().toISOString();
+    const cleanTo = String(to || '').trim().toLowerCase();
+    const entry = {
+      id: `eml-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+      messageId: messageId ? String(messageId) : null,
+      direction: direction === 'inbound' ? 'inbound' : 'outbound',
+      kind: String(kind || 'twoFactor'),
+      from: String(from || '').trim(),
+      to: cleanTo,
+      subject: String(subject || '').slice(0, 200),
+      provider: String(provider || 'preview'),
+      userId: String(userId || ''),
+      challengeNonce: String(challengeNonce || ''),
+      status: String(status || 'sent'),
+      error: String(error || '').slice(0, 300),
+      events: [
+        {
+          type: direction === 'inbound' ? 'email.received' : error ? 'send.failed' : 'api.accepted',
+          at: now,
+          detail: detail || error || `Accepted by ${provider}`,
+        },
+      ],
+      createdAt: now,
+      updatedAt: now,
+      deliveredAt: status === 'delivered' ? now : null,
+      confirmedAt: status === 'confirmed' ? now : null,
+    };
+    this.state.emailLogs.unshift(entry);
+    if (this.state.emailLogs.length > 2000) {
+      this.state.emailLogs = this.state.emailLogs.slice(0, 2000);
+    }
+    if (direction === 'outbound' && (userId || cleanTo)) {
+      this.updateUserEmailDelivery(userId || cleanTo, { status: entry.status, messageId: entry.messageId });
+    } else {
+      this.saveState();
+    }
+    return entry;
+  }
+
+  getEmailLogById(id) {
+    const clean = String(id || '').trim();
+    if (!clean) return null;
+    return (this.state.emailLogs || []).find((e) => e.id === clean) || null;
+  }
+
+  getEmailLogByMessageId(messageId) {
+    const clean = String(messageId || '').trim();
+    if (!clean) return null;
+    return (this.state.emailLogs || []).find((e) => e.messageId && e.messageId === clean) || null;
+  }
+
+  getEmailLogByChallengeNonce(nonce) {
+    const clean = String(nonce || '').trim();
+    if (!clean) return null;
+    return (this.state.emailLogs || []).find((e) => e.challengeNonce && e.challengeNonce === clean) || null;
+  }
+
+  updateEmailLogEvent({
+    id = '',
+    messageId = '',
+    challengeNonce = '',
+    eventType = '',
+    status = '',
+    detail = '',
+    error = '',
+    timestamp = '',
+  }) {
+    const entry =
+      (id ? this.getEmailLogById(id) : null) ||
+      (messageId ? this.getEmailLogByMessageId(messageId) : null) ||
+      (challengeNonce ? this.getEmailLogByChallengeNonce(challengeNonce) : null);
+    if (!entry) return null;
+
+    const at = timestamp || new Date().toISOString();
+    const STATUS_RANK = {
+      queued: 1,
+      sent: 2,
+      delivery_delayed: 2,
+      delivered: 3,
+      opened: 4,
+      clicked: 4,
+      confirmed: 5,
+      received: 5,
+      bounced: 6,
+      complained: 6,
+      failed: 6,
+    };
+
+    const nextStatus = String(status || '').trim();
+    if (nextStatus) {
+      const currentRank = STATUS_RANK[entry.status] || 0;
+      const nextRank = STATUS_RANK[nextStatus] || 0;
+      // Preserve 'confirmed' over later open/click/delivered webhooks, but always surface bounce/complaint/failure
+      if (
+        nextStatus === 'confirmed' ||
+        nextStatus === 'bounced' ||
+        nextStatus === 'complained' ||
+        nextStatus === 'failed' ||
+        (entry.status !== 'confirmed' && nextRank >= currentRank)
+      ) {
+        entry.status = nextStatus;
+      }
+    }
+
+    if (nextStatus === 'delivered' && !entry.deliveredAt) {
+      entry.deliveredAt = at;
+    }
+    if (nextStatus === 'confirmed') {
+      entry.confirmedAt = at;
+      if (!entry.deliveredAt) entry.deliveredAt = at;
+    }
+    if (error) {
+      entry.error = String(error).slice(0, 300);
+    }
+
+    if (!Array.isArray(entry.events)) entry.events = [];
+    const lastEvt = entry.events[entry.events.length - 1];
+    if (!lastEvt || lastEvt.type !== eventType || lastEvt.detail !== detail) {
+      entry.events.push({
+        type: String(eventType || nextStatus || 'status.updated'),
+        at,
+        detail: String(detail || error || '').slice(0, 240),
+      });
+      if (entry.events.length > 25) {
+        entry.events = entry.events.slice(-25);
+      }
+    }
+    entry.updatedAt = at;
+
+    if (entry.direction === 'outbound' && (entry.userId || entry.to)) {
+      this.updateUserEmailDelivery(entry.userId || entry.to, {
+        status: entry.status,
+        messageId: entry.messageId,
+      });
+    } else {
+      this.saveState();
+    }
+    return entry;
+  }
+
+  pruneApprovedChallenges() {
+    const now = Date.now();
+    if (!Array.isArray(this.state.approvedChallenges)) {
+      this.state.approvedChallenges = [];
+      return;
+    }
+    this.state.approvedChallenges = this.state.approvedChallenges.filter(
+      (c) => c && c.expiresAt > now
+    );
+  }
+
+  recordApprovedChallenge({ nonce, userId, ttlSeconds = 90 }) {
+    const cleanNonce = String(nonce || '').trim();
+    const cleanUserId = String(userId || '').trim();
+    if (!cleanNonce || !cleanUserId) return null;
+    this.pruneApprovedChallenges();
+    this.state.approvedChallenges = this.state.approvedChallenges.filter(
+      (c) => c.nonce !== cleanNonce
+    );
+    const now = Date.now();
+    const record = {
+      nonce: cleanNonce,
+      userId: cleanUserId,
+      approvedAt: new Date(now).toISOString(),
+      expiresAt: now + Math.max(15, Number(ttlSeconds) || 90) * 1000,
+    };
+    this.state.approvedChallenges.push(record);
+    this.saveState();
+    return record;
+  }
+
+  claimApprovedChallenge({ nonce, userId }) {
+    const cleanNonce = String(nonce || '').trim();
+    const cleanUserId = String(userId || '').trim();
+    if (!cleanNonce || !cleanUserId) return null;
+    this.pruneApprovedChallenges();
+    const idx = this.state.approvedChallenges.findIndex(
+      (c) => timingSafeEqualHex(c.nonce, cleanNonce) && c.userId === cleanUserId
+    );
+    if (idx === -1) return null;
+    const [claimed] = this.state.approvedChallenges.splice(idx, 1);
+    this.saveState();
+    return claimed;
+  }
+
+  hasActiveAuthCode({ target, email, purpose, nonce = '' }) {
+    const cleanTarget = String(target || email || '').trim().toLowerCase();
+    this.pruneAuthCodes();
+    return (this.state.authCodes || []).find((c) => {
+      if ((c.target || c.email) !== cleanTarget || c.purpose !== purpose) return false;
+      if (nonce) return Boolean(c.nonce && timingSafeEqualHex(c.nonce, nonce));
+      return true;
+    }) || null;
   }
 
   updateUserTwoFactor(id, { phone, phoneVerified, twoFactorEnabled, twoFactorChannel } = {}) {
@@ -861,9 +1340,11 @@ class Store {
   updateUserPassword(id, passwordHash) {
     const user = this.getUserById(id);
     if (!user) return null;
+    const now = new Date().toISOString();
     user.passwordHash = passwordHash;
     user.verified = true;
-    user.lastLoginAt = new Date().toISOString();
+    if (!user.verifiedAt) user.verifiedAt = now;
+    user.lastLoginAt = now;
     this.saveState();
     return user;
   }
@@ -915,9 +1396,10 @@ class Store {
       return { valid: false, meta: null };
     }
     const meta = entry.meta || null;
+    const entryNonce = entry.nonce || '';
     this.state.authCodes.splice(idx, 1);
     this.saveState();
-    return { valid: true, meta };
+    return { valid: true, meta, nonce: entryNonce };
   }
 
   consumeAuthCodeRecord({ target, email, purpose, codeHash }) {
@@ -926,7 +1408,7 @@ class Store {
     const idx = this.state.authCodes.findIndex(
       (c) => (c.target || c.email) === cleanTarget && c.purpose === purpose
     );
-    if (idx === -1) return { valid: false, meta: null };
+    if (idx === -1) return { valid: false, meta: null, nonce: '' };
     const entry = this.state.authCodes[idx];
     if (!timingSafeEqualHex(entry.codeHash, codeHash)) {
       entry.attempts = (entry.attempts || 0) + 1;
@@ -934,12 +1416,13 @@ class Store {
         this.state.authCodes.splice(idx, 1);
       }
       this.saveState();
-      return { valid: false, meta: null };
+      return { valid: false, meta: null, nonce: '' };
     }
     const meta = entry.meta || null;
+    const entryNonce = entry.nonce || '';
     this.state.authCodes.splice(idx, 1);
     this.saveState();
-    return { valid: true, meta };
+    return { valid: true, meta, nonce: entryNonce };
   }
 
   consumeAuthCode({ target, email, purpose, codeHash }) {

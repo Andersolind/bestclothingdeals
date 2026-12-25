@@ -31,17 +31,39 @@ import {
   EMAIL_TOKEN_TTL_SECONDS,
   TWO_FACTOR_TTL_SECONDS,
 } from '../services/jwtAuth.js';
-import { sendAuthEmail, getActiveMailerProvider, getMailerStatus } from '../services/mailer.js';
+import {
+  sendAuthEmail,
+  getActiveMailerProvider,
+  getMailerStatus,
+  getSender,
+  fetchResendEmailStatus,
+} from '../services/mailer.js';
 import { sendAuthSms, getActiveSmsProvider } from '../services/sms.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const RESEND_COOLDOWN_SECONDS = 30;
+const STATUS_REFRESH_THROTTLE_MS = 6_000;
+const lastResendPollByMsgId = new Map();
 
 function isProductionRuntime() {
   return process.env.CONTEXT === 'production' || process.env.NODE_ENV === 'production';
 }
 
-function resolvePublicOrigin(headers = {}) {
+export function getConfiguredAdminEmails() {
+  return String(process.env.ADMIN_EMAILS || '')
+    .split(/[,;\s]+/)
+    .map((e) => e.trim().toLowerCase())
+    .filter((e) => EMAIL_RE.test(e));
+}
+
+export function isAdminUser(user) {
+  if (!user || !user.email || !user.verified) return false;
+  const allowlist = getConfiguredAdminEmails();
+  if (!allowlist.length) return false;
+  return allowlist.includes(String(user.email).trim().toLowerCase());
+}
+
+export function resolvePublicOrigin(headers = {}) {
   const configured = String(process.env.SITE_ORIGIN || process.env.URL || '').trim().replace(/\/+$/, '');
   if (configured && /^https?:\/\//i.test(configured)) return configured;
   const origin =
@@ -60,7 +82,7 @@ function resolvePublicOrigin(headers = {}) {
   return 'https://bestclothingdeals.com';
 }
 
-function serializePublicUser(user) {
+export function serializePublicUser(user) {
   if (!user) return null;
   return {
     id: user.id,
@@ -69,10 +91,13 @@ function serializePublicUser(user) {
     maskedPhone: user.phone ? maskPhone(user.phone) : '',
     name: user.name,
     verified: Boolean(user.verified),
+    verifiedAt: user.verifiedAt || null,
     phoneVerified: Boolean(user.phoneVerified),
     twoFactorEnabled: Boolean(user.twoFactorEnabled),
     twoFactorChannel: user.twoFactorChannel === 'sms' && user.phone ? 'sms' : 'email',
     locale: user.locale || 'en-ca',
+    isAdmin: isAdminUser(user),
+    lastEmailStatus: user.lastEmailStatus || null,
     createdAt: user.createdAt,
     lastLoginAt: user.lastLoginAt || null,
   };
@@ -108,7 +133,7 @@ function issueSessionForUser(user, headers = {}) {
   };
 }
 
-function getAuthenticatedUserFromHeaders(headers = {}) {
+export function getAuthenticatedUserFromHeaders(headers = {}) {
   const token = extractSessionToken(headers);
   if (!token) return null;
   const verified = verifyJwt(token, { expectedPurpose: 'session' });
@@ -137,10 +162,12 @@ async function dispatchAuthEmail({ kind, user, locale, headers }) {
   const market = getMarket(locale || user.locale || 'en-ca');
   const code = generateSixDigitCode();
   const codeHash = hashOneTimeCode(code, user.email);
+  const nonce = crypto.randomBytes(12).toString('hex');
   store.createAuthCode({
     target: user.email,
     purpose: kind,
     codeHash,
+    nonce,
     ttlSeconds: EMAIL_TOKEN_TTL_SECONDS,
   });
 
@@ -148,6 +175,7 @@ async function dispatchAuthEmail({ kind, user, locale, headers }) {
     {
       sub: user.id,
       email: user.email,
+      nonce,
       purpose: kind,
     },
     { expiresInSeconds: EMAIL_TOKEN_TTL_SECONDS }
@@ -156,13 +184,51 @@ async function dispatchAuthEmail({ kind, user, locale, headers }) {
   const origin = resolvePublicOrigin(headers);
   const actionUrl = `${origin}/${market.locale}/signin?mode=${encodeURIComponent(kind)}&token=${encodeURIComponent(emailToken)}`;
 
-  const mailResult = await sendAuthEmail({
+  let mailResult;
+  try {
+    mailResult = await sendAuthEmail({
+      kind,
+      to: user.email,
+      toName: user.name,
+      code,
+      actionUrl,
+      lang: market.lang,
+      idempotencyKey: `${kind}-${nonce}`,
+    });
+  } catch (err) {
+    const provider = getActiveMailerProvider();
+    const sender = getSender(provider);
+    store.recordEmailLog({
+      messageId: null,
+      direction: 'outbound',
+      kind,
+      from: sender.email,
+      to: user.email,
+      subject: kind,
+      provider,
+      userId: user.id,
+      challengeNonce: nonce,
+      status: 'failed',
+      error: err.message,
+    });
+    throw err;
+  }
+
+  const emailLog = store.recordEmailLog({
+    messageId: mailResult.messageId || null,
+    direction: 'outbound',
     kind,
+    from: mailResult.from || getSender(mailResult.provider).email,
     to: user.email,
-    toName: user.name,
-    code,
-    actionUrl,
-    lang: market.lang,
+    subject: mailResult.subject || kind,
+    provider: mailResult.provider,
+    userId: user.id,
+    challengeNonce: nonce,
+    status: 'sent',
+    detail:
+      mailResult.provider === 'preview'
+        ? 'Generated in local preview mode (configure RESEND_API_KEY for live email)'
+        : `Accepted by ${mailResult.provider}`,
   });
 
   // Never expose preview OTP/links in production deployments
@@ -174,13 +240,17 @@ async function dispatchAuthEmail({ kind, user, locale, headers }) {
   return {
     provider: mailResult.provider,
     delivered: Boolean(mailResult.ok),
+    messageId: mailResult.messageId || null,
+    senderEmail: emailLog.from,
+    emailLogId: emailLog.id,
+    nonce,
     devPreview,
   };
 }
 
 /**
  * Generates and dispatches a 6-digit one-time code to either Email or Phone (SMS),
- * and returns a short-lived `2fa_challenge` JWT when issuing a login challenge.
+ * and returns delivery telemetry + nonce so the UI can show live delivery status.
  */
 async function dispatchOneTimeCode({
   user,
@@ -237,6 +307,7 @@ async function dispatchOneTimeCode({
   }
 
   let deliveryResult;
+  let emailLog = null;
   if (normalizedChannel === 'sms') {
     deliveryResult = await sendAuthSms({
       kind: purpose,
@@ -245,14 +316,51 @@ async function dispatchOneTimeCode({
       lang: market.lang,
     });
   } else {
-    deliveryResult = await sendAuthEmail({
-      kind: purpose === 'magic' ? 'magic' : 'twoFactor',
+    const emailKind = purpose === 'magic' ? 'magic' : 'twoFactor';
+    try {
+      deliveryResult = await sendAuthEmail({
+        kind: emailKind,
+        to: cleanDest,
+        toName: user?.name || '',
+        code,
+        actionUrl,
+        lang: market.lang,
+        idempotencyKey: `${purpose}-${nonce}`,
+      });
+    } catch (err) {
+      const provider = getActiveMailerProvider();
+      const sender = getSender(provider);
+      store.recordEmailLog({
+        messageId: null,
+        direction: 'outbound',
+        kind: emailKind,
+        from: sender.email,
+        to: cleanDest,
+        subject: emailKind,
+        provider,
+        userId: user?.id || '',
+        challengeNonce: nonce,
+        status: 'failed',
+        error: err.message,
+      });
+      throw err;
+    }
+
+    emailLog = store.recordEmailLog({
+      messageId: deliveryResult.messageId || null,
+      direction: 'outbound',
+      kind: emailKind,
+      from: deliveryResult.from || getSender(deliveryResult.provider).email,
       to: cleanDest,
-      toName: user?.name || '',
-      code,
-      actionUrl,
-      lang: market.lang,
-      idempotencyKey: `${purpose}-${nonce}`,
+      subject: deliveryResult.subject || emailKind,
+      provider: deliveryResult.provider,
+      userId: user?.id || '',
+      challengeNonce: nonce,
+      status: 'sent',
+      detail:
+        deliveryResult.provider === 'preview'
+          ? 'Generated in local preview mode (configure RESEND_API_KEY for live email)'
+          : `Accepted by ${deliveryResult.provider}`,
     });
   }
 
@@ -272,11 +380,22 @@ async function dispatchOneTimeCode({
     maskedDestination: normalizedChannel === 'sms' ? maskPhone(cleanDest) : maskEmail(cleanDest),
     provider: deliveryResult.provider,
     delivered: Boolean(deliveryResult.ok),
+    messageId: deliveryResult.messageId || null,
+    senderEmail: emailLog?.from || getSender(deliveryResult.provider).email,
+    emailLogId: emailLog?.id || null,
+    deliveryStatus: emailLog?.status || 'sent',
+    nonce,
     devPreview,
   };
 }
 
-async function createTwoFactorLoginChallenge({ user, requestedChannel, locale, headers = {} }) {
+async function createTwoFactorLoginChallenge({
+  user,
+  requestedChannel,
+  locale,
+  headers = {},
+  isSignup = false,
+}) {
   const availableChannels = getAvailableChannels(user);
   let channel =
     requestedChannel === 'sms' || requestedChannel === 'email'
@@ -294,6 +413,7 @@ async function createTwoFactorLoginChallenge({ user, requestedChannel, locale, h
     purpose: '2fa_login',
     locale,
     headers,
+    meta: { isSignup: Boolean(isSignup) },
     includeApprovalLink: channel === 'email',
   });
 
@@ -302,6 +422,8 @@ async function createTwoFactorLoginChallenge({ user, requestedChannel, locale, h
       sub: user.id,
       channel: dispatch.channel,
       destination: dispatch.destination,
+      nonce: dispatch.nonce,
+      isSignup: Boolean(isSignup),
       purpose: '2fa_challenge',
     },
     { expiresInSeconds: TWO_FACTOR_TTL_SECONDS }
@@ -309,6 +431,7 @@ async function createTwoFactorLoginChallenge({ user, requestedChannel, locale, h
 
   return {
     requiresTwoFactor: true,
+    requiresEmailConfirmation: Boolean(isSignup || !user.verified),
     challengeToken,
     channel: dispatch.channel,
     maskedDestination: dispatch.maskedDestination,
@@ -319,6 +442,9 @@ async function createTwoFactorLoginChallenge({ user, requestedChannel, locale, h
     mailerStatus: getMailerStatus(),
     smsProvider: getActiveSmsProvider(),
     deliveryProvider: dispatch.provider,
+    deliveryStatus: dispatch.deliveryStatus,
+    messageId: dispatch.messageId,
+    senderEmail: dispatch.senderEmail,
     ...(dispatch.devPreview ? { devPreview: dispatch.devPreview } : {}),
   };
 }
@@ -344,8 +470,10 @@ export async function registerUser({ body = {}, headers = {} } = {}) {
   const phone = rawPhone ? normalizePhoneNumber(rawPhone) : '';
   const password = String(body?.password || '');
   const locale = String(body?.locale || 'en-ca').toLowerCase();
-  const twoFactorEnabled = Boolean(body?.twoFactorEnabled);
+  // Default 2FA on future logins to true unless explicitly turned off; initial signup ALWAYS requires 2-way confirmation
+  const twoFactorEnabled = body?.twoFactorEnabled === undefined ? true : Boolean(body.twoFactorEnabled);
   const requestedChannel = String(body?.twoFactorChannel || 'email').toLowerCase() === 'sms' ? 'sms' : 'email';
+  const signupSource = String(body?.signupSource || '').trim().slice(0, 120);
 
   if (name.length < 2) {
     return { status: 400, data: { error: 'Please enter your name (at least 2 characters).' } };
@@ -356,8 +484,8 @@ export async function registerUser({ body = {}, headers = {} } = {}) {
   if (rawPhone && !phone) {
     return { status: 400, data: { error: 'Please enter a valid phone number (10–15 digits, e.g. +1 905-555-0199).' } };
   }
-  if (twoFactorEnabled && requestedChannel === 'sms' && !phone) {
-    return { status: 400, data: { error: 'Enter a phone number to receive 2-way authentication codes by SMS.' } };
+  if (requestedChannel === 'sms' && !phone) {
+    return { status: 400, data: { error: 'Enter a mobile number to receive your verification code by text message.' } };
   }
   if (password.length < 8) {
     return { status: 400, data: { error: 'Password must be at least 8 characters long.' } };
@@ -375,60 +503,66 @@ export async function registerUser({ body = {}, headers = {} } = {}) {
     };
   }
 
+  const marketLocale = getMarket(locale).locale;
   const passwordHash = hashPassword(password);
   const user = store.createUser({
     email,
     phone,
     name,
     passwordHash,
-    locale: getMarket(locale).locale,
+    locale: marketLocale,
     twoFactorEnabled,
     twoFactorChannel: requestedChannel,
+    signupMethod: twoFactorEnabled ? 'password_2fa' : 'password_verified',
+    signupSource,
   });
 
-  // If 2-Way Authentication was opted in at registration, require the 6-digit OTP or Resend approval link before issuing the session cookie
-  if (twoFactorEnabled) {
-    try {
-      const challenge = await createTwoFactorLoginChallenge({
-        user,
-        requestedChannel,
-        locale,
-        headers,
-      });
-      return {
-        status: 201,
-        data: {
-          ok: true,
-          ...challenge,
-        },
-      };
-    } catch (err) {
-      store.deleteUser(user.id);
-      return { status: 502, data: { error: `Unable to send 2-way verification code: ${err.message}` } };
-    }
-  }
-
-  let mail;
+  // Enforce 2-way email/SMS confirmation on EVERY new signup before issuing any session cookie
   try {
-    mail = await dispatchAuthEmail({ kind: 'verify', user, locale, headers });
+    const challenge = await createTwoFactorLoginChallenge({
+      user,
+      requestedChannel,
+      locale: marketLocale,
+      headers,
+      isSignup: true,
+    });
+    store.recordSignupEvent({
+      type: 'signup_started',
+      userId: user.id,
+      email: user.email,
+      phone: user.phone,
+      name: user.name,
+      locale: marketLocale,
+      channel: challenge.channel,
+      provider: challenge.deliveryProvider,
+      messageId: challenge.messageId || null,
+      meta: {
+        twoFactorEnabled,
+        signupSource: signupSource || 'direct',
+      },
+    });
+    return {
+      status: 201,
+      data: {
+        ok: true,
+        ...challenge,
+      },
+    };
   } catch (err) {
-    mail = { provider: getActiveMailerProvider(), delivered: false, error: err.message };
+    store.recordSignupEvent({
+      type: 'signup_failed',
+      userId: user.id,
+      email: user.email,
+      phone: user.phone,
+      name: user.name,
+      locale: marketLocale,
+      channel: requestedChannel,
+      provider: requestedChannel === 'sms' ? getActiveSmsProvider() : getActiveMailerProvider(),
+      meta: { error: err.message },
+    });
+    store.deleteUser(user.id);
+    return { status: 502, data: { error: 'We couldn’t send your verification code right now. Please try again shortly.' } };
   }
-
-  const { token, cookieHeader } = issueSessionForUser(user, headers);
-  return {
-    status: 201,
-    headers: { 'Set-Cookie': cookieHeader },
-    data: {
-      ok: true,
-      user: serializePublicUser(user),
-      token,
-      mailerProvider: mail.provider,
-      smsProvider: getActiveSmsProvider(),
-      emailSent: mail.delivered,
-      ...(mail.devPreview ? { devPreview: mail.devPreview } : {}),
-    },
-  };
 }
 
 export async function loginUser({ body = {}, headers = {} } = {}) {
@@ -443,17 +577,30 @@ export async function loginUser({ body = {}, headers = {} } = {}) {
 
   const user = findUserByIdentifier(identifier);
   if (!user || !user.passwordHash || !verifyPassword(password, user.passwordHash)) {
-    return { status: 401, data: { error: 'Invalid credentials.' } };
+    return { status: 401, data: { error: 'Incorrect email, phone, or password. Please try again.' } };
   }
 
-  // Enforce 2-Way Authentication: issue a short-lived challenge JWT & send 6-digit OTP + Resend approval link before granting a session cookie
-  if (user.twoFactorEnabled) {
+  // Enforce 2-Way Authentication whenever 2FA is enabled OR the user has never verified email/phone yet
+  const needsConfirmation = Boolean(user.twoFactorEnabled) || (!user.verified && !user.phoneVerified);
+  if (needsConfirmation) {
     try {
       const challenge = await createTwoFactorLoginChallenge({
         user,
         requestedChannel,
         locale: locale || user.locale,
         headers,
+        isSignup: !user.verified && !user.phoneVerified,
+      });
+      store.recordSignupEvent({
+        type: '2fa_login_sent',
+        userId: user.id,
+        email: user.email,
+        phone: user.phone,
+        name: user.name,
+        locale: locale || user.locale,
+        channel: challenge.channel,
+        provider: challenge.deliveryProvider,
+        messageId: challenge.messageId || null,
       });
       return {
         status: 200,
@@ -463,7 +610,7 @@ export async function loginUser({ body = {}, headers = {} } = {}) {
         },
       };
     } catch (err) {
-      return { status: 502, data: { error: `Unable to send 2-way verification code: ${err.message}` } };
+      return { status: 502, data: { error: 'We couldn’t send your verification code right now. Please try again shortly.' } };
     }
   }
 
@@ -478,6 +625,7 @@ export async function loginUser({ body = {}, headers = {} } = {}) {
       user: serializePublicUser(updated),
       token,
       mailerProvider: getActiveMailerProvider(),
+      mailerStatus: getMailerStatus(),
       smsProvider: getActiveSmsProvider(),
     },
   };
@@ -494,7 +642,7 @@ export function verifyTwoFactorLogin({ body = {}, headers = {} } = {}) {
     if (!verified.valid) {
       return {
         status: 401,
-        data: { error: 'This 2-way approval link is invalid or has expired. Please sign in again.' },
+        data: { error: 'This sign-in link is invalid or has expired. Please sign in again.' },
       };
     }
     const { sub, channel, destination, nonce } = verified.payload;
@@ -510,14 +658,37 @@ export function verifyTwoFactorLogin({ body = {}, headers = {} } = {}) {
     if (!consumed.valid) {
       return {
         status: 400,
-        data: { error: 'This 2-way approval link has already been used or expired. Please sign in again.' },
+        data: { error: 'This sign-in link has already been used or expired. Please sign in again.' },
       };
     }
+    const wasUnverified = !user.verified && !user.phoneVerified;
     const updated =
       store.markUserVerified(user.id, {
         emailVerified: channel === 'email',
         phoneVerified: channel === 'sms',
       }) || user;
+
+    if (nonce) {
+      store.updateEmailLogEvent({
+        challengeNonce: nonce,
+        eventType: 'user.confirmed_link',
+        status: 'confirmed',
+        detail: 'User confirmed receipt via one-click approval link',
+      });
+      // Allow the original waiting browser tab (holding the matching 2fa_challenge JWT) to auto-unlock once
+      store.recordApprovedChallenge({ nonce, userId: updated.id, ttlSeconds: 90 });
+    }
+
+    store.recordSignupEvent({
+      type: wasUnverified || consumed.meta?.isSignup ? 'signup_verified' : '2fa_login_verified',
+      userId: updated.id,
+      email: updated.email,
+      phone: updated.phone,
+      name: updated.name,
+      locale: updated.locale,
+      channel,
+      meta: { method: 'link' },
+    });
 
     const { token, cookieHeader } = issueSessionForUser(updated, headers);
     return {
@@ -525,6 +696,7 @@ export function verifyTwoFactorLogin({ body = {}, headers = {} } = {}) {
       headers: { 'Set-Cookie': cookieHeader },
       data: {
         ok: true,
+        isNewSignupVerified: wasUnverified,
         user: serializePublicUser(updated),
         token,
         mailerProvider: getActiveMailerProvider(),
@@ -536,35 +708,57 @@ export function verifyTwoFactorLogin({ body = {}, headers = {} } = {}) {
 
   // Mode B: 6-digit one-time code paired with the isolated 2fa_challenge JWT
   if (!challengeToken || !/^\d{6}$/.test(code)) {
-    return { status: 400, data: { error: 'Please enter the 6-digit one-time verification code.' } };
+    return { status: 400, data: { error: 'Please enter the 6-digit verification code.' } };
   }
 
   const verified = verifyJwt(challengeToken, { expectedPurpose: '2fa_challenge' });
   if (!verified.valid) {
-    return { status: 401, data: { error: 'Your 2-way sign-in session expired. Please sign in again.' } };
+    return { status: 401, data: { error: 'Your verification code expired. Please sign in again.' } };
   }
 
-  const { sub, channel, destination } = verified.payload;
+  const { sub, channel, destination, nonce: tokenNonce, isSignup } = verified.payload;
   const user = store.getUserById(sub);
   if (!user) {
     return { status: 404, data: { error: 'Account not found.' } };
   }
 
   const codeHash = hashOneTimeCode(code, destination);
-  const consumed = store.consumeAuthCode({
+  const consumed = store.consumeAuthCodeRecord({
     target: destination,
     purpose: '2fa_login',
     codeHash,
   });
-  if (!consumed) {
+  if (!consumed.valid) {
     return { status: 400, data: { error: 'Invalid or expired 6-digit code. Please try again.' } };
   }
 
+  const wasUnverified = !user.verified && !user.phoneVerified;
   const updated =
     store.markUserVerified(user.id, {
       emailVerified: channel === 'email',
       phoneVerified: channel === 'sms',
     }) || user;
+
+  const activeNonce = consumed.nonce || tokenNonce || '';
+  if (activeNonce) {
+    store.updateEmailLogEvent({
+      challengeNonce: activeNonce,
+      eventType: 'user.confirmed_code',
+      status: 'confirmed',
+      detail: 'User confirmed receipt by entering 6-digit code',
+    });
+  }
+
+  store.recordSignupEvent({
+    type: wasUnverified || isSignup || consumed.meta?.isSignup ? 'signup_verified' : '2fa_login_verified',
+    userId: updated.id,
+    email: updated.email,
+    phone: updated.phone,
+    name: updated.name,
+    locale: updated.locale,
+    channel,
+    meta: { method: 'code' },
+  });
 
   const { token, cookieHeader } = issueSessionForUser(updated, headers);
   return {
@@ -572,11 +766,125 @@ export function verifyTwoFactorLogin({ body = {}, headers = {} } = {}) {
     headers: { 'Set-Cookie': cookieHeader },
     data: {
       ok: true,
+      isNewSignupVerified: wasUnverified,
       user: serializePublicUser(updated),
       token,
       mailerProvider: getActiveMailerProvider(),
       mailerStatus: getMailerStatus(),
       smsProvider: getActiveSmsProvider(),
+    },
+  };
+}
+
+/**
+ * Live 2-way delivery & cross-tab approval polling endpoint (`POST /api/auth/2fa/status`).
+ * - Returns live email delivery status (`sent`, `delivered`, `bounced`, `failed`, etc.)
+ * - Automatically issues the HttpOnly JWT session cookie on the waiting browser tab
+ *   when the user clicks the Resend approval link on another tab or mobile device.
+ */
+export async function getTwoFactorChallengeStatus({ body = {}, headers = {} } = {}) {
+  const challengeToken = String(body?.challengeToken || '').trim();
+  if (!challengeToken) {
+    return { status: 400, data: { error: 'Missing challengeToken.' } };
+  }
+
+  const verified = verifyJwt(challengeToken, { expectedPurpose: '2fa_challenge' });
+  if (!verified.valid) {
+    return {
+      status: 401,
+      data: {
+        status: 'expired',
+        error: 'Your verification code expired. Please sign in again.',
+      },
+    };
+  }
+
+  const { sub, channel, destination, nonce, isSignup } = verified.payload;
+  const user = store.getUserById(sub);
+  if (!user) {
+    return { status: 404, data: { status: 'expired', error: 'Account not found.' } };
+  }
+
+  // Check if the user approved via one-click email link on another tab/device
+  if (nonce) {
+    const claimed = store.claimApprovedChallenge({ nonce, userId: user.id });
+    if (claimed) {
+      const { token, cookieHeader } = issueSessionForUser(user, headers);
+      return {
+        status: 200,
+        headers: { 'Set-Cookie': cookieHeader },
+        data: {
+          ok: true,
+          status: 'approved',
+          authenticated: true,
+          isNewSignupVerified: Boolean(isSignup),
+          user: serializePublicUser(user),
+          token,
+          mailerProvider: getActiveMailerProvider(),
+          mailerStatus: getMailerStatus(),
+          smsProvider: getActiveSmsProvider(),
+        },
+      };
+    }
+  }
+
+  let log = nonce ? store.getEmailLogByChallengeNonce(nonce) : null;
+
+  // Opportunistically refresh live Resend delivery status (throttled per messageId) if webhook hasn't updated it yet
+  if (
+    log &&
+    log.provider === 'resend' &&
+    log.messageId &&
+    (log.status === 'sent' || log.status === 'queued' || log.status === 'delivery_delayed')
+  ) {
+    const lastPoll = lastResendPollByMsgId.get(log.messageId) || 0;
+    if (Date.now() - lastPoll >= STATUS_REFRESH_THROTTLE_MS) {
+      lastResendPollByMsgId.set(log.messageId, Date.now());
+      try {
+        const live = await fetchResendEmailStatus(log.messageId);
+        if (live.ok && live.status && live.status !== log.status) {
+          log =
+            store.updateEmailLogEvent({
+              id: log.id,
+              eventType: `email.${live.lastEvent || live.status}`,
+              status: live.status,
+              detail: `Live status checked via Resend API (${live.lastEvent || live.status})`,
+            }) || log;
+        }
+      } catch {
+        // Non-fatal: keep existing stored status
+      }
+    }
+  }
+
+  const activeCode = store.hasActiveAuthCode({
+    target: destination,
+    purpose: '2fa_login',
+    nonce: nonce || '',
+  });
+
+  const deliveryStatus = log?.status || (channel === 'sms' ? 'sent' : 'sent');
+  const bounced =
+    deliveryStatus === 'bounced' ||
+    deliveryStatus === 'failed' ||
+    deliveryStatus === 'complained';
+
+  return {
+    status: 200,
+    data: {
+      ok: true,
+      status: activeCode ? 'pending' : 'expired',
+      channel,
+      deliveryStatus,
+      delivered: deliveryStatus === 'delivered' || deliveryStatus === 'opened' || deliveryStatus === 'clicked' || deliveryStatus === 'confirmed',
+      bounced,
+      bounceReason: bounced ? log?.error || 'Email delivery bounced or failed.' : '',
+      deliveredAt: log?.deliveredAt || null,
+      confirmedAt: log?.confirmedAt || null,
+      messageId: log?.messageId || null,
+      senderEmail: log?.from || '',
+      provider: log?.provider || (channel === 'sms' ? getActiveSmsProvider() : getActiveMailerProvider()),
+      events: Array.isArray(log?.events) ? log.events.slice(-6) : [],
     },
   };
 }
@@ -588,7 +896,7 @@ export async function resendTwoFactorLogin({ body = {}, headers = {} } = {}) {
 
   const verified = verifyJwt(challengeToken, { expectedPurpose: '2fa_challenge' });
   if (!verified.valid) {
-    return { status: 401, data: { error: 'Your 2-way sign-in session expired. Please sign in again.' } };
+    return { status: 401, data: { error: 'Your verification code expired. Please sign in again.' } };
   }
 
   const user = store.getUserById(verified.payload.sub);
@@ -610,6 +918,7 @@ export async function resendTwoFactorLogin({ body = {}, headers = {} } = {}) {
       requestedChannel: nextChannel,
       locale: locale || user.locale,
       headers,
+      isSignup: Boolean(verified.payload.isSignup || (!user.verified && !user.phoneVerified)),
     });
     return {
       status: 200,
@@ -716,6 +1025,14 @@ export function confirmTwoFactorSetup({ body = {}, headers = {} } = {}) {
   if (channel === 'email' && !updated.verified) {
     store.markUserVerified(updated.id, { emailVerified: true });
   }
+  if (result.nonce) {
+    store.updateEmailLogEvent({
+      challengeNonce: result.nonce,
+      eventType: 'user.confirmed_2fa_setup',
+      status: 'confirmed',
+      detail: 'User confirmed 2FA setup code',
+    });
+  }
 
   const { token, cookieHeader } = issueSessionForUser(updated, headers);
   return {
@@ -768,6 +1085,7 @@ export async function requestMagicLink({ body = {}, headers = {} } = {}) {
     explicitChannel === 'sms' ||
     Boolean(rawPhone) ||
     (!rawEmail && rawIdentifier && !EMAIL_RE.test(rawIdentifier.toLowerCase()));
+  const signupSource = String(body?.signupSource || '').trim().slice(0, 120);
 
   if (isSmsRequest) {
     const phone = normalizePhoneNumber(rawPhone || rawIdentifier);
@@ -775,7 +1093,9 @@ export async function requestMagicLink({ body = {}, headers = {} } = {}) {
       return { status: 400, data: { error: 'Please enter a valid phone number (e.g. +1 905-555-0199).' } };
     }
     let user = store.getUserByPhone(phone);
+    let createdNew = false;
     if (!user) {
+      createdNew = true;
       user = store.createUser({
         email: '',
         phone,
@@ -784,6 +1104,8 @@ export async function requestMagicLink({ body = {}, headers = {} } = {}) {
         locale: getMarket(locale).locale,
         twoFactorEnabled: false,
         twoFactorChannel: 'sms',
+        signupMethod: 'magic_sms',
+        signupSource,
       });
     }
     try {
@@ -793,6 +1115,16 @@ export async function requestMagicLink({ body = {}, headers = {} } = {}) {
         destination: phone,
         purpose: 'magic',
         locale,
+      });
+      store.recordSignupEvent({
+        type: createdNew ? 'signup_started' : 'magic_link_sent',
+        userId: user.id,
+        phone,
+        name: user.name,
+        locale: getMarket(locale).locale,
+        channel: 'sms',
+        provider: dispatch.provider,
+        meta: { signupSource: signupSource || 'direct' },
       });
       return {
         status: 200,
@@ -807,6 +1139,7 @@ export async function requestMagicLink({ body = {}, headers = {} } = {}) {
         },
       };
     } catch (err) {
+      if (createdNew) store.deleteUser(user.id);
       return { status: 502, data: { error: `Unable to send SMS sign-in code: ${err.message}` } };
     }
   }
@@ -817,13 +1150,19 @@ export async function requestMagicLink({ body = {}, headers = {} } = {}) {
   }
 
   let user = store.getUserByEmail(email);
+  let createdNew = false;
   if (!user) {
+    createdNew = true;
     const inferredName = email.split('@')[0].replace(/[._-]+/g, ' ').trim() || 'Shopper';
     user = store.createUser({
       email,
       name: inferredName.slice(0, 60),
       passwordHash: '',
       locale: getMarket(locale).locale,
+      twoFactorEnabled: true,
+      twoFactorChannel: 'email',
+      signupMethod: 'magic_email',
+      signupSource,
     });
   }
 
@@ -831,8 +1170,21 @@ export async function requestMagicLink({ body = {}, headers = {} } = {}) {
   try {
     mail = await dispatchAuthEmail({ kind: 'magic', user, locale, headers });
   } catch (err) {
+    if (createdNew) store.deleteUser(user.id);
     return { status: 502, data: { error: `Unable to send sign-in email: ${err.message}` } };
   }
+
+  store.recordSignupEvent({
+    type: createdNew ? 'signup_started' : 'magic_link_sent',
+    userId: user.id,
+    email,
+    name: user.name,
+    locale: getMarket(locale).locale,
+    channel: 'email',
+    provider: mail.provider,
+    messageId: mail.messageId || null,
+    meta: { signupSource: signupSource || 'direct' },
+  });
 
   return {
     status: 200,
@@ -842,6 +1194,7 @@ export async function requestMagicLink({ body = {}, headers = {} } = {}) {
       email,
       maskedDestination: maskEmail(email),
       mailerProvider: mail.provider,
+      messageId: mail.messageId || null,
       smsProvider: getActiveSmsProvider(),
       ...(mail.devPreview ? { devPreview: mail.devPreview } : {}),
     },
@@ -857,20 +1210,26 @@ export function verifyAuthTokenOrCode({ body = {}, headers = {} } = {}) {
 
   let user = null;
   let verifiedPhone = false;
+  let confirmedNonce = '';
+  let confirmMethod = 'code';
 
   if (rawToken) {
     const check = verifyJwt(rawToken);
     if (!check.valid || (check.payload.purpose !== 'verify' && check.payload.purpose !== 'magic')) {
       return { status: 400, data: { error: 'This link is invalid or has expired. Please request a new one.' } };
     }
+    confirmedNonce = String(check.payload.nonce || '');
+    confirmMethod = 'link';
     user = store.getUserById(check.payload.sub) || store.getUserByEmail(check.payload.email);
   } else if (phone && /^\d{6}$/.test(code)) {
     const allowedPurposes = purpose === 'verify' || purpose === 'magic' ? [purpose] : ['magic', 'verify'];
     const codeHash = hashOneTimeCode(code, phone);
     let matched = false;
     for (const p of allowedPurposes) {
-      if (store.consumeAuthCode({ target: phone, purpose: p, codeHash })) {
+      const res = store.consumeAuthCodeRecord({ target: phone, purpose: p, codeHash });
+      if (res.valid) {
         matched = true;
+        confirmedNonce = res.nonce || '';
         break;
       }
     }
@@ -884,8 +1243,10 @@ export function verifyAuthTokenOrCode({ body = {}, headers = {} } = {}) {
     const codeHash = hashOneTimeCode(code, email);
     let matched = false;
     for (const p of allowedPurposes) {
-      if (store.consumeAuthCode({ target: email, purpose: p, codeHash })) {
+      const res = store.consumeAuthCodeRecord({ target: email, purpose: p, codeHash });
+      if (res.valid) {
         matched = true;
+        confirmedNonce = res.nonce || '';
         break;
       }
     }
@@ -901,11 +1262,33 @@ export function verifyAuthTokenOrCode({ body = {}, headers = {} } = {}) {
     return { status: 404, data: { error: 'Account not found.' } };
   }
 
+  const wasUnverified = !user.verified && !user.phoneVerified;
   const updated =
     store.markUserVerified(user.id, {
       emailVerified: !verifiedPhone,
       phoneVerified: verifiedPhone,
     }) || user;
+
+  if (confirmedNonce) {
+    store.updateEmailLogEvent({
+      challengeNonce: confirmedNonce,
+      eventType: confirmMethod === 'link' ? 'user.confirmed_link' : 'user.confirmed_code',
+      status: 'confirmed',
+      detail: `User verified via ${confirmMethod}`,
+    });
+  }
+
+  store.recordSignupEvent({
+    type: wasUnverified ? 'signup_verified' : 'magic_link_verified',
+    userId: updated.id,
+    email: updated.email,
+    phone: updated.phone,
+    name: updated.name,
+    locale: updated.locale,
+    channel: verifiedPhone ? 'sms' : 'email',
+    meta: { method: confirmMethod },
+  });
+
   const { token, cookieHeader } = issueSessionForUser(updated, headers);
 
   return {
@@ -913,9 +1296,11 @@ export function verifyAuthTokenOrCode({ body = {}, headers = {} } = {}) {
     headers: { 'Set-Cookie': cookieHeader },
     data: {
       ok: true,
+      isNewSignupVerified: wasUnverified,
       user: serializePublicUser(updated),
       token,
       mailerProvider: getActiveMailerProvider(),
+      mailerStatus: getMailerStatus(),
       smsProvider: getActiveSmsProvider(),
     },
   };

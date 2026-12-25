@@ -114,6 +114,32 @@ test.describe('Anti-Scrape, Strict CORS, Rate Limiting & Security Headers', () =
     expect(directProd.allowed).toBe(false);
     expect(directProd.status).toBe(403);
 
+    // Server-to-server Resend webhooks bypass browser same-origin check (verified via Svix HMAC inside route)
+    const resendWebhookSec = evaluateApiSecurity({
+      method: 'POST',
+      pathname: '/api/webhooks/resend',
+      headers: {
+        host: 'bestclothingdeals.com',
+        'user-agent': 'Svix-Webhooks/1.0',
+        'svix-id': 'msg_test',
+      },
+      remoteIp: '203.0.113.19',
+      rateLimiter: testLimiter,
+    });
+    expect(resendWebhookSec.allowed).toBe(true);
+
+    const resendWebhookEdge = evaluateEdgeRequest(
+      new Request('https://bestclothingdeals.com/api/webhooks/resend', {
+        method: 'POST',
+        headers: {
+          host: 'bestclothingdeals.com',
+          'user-agent': 'Svix-Webhooks/1.0',
+        },
+      }),
+      { ip: '203.0.113.19' }
+    );
+    expect(resendWebhookEdge.action).toBe('next');
+
     const okHeaders = {
       host: 'bestclothingdeals.com',
       'sec-fetch-site': 'same-origin',

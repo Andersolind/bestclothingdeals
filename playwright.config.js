@@ -37,6 +37,9 @@ export default defineConfig({
       PORT: String(PORT),
       API_RATE_LIMIT_READ: process.env.API_RATE_LIMIT_READ || '2000',
       API_RATE_LIMIT_WRITE: process.env.API_RATE_LIMIT_WRITE || '300',
+      ADMIN_EMAILS: process.env.ADMIN_EMAILS || 'admin@bestclothingdeals.com',
+      RESEND_WEBHOOK_SECRET:
+        process.env.RESEND_WEBHOOK_SECRET || 'whsec_dGVzdC1yZXNlbmQtd2ViaG9vay1zZWNyZXQtMzJieXRl',
     },
     reuseExistingServer: process.env.PW_REUSE_SERVER === '1',
     timeout: 15_000,

@@ -122,11 +122,11 @@
             </button>
           </div>
 
-          <!-- 2-Way Authentication (2FA) Security Settings -->
+          <!-- Extra Sign-In Protection Settings -->
           <div class="bb-auth-2fa-panel" data-auth-2fa-panel>
             <div class="vd-row" style="justify-content:space-between;gap:8px;flex-wrap:wrap">
               <div class="vd-stack" style="gap:2px">
-                <span class="vd-eyebrow">2-WAY AUTHENTICATION (2FA)</span>
+                <span class="vd-eyebrow">{{ app.t('authSecurityEyebrow') }}</span>
                 <strong style="font-size:16px">{{ app.t('auth2faPanelTitle') }}</strong>
               </div>
               <button
@@ -221,12 +221,28 @@
               <span class="vd-eyebrow">{{ app.t('navBuilder') }}</span>
               <strong>{{ app.buildKit.length }}</strong>
             </RouterLink>
+            <RouterLink
+              :to="`/${app.locale}/mailing-list`"
+              rel="nofollow"
+              class="bb-auth-tile"
+              data-auth-mailing-link
+            >
+              <span class="vd-eyebrow">WEEKLY DROPS</span>
+              <strong>Mailing List →</strong>
+            </RouterLink>
+            <RouterLink
+              v-if="app.user.isAdmin"
+              :to="`/${app.locale}/admin`"
+              rel="nofollow"
+              class="bb-auth-tile bb-auth-tile--admin"
+              data-auth-admin-link
+            >
+              <span class="vd-eyebrow">ADMIN</span>
+              <strong>Sign-Ups →</strong>
+            </RouterLink>
           </div>
 
-          <div class="vd-row" style="justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line)">
-            <span class="vd-mono vd-muted" style="font-size:12px">
-              JWT HttpOnly · {{ mailerLabel }} · SMS: {{ smsLabel }}
-            </span>
+          <div class="vd-row" style="justify-content:flex-end;gap:10px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line)">
             <button
               type="button"
               class="vd-btn vd-btn--secondary vd-btn--sm"
@@ -240,7 +256,7 @@
         </div>
 
         <aside class="vd-panel bb-auth-info">
-          <span class="vd-eyebrow">NETLIFY + RESEND · 2-WAY AUTH</span>
+          <span class="vd-eyebrow">{{ app.t('authPerksEyebrow') }}</span>
           <h2 class="vd-heading">{{ app.t('authPortalBenefitsTitle') }}</h2>
           <ul class="bb-auth-list">
             <li>{{ app.t('authBenefit1') }}</li>
@@ -253,14 +269,16 @@
         </aside>
       </div>
 
-      <!-- Guest Sign-In / 2-Way Challenge / Register / One-Time Code / Reset Portal -->
+      <!-- Guest Sign-In / Verification Step / Create Account / One-Time Code / Reset -->
       <div v-else class="bb-auth-grid">
-        <!-- Step 2: 2-Way Verification Challenge (after Password Login or 2FA Registration) -->
+        <!-- Step 2: Friendly Verification Code Screen -->
         <div v-if="pending2fa" class="vd-panel bb-auth-card" data-auth-2fa-challenge>
           <div class="vd-stack" style="gap:6px">
             <div class="vd-row" style="justify-content:space-between;gap:8px;flex-wrap:wrap">
-              <span class="vd-eyebrow">2-WAY VERIFICATION · {{ deliveryLabel }}</span>
-              <span class="vd-badge vd-badge--cyan">10 min TTL</span>
+              <span class="vd-eyebrow">
+                {{ pending2fa.channel === 'sms' ? app.t('authCheckTextsEyebrow') : app.t('authCheckInboxEyebrow') }}
+              </span>
+              <span class="vd-badge vd-badge--cyan">{{ app.t('authCodeExpiresBadge') }}</span>
             </div>
             <h1 class="vd-display-l">{{ app.t('auth2faChallengeTitle') }}</h1>
             <p class="vd-muted" style="font-size:14.5px" data-2fa-destination>
@@ -280,9 +298,67 @@
             {{ errorMsg }}
           </div>
 
+          <!-- Friendly Email Delivery Status -->
+          <div
+            v-if="pending2fa.channel === 'email'"
+            class="bb-delivery-tracker"
+            data-2fa-delivery-tracker
+          >
+            <ol class="bb-delivery-steps">
+              <li class="bb-delivery-step is-done">
+                <span class="bb-delivery-step__dot" aria-hidden="true">✓</span>
+                <div class="bb-delivery-step__body">
+                  <strong>{{ app.t('auth2faStepSent') }}</strong>
+                  <span class="vd-muted" style="font-size:12px">
+                    {{ pending2fa.maskedDestination }}
+                  </span>
+                </div>
+              </li>
+              <li
+                class="bb-delivery-step"
+                :class="pending2fa.bounced ? 'is-error' : pending2fa.delivered ? 'is-done' : 'is-active'"
+                data-2fa-delivery-step
+              >
+                <span class="bb-delivery-step__dot" aria-hidden="true">
+                  {{ pending2fa.bounced ? '!' : pending2fa.delivered ? '✓' : '…' }}
+                </span>
+                <div class="bb-delivery-step__body">
+                  <strong>
+                    {{
+                      pending2fa.bounced
+                        ? app.t('auth2faStepBounced')
+                        : pending2fa.delivered
+                          ? app.t('auth2faStepDelivered')
+                          : app.t('auth2faStepWaitingDelivery')
+                    }}
+                  </strong>
+                  <span class="vd-muted" style="font-size:12px">
+                    {{
+                      pending2fa.bounced
+                        ? pending2fa.bounceReason || app.t('auth2faBounceHint')
+                        : pending2fa.delivered
+                          ? app.t('auth2faDeliveredHint')
+                          : app.t('auth2faAutoUnlockHint')
+                    }}
+                  </span>
+                </div>
+              </li>
+              <li class="bb-delivery-step">
+                <span class="bb-delivery-step__dot" aria-hidden="true">3</span>
+                <div class="bb-delivery-step__body">
+                  <strong>{{ app.t('auth2faStepConfirmed') }}</strong>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <div v-if="pending2fa.bounced" class="vd-form-error" role="alert" data-2fa-bounce-alert>
+            {{ pending2fa.bounceReason || app.t('auth2faBounceHint') }}
+          </div>
+
           <div v-if="devPreview" class="bb-auth-devbox" data-auth-dev-preview>
             <span class="vd-eyebrow">
-              LOCAL {{ devPreview.channel === 'sms' ? 'SMS' : 'RESEND PREVIEW' }}
+              {{ devPreview.channel === 'sms' ? 'TEST TEXT CODE' : 'TEST EMAIL CODE' }}
             </span>
             <p class="vd-muted" style="font-size:13px;margin:0">
               <span v-if="devPreview.destination">{{ devPreview.destination }} · </span>
@@ -371,16 +447,21 @@
           </div>
         </div>
 
-        <!-- Step 1: Standard Tabs -->
+        <!-- Step 1: Clean, Focused Sign-In & Registration Card -->
         <div v-else class="vd-panel bb-auth-card" data-auth-portal>
           <div class="vd-stack" style="gap:6px">
-            <span class="vd-eyebrow">JWT SECURE PORTAL</span>
+            <span class="vd-eyebrow">{{ app.t('authWelcomeEyebrow') }}</span>
             <h1 class="vd-display-l">{{ portalHeading }}</h1>
-            <p class="vd-muted" style="font-size:14.5px">{{ app.t('authPortalSub') }}</p>
+            <p class="vd-muted" style="font-size:14.5px;margin:0">{{ app.t('authPortalSub') }}</p>
           </div>
 
-          <!-- Mode Tabs -->
-          <div class="vd-tabs" role="tablist" :aria-label="app.t('authSignInTitle')">
+          <!-- Primary 2-Tab Switcher (Sign in / Create account) — progressive disclosure keeps secondary flows uncluttered -->
+          <div
+            v-if="mode === 'signin' || mode === 'register'"
+            class="vd-tabs"
+            role="tablist"
+            :aria-label="app.t('authSignInTitle')"
+          >
             <button
               type="button"
               role="tab"
@@ -401,25 +482,17 @@
             >
               {{ app.t('authTabRegister') }}
             </button>
+          </div>
+
+          <!-- Compact Back Link when in One-Time Code or Reset Password mode -->
+          <div v-else class="vd-row" style="justify-content:flex-start">
             <button
               type="button"
-              role="tab"
-              class="vd-tab"
-              :aria-selected="mode === 'magic'"
-              data-auth-tab="magic"
-              @click="switchMode('magic')"
+              class="vd-btn vd-btn--ghost vd-btn--sm"
+              data-auth-tab="signin"
+              @click="switchMode('signin')"
             >
-              {{ app.t('authTabMagic') }}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              class="vd-tab"
-              :aria-selected="mode === 'reset'"
-              data-auth-tab="reset"
-              @click="switchMode('reset')"
-            >
-              {{ app.t('authTabReset') }}
+              ← {{ app.t('authBackToSignIn') }}
             </button>
           </div>
 
@@ -433,7 +506,7 @@
           <!-- Local / Dev Delivery Preview Box -->
           <div v-if="devPreview" class="bb-auth-devbox" data-auth-dev-preview>
             <span class="vd-eyebrow">
-              LOCAL {{ devPreview.channel === 'sms' ? 'SMS' : 'MAILER' }} PREVIEW
+              {{ devPreview.channel === 'sms' ? 'TEST TEXT CODE' : 'TEST EMAIL CODE' }}
             </span>
             <p class="vd-muted" style="font-size:13px;margin:0">
               <span v-if="devPreview.destination">{{ devPreview.destination }} · </span>
@@ -450,7 +523,7 @@
             </button>
           </div>
 
-          <!-- Mode 1: Password Sign In (with automatic 2FA challenge if enabled) -->
+          <!-- Mode 1: Sign In -->
           <form v-if="mode === 'signin'" class="vd-form" @submit.prevent="submitLogin">
             <div class="vd-form__field">
               <label for="auth-login-email">{{ app.t('authIdentifierLabel') }}</label>
@@ -460,27 +533,59 @@
                 type="text"
                 autocomplete="username"
                 required
-                placeholder="shopper@example.com or +1 416-555-0199"
+                placeholder="you@example.com"
               />
             </div>
             <div class="vd-form__field">
-              <label for="auth-login-password">{{ app.t('authPasswordLabel') }}</label>
-              <input
-                id="auth-login-password"
-                v-model="password"
-                type="password"
-                autocomplete="current-password"
-                required
-                minlength="8"
-                placeholder="••••••••"
-              />
+              <div class="vd-row" style="justify-content:space-between;gap:8px">
+                <label for="auth-login-password">{{ app.t('authPasswordLabel') }}</label>
+                <button
+                  type="button"
+                  class="bb-auth-inline-link"
+                  data-auth-tab="reset"
+                  @click="switchMode('reset')"
+                >
+                  {{ app.t('authForgotLink') }}
+                </button>
+              </div>
+              <div class="bb-password-wrap">
+                <input
+                  id="auth-login-password"
+                  v-model="password"
+                  :type="showPassword ? 'text' : 'password'"
+                  autocomplete="current-password"
+                  required
+                  minlength="8"
+                  placeholder="••••••••"
+                />
+                <button
+                  type="button"
+                  class="bb-password-toggle"
+                  :aria-pressed="showPassword"
+                  :aria-label="showPassword ? app.t('authHidePassword') : app.t('authShowPassword')"
+                  @click="showPassword = !showPassword"
+                >
+                  {{ showPassword ? app.t('authHideShort') : app.t('authShowShort') }}
+                </button>
+              </div>
             </div>
             <button type="submit" class="vd-btn vd-btn--primary vd-btn--block" :disabled="busy" data-auth-submit="login">
               {{ busy ? app.t('authWorking') : app.t('authSignInBtn') }}
             </button>
+
+            <div class="bb-auth-alt-row">
+              <button
+                type="button"
+                class="bb-auth-inline-link"
+                data-auth-tab="magic"
+                @click="switchMode('magic')"
+              >
+                {{ app.t('authUseCodeInstead') }} →
+              </button>
+            </div>
           </form>
 
-          <!-- Mode 2: Create Account (with optional Phone Number & 2-Way Auth toggle) -->
+          <!-- Mode 2: Create Account (progressive disclosure: phone only shown when Text/SMS selected) -->
           <form v-else-if="mode === 'register'" class="vd-form" @submit.prevent="submitRegister">
             <div class="vd-form__field">
               <label for="auth-reg-name">{{ app.t('authNameLabel') }}</label>
@@ -502,46 +607,39 @@
                 type="email"
                 autocomplete="email"
                 required
-                placeholder="shopper@example.com"
-              />
-            </div>
-            <div class="vd-form__field">
-              <label for="auth-reg-phone">{{ app.t('authPhoneOptionalLabel') }}</label>
-              <input
-                id="auth-reg-phone"
-                v-model="phone"
-                type="tel"
-                autocomplete="tel"
-                :required="regTwoFactor && regTwoFactorChannel === 'sms'"
-                placeholder="+1 905-555-0199"
+                placeholder="you@example.com"
               />
             </div>
             <div class="vd-form__field">
               <label for="auth-reg-password">{{ app.t('authPasswordLabel') }}</label>
-              <input
-                id="auth-reg-password"
-                v-model="password"
-                type="password"
-                autocomplete="new-password"
-                required
-                minlength="8"
-                :placeholder="app.t('authPasswordHint')"
-              />
+              <div class="bb-password-wrap">
+                <input
+                  id="auth-reg-password"
+                  v-model="password"
+                  :type="showPassword ? 'text' : 'password'"
+                  autocomplete="new-password"
+                  required
+                  minlength="8"
+                  :placeholder="app.t('authPasswordHint')"
+                />
+                <button
+                  type="button"
+                  class="bb-password-toggle"
+                  :aria-pressed="showPassword"
+                  :aria-label="showPassword ? app.t('authHidePassword') : app.t('authShowPassword')"
+                  @click="showPassword = !showPassword"
+                >
+                  {{ showPassword ? app.t('authHideShort') : app.t('authShowShort') }}
+                </button>
+              </div>
             </div>
 
             <div class="bb-auth-2fa-optin">
-              <label class="bb-auth-check" for="auth-reg-2fa">
-                <input
-                  id="auth-reg-2fa"
-                  v-model="regTwoFactor"
-                  type="checkbox"
-                  data-reg-2fa-toggle
-                />
-                <span>{{ app.t('authReg2faLabel') }}</span>
-              </label>
+              <p class="vd-muted" style="font-size:13px;margin:0">
+                {{ app.t('authReg2faRequiredNote') }}
+              </p>
 
               <div
-                v-if="regTwoFactor"
                 class="bb-channel-group"
                 role="group"
                 :aria-label="app.t('auth2faChannelLabel')"
@@ -565,6 +663,28 @@
                   {{ app.t('authChannelSms') }}
                 </button>
               </div>
+
+              <div v-if="regTwoFactorChannel === 'sms'" class="vd-form__field">
+                <label for="auth-reg-phone">{{ app.t('authPhoneLabel') }}</label>
+                <input
+                  id="auth-reg-phone"
+                  v-model="phone"
+                  type="tel"
+                  autocomplete="tel"
+                  required
+                  placeholder="+1 905-555-0199"
+                />
+              </div>
+
+              <label class="bb-auth-check" for="auth-reg-2fa">
+                <input
+                  id="auth-reg-2fa"
+                  v-model="regTwoFactor"
+                  type="checkbox"
+                  data-reg-2fa-toggle
+                />
+                <span>{{ app.t('authReg2faLabel') }}</span>
+              </label>
             </div>
 
             <button type="submit" class="vd-btn vd-btn--primary vd-btn--block" :disabled="busy" data-auth-submit="register">
@@ -700,16 +820,13 @@
         </div>
 
         <aside class="vd-panel bb-auth-info">
-          <span class="vd-eyebrow">NETLIFY + RESEND · 2-WAY AUTH</span>
+          <span class="vd-eyebrow">{{ app.t('authPerksEyebrow') }}</span>
           <h2 class="vd-heading">{{ app.t('authPortalBenefitsTitle') }}</h2>
           <ul class="bb-auth-list">
             <li>{{ app.t('authBenefit1') }}</li>
             <li>{{ app.t('authBenefit2') }}</li>
             <li>{{ app.t('authBenefit3') }}</li>
           </ul>
-          <span class="vd-mono vd-muted" style="font-size:12px;margin-top:auto" data-auth-mailer-status>
-            {{ app.t('authMailerStatusLabel') }}: {{ mailerLabel }} · SMS: {{ smsLabel }}
-          </span>
         </aside>
       </div>
     </section>
@@ -721,6 +838,7 @@ import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router';
 import { useAppStore } from '../stores/app.js';
 import { api } from '../services/api.js';
+import { trackEvent, getSignupAttribution } from '../utils/analytics.js';
 import BrandLogo from '../components/BrandLogo.vue';
 
 const props = defineProps({
@@ -744,6 +862,7 @@ const name = ref('');
 const email = ref('');
 const phone = ref('');
 const password = ref('');
+const showPassword = ref(false);
 const newPassword = ref('');
 const verifyCode = ref('');
 const resetToken = ref('');
@@ -760,6 +879,8 @@ const twoFactorCode = ref('');
 const twoFactorInputEl = ref(null);
 const resendCooldown = ref(0);
 let cooldownTimer = null;
+let statusPollTimer = null;
+let statusPollInFlight = false;
 
 // Signed-in 2FA setup state
 const setupChannel = ref('email');
@@ -849,7 +970,95 @@ function switchMode(next) {
   if (next !== 'reset') resetToken.value = '';
 }
 
+function stopStatusPolling() {
+  if (statusPollTimer) {
+    clearInterval(statusPollTimer);
+    statusPollTimer = null;
+  }
+  statusPollInFlight = false;
+}
+
+async function pollTwoFactorStatusOnce() {
+  const token = pending2fa.value?.challengeToken;
+  if (!token || statusPollInFlight || app.user) return;
+  statusPollInFlight = true;
+  try {
+    const res = await api.auth2faStatus({ challengeToken: token });
+    if (!pending2fa.value || pending2fa.value.challengeToken !== token) return;
+
+    if (res.status === 'approved' && res.user) {
+      stopStatusPolling();
+      startResendCooldown(0);
+      const ch = pending2fa.value.channel;
+      app.setAuthUser(res.user, res.mailerProvider, res.smsProvider, res.mailerStatus);
+      syncSetupDefaults();
+      pending2fa.value = null;
+      twoFactorCode.value = '';
+      devPreview.value = null;
+      statusMsg.value = app.t('auth2faLoginVerified');
+      if (res.isNewSignupVerified) {
+        trackEvent('sign_up', { method: 'password_2fa', channel: ch, verification_method: 'auto_poll', locale: app.locale });
+      }
+      trackEvent('two_factor_verified', { channel: ch, method: 'auto_poll', locale: app.locale });
+      app.showToast(app.t('authSignedInToast', { name: res.user.name }));
+      return;
+    }
+
+    if (res.status === 'expired') {
+      stopStatusPolling();
+      return;
+    }
+
+    pending2fa.value = {
+      ...pending2fa.value,
+      deliveryStatus: res.deliveryStatus || pending2fa.value.deliveryStatus,
+      delivered: Boolean(res.delivered),
+      bounced: Boolean(res.bounced),
+      bounceReason: res.bounceReason || '',
+      deliveredAt: res.deliveredAt || null,
+      senderEmail: res.senderEmail || pending2fa.value.senderEmail || '',
+      messageId: res.messageId || pending2fa.value.messageId || null,
+    };
+  } catch {
+    // Non-fatal: keep polling until user verifies or cancels
+  } finally {
+    statusPollInFlight = false;
+  }
+}
+
+function startStatusPolling() {
+  stopStatusPolling();
+  if (!pending2fa.value?.challengeToken) return;
+  statusPollTimer = setInterval(() => {
+    pollTwoFactorStatusOnce();
+  }, 3000);
+}
+
+function setPendingChallenge(res) {
+  pending2fa.value = {
+    challengeToken: res.challengeToken,
+    channel: res.channel,
+    maskedDestination: res.maskedDestination,
+    availableChannels: res.availableChannels || [res.channel],
+    deliveryProvider: res.deliveryProvider || res.mailerProvider || 'preview',
+    deliveryStatus: res.deliveryStatus || 'sent',
+    delivered: res.deliveryStatus === 'delivered' || res.deliveryStatus === 'confirmed',
+    bounced: res.deliveryStatus === 'bounced' || res.deliveryStatus === 'failed',
+    bounceReason: '',
+    senderEmail: res.senderEmail || '',
+    messageId: res.messageId || null,
+    isSignup: Boolean(res.requiresEmailConfirmation),
+  };
+  twoFactorCode.value = '';
+  devPreview.value = res.devPreview || null;
+  startResendCooldown(res.cooldownSeconds || 30);
+  startStatusPolling();
+  statusMsg.value = app.t('auth2faSentNotice', { dest: res.maskedDestination });
+  focus2faInput();
+}
+
 function cancelTwoFactor() {
+  stopStatusPolling();
   pending2fa.value = null;
   twoFactorCode.value = '';
   devPreview.value = null;
@@ -880,6 +1089,7 @@ async function handleQueryToken() {
     errorMsg.value = '';
     try {
       const res = await api.authVerify2fa({ token: qToken });
+      stopStatusPolling();
       app.setAuthUser(res.user, res.mailerProvider, res.smsProvider, res.mailerStatus);
       syncSetupDefaults();
       pending2fa.value = null;
@@ -887,6 +1097,10 @@ async function handleQueryToken() {
       devPreview.value = null;
       startResendCooldown(0);
       statusMsg.value = app.t('auth2faLoginVerified');
+      if (res.isNewSignupVerified) {
+        trackEvent('sign_up', { method: 'password_2fa', channel: 'email', verification_method: 'link', locale: app.locale });
+      }
+      trackEvent('two_factor_verified', { channel: 'email', method: 'link', locale: app.locale });
       app.showToast(app.t('authSignedInToast', { name: res.user.name }));
       router.replace(`/${app.locale}/signin`);
     } catch (err) {
@@ -930,22 +1144,17 @@ async function submitLogin() {
     });
     password.value = '';
     if (res.requiresTwoFactor && res.challengeToken) {
-      pending2fa.value = {
-        challengeToken: res.challengeToken,
+      setPendingChallenge(res);
+      trackEvent('two_factor_challenge_sent', {
         channel: res.channel,
-        maskedDestination: res.maskedDestination,
-        availableChannels: res.availableChannels || [res.channel],
-        deliveryProvider: res.deliveryProvider || res.mailerProvider || 'preview',
-      };
-      twoFactorCode.value = '';
-      devPreview.value = res.devPreview || null;
-      startResendCooldown(res.cooldownSeconds || 30);
-      statusMsg.value = app.t('auth2faSentNotice', { dest: res.maskedDestination });
-      focus2faInput();
+        provider: res.deliveryProvider || res.mailerProvider || 'preview',
+        locale: app.locale,
+      });
       return;
     }
     app.setAuthUser(res.user, res.mailerProvider, res.smsProvider, res.mailerStatus);
     syncSetupDefaults();
+    trackEvent('login', { method: 'password', locale: app.locale });
     app.showToast(app.t('authSignedInToast', { name: res.user.name }));
   } catch (err) {
     errorMsg.value = err.message;
@@ -968,21 +1177,21 @@ async function submitRegister() {
       locale: app.locale,
       twoFactorEnabled: regTwoFactor.value,
       twoFactorChannel: regTwoFactorChannel.value,
+      signupSource: getSignupAttribution(),
     });
     password.value = '';
+    trackEvent('sign_up_started', {
+      method: regTwoFactor.value ? 'password_2fa' : 'password_verified',
+      channel: regTwoFactorChannel.value,
+      locale: app.locale,
+    });
     if (res.requiresTwoFactor && res.challengeToken) {
-      pending2fa.value = {
-        challengeToken: res.challengeToken,
+      setPendingChallenge(res);
+      trackEvent('two_factor_challenge_sent', {
         channel: res.channel,
-        maskedDestination: res.maskedDestination,
-        availableChannels: res.availableChannels || [res.channel],
-        deliveryProvider: res.deliveryProvider || res.mailerProvider || 'preview',
-      };
-      twoFactorCode.value = '';
-      devPreview.value = res.devPreview || null;
-      startResendCooldown(res.cooldownSeconds || 30);
-      statusMsg.value = app.t('auth2faSentNotice', { dest: res.maskedDestination });
-      focus2faInput();
+        provider: res.deliveryProvider || res.mailerProvider || 'preview',
+        locale: app.locale,
+      });
       return;
     }
     app.setAuthUser(res.user, res.mailerProvider, res.smsProvider, res.mailerStatus);
@@ -992,6 +1201,7 @@ async function submitRegister() {
     app.showToast(app.t('authSignedInToast', { name: res.user.name }));
   } catch (err) {
     errorMsg.value = err.message;
+    trackEvent('sign_up_error', { stage: 'register', locale: app.locale });
   } finally {
     busy.value = false;
   }
@@ -1001,11 +1211,13 @@ async function submitTwoFactorCode() {
   if (!pending2fa.value?.challengeToken) return;
   busy.value = true;
   errorMsg.value = '';
+  const activeChannel = pending2fa.value.channel;
   try {
     const res = await api.authVerify2fa({
       challengeToken: pending2fa.value.challengeToken,
       code: twoFactorCode.value,
     });
+    stopStatusPolling();
     app.setAuthUser(res.user, res.mailerProvider, res.smsProvider, res.mailerStatus);
     syncSetupDefaults();
     pending2fa.value = null;
@@ -1013,6 +1225,15 @@ async function submitTwoFactorCode() {
     devPreview.value = null;
     startResendCooldown(0);
     statusMsg.value = app.t('auth2faLoginVerified');
+    if (res.isNewSignupVerified) {
+      trackEvent('sign_up', {
+        method: 'password_2fa',
+        channel: activeChannel,
+        verification_method: 'code',
+        locale: app.locale,
+      });
+    }
+    trackEvent('two_factor_verified', { channel: activeChannel, method: 'code', locale: app.locale });
     app.showToast(app.t('authSignedInToast', { name: res.user.name }));
   } catch (err) {
     errorMsg.value = err.message;
@@ -1025,8 +1246,10 @@ async function consumeDev2faLink() {
   if (!devPreview.value?.token) return;
   busy.value = true;
   errorMsg.value = '';
+  const activeChannel = pending2fa.value?.channel || 'email';
   try {
     const res = await api.authVerify2fa({ token: devPreview.value.token });
+    stopStatusPolling();
     app.setAuthUser(res.user, res.mailerProvider, res.smsProvider, res.mailerStatus);
     syncSetupDefaults();
     pending2fa.value = null;
@@ -1034,6 +1257,15 @@ async function consumeDev2faLink() {
     devPreview.value = null;
     startResendCooldown(0);
     statusMsg.value = app.t('auth2faLoginVerified');
+    if (res.isNewSignupVerified) {
+      trackEvent('sign_up', {
+        method: 'password_2fa',
+        channel: activeChannel,
+        verification_method: 'link',
+        locale: app.locale,
+      });
+    }
+    trackEvent('two_factor_verified', { channel: activeChannel, method: 'link', locale: app.locale });
     app.showToast(app.t('authSignedInToast', { name: res.user.name }));
   } catch (err) {
     errorMsg.value = err.message;
@@ -1052,18 +1284,7 @@ async function handleResend2fa(channel) {
       channel,
       locale: app.locale,
     });
-    pending2fa.value = {
-      challengeToken: res.challengeToken,
-      channel: res.channel,
-      maskedDestination: res.maskedDestination,
-      availableChannels: res.availableChannels || [res.channel],
-      deliveryProvider: res.deliveryProvider || res.mailerProvider || 'preview',
-    };
-    twoFactorCode.value = '';
-    devPreview.value = res.devPreview || null;
-    startResendCooldown(res.cooldownSeconds || 30);
-    statusMsg.value = app.t('auth2faSentNotice', { dest: res.maskedDestination });
-    focus2faInput();
+    setPendingChallenge(res);
   } catch (err) {
     errorMsg.value = err.message;
   } finally {
@@ -1140,8 +1361,8 @@ async function submitMagicRequest() {
   try {
     const payload =
       otpChannel.value === 'sms'
-        ? { channel: 'sms', phone: phone.value, locale: app.locale }
-        : { channel: 'email', email: email.value, locale: app.locale };
+        ? { channel: 'sms', phone: phone.value, locale: app.locale, signupSource: getSignupAttribution() }
+        : { channel: 'email', email: email.value, locale: app.locale, signupSource: getSignupAttribution() };
     const res = await api.authMagicLink(payload);
     magicSent.value = true;
     otpSentDestination.value = res.phone || res.email || '';
@@ -1295,6 +1516,7 @@ async function handleLogout() {
 watch(() => [route.query.mode, route.query.token], () => handleQueryToken());
 
 onBeforeUnmount(() => {
+  stopStatusPolling();
   if (cooldownTimer) {
     clearInterval(cooldownTimer);
     cooldownTimer = null;

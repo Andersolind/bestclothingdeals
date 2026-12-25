@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -14,9 +15,27 @@ import {
   getActiveMailerProvider,
   getMailerStatus,
   sendAuthEmail,
+  verifyResendWebhookSignature,
 } from '../server/src/services/mailer.js';
 
 const WCAG22_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+const TEST_WEBHOOK_SECRET =
+  process.env.RESEND_WEBHOOK_SECRET || 'whsec_dGVzdC1yZXNlbmQtd2ViaG9vay1zZWNyZXQtMzJieXRl';
+
+function signSvixHeaders(rawBody, secret = TEST_WEBHOOK_SECRET) {
+  const svixId = `msg_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const svixTimestamp = String(Math.floor(Date.now() / 1000));
+  const rawSecret = secret.startsWith('whsec_') ? secret.slice(6) : secret;
+  const sig = crypto
+    .createHmac('sha256', Buffer.from(rawSecret, 'base64'))
+    .update(`${svixId}.${svixTimestamp}.${rawBody}`, 'utf8')
+    .digest('base64');
+  return {
+    'svix-id': svixId,
+    'svix-timestamp': svixTimestamp,
+    'svix-signature': `v1,${sig}`,
+  };
+}
 
 function randomNaPhone() {
   const suffix = String(Math.floor(1000000 + Math.random() * 8999999));
@@ -251,51 +270,62 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
     }
   });
 
-  test('API handles register, HttpOnly JWT cookie, Bearer auth, 6-digit verification, password reset, and magic link', async ({ request }) => {
+  test('API enforces email confirmation on register, HttpOnly JWT cookie, Bearer auth, password reset, and magic link', async ({ request }) => {
     const email = `shopper-${Date.now()}@example.ca`;
 
-    // 1. Register -> sets HttpOnly JWT cookie, never returns passwordHash
+    // 1. Register (even with twoFactorEnabled: false for future logins) ALWAYS requires initial 2-way email confirmation before issuing a session cookie
     const regRes = await request.post('/api/auth/register', {
-      data: { name: 'Alex Shopper', email, password: 'WardrobePassword1!', locale: 'en-ca' },
+      data: {
+        name: 'Alex Shopper',
+        email,
+        password: 'WardrobePassword1!',
+        twoFactorEnabled: false,
+        locale: 'en-ca',
+      },
     });
     expect(regRes.status()).toBe(201);
-    const setCookie = regRes.headers()['set-cookie'] || '';
+    expect(regRes.headers()['set-cookie']).toBeUndefined();
+
+    const regData = await regRes.json();
+    expect(regData.ok).toBe(true);
+    expect(regData.requiresTwoFactor).toBe(true);
+    expect(regData.requiresEmailConfirmation).toBe(true);
+    expect(regData.challengeToken).toBeTruthy();
+    expect(regData.devPreview?.code).toMatch(/^\d{6}$/);
+
+    // 2. Confirm signup via 6-digit code -> sets HttpOnly JWT cookie & marks verified
+    const verRes = await request.post('/api/auth/2fa/verify', {
+      data: { challengeToken: regData.challengeToken, code: regData.devPreview.code },
+    });
+    expect(verRes.status()).toBe(200);
+    const setCookie = verRes.headers()['set-cookie'] || '';
     expect(setCookie).toContain('bcd_session=');
     expect(setCookie).toContain('HttpOnly');
     expect(setCookie).toContain('SameSite=Lax');
 
-    const regData = await regRes.json();
-    expect(regData.ok).toBe(true);
-    expect(regData.user.email).toBe(email);
-    expect(regData.user.verified).toBe(false);
-    expect(regData.user.passwordHash).toBeUndefined();
-    expect(regData.token).toMatch(/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/);
-    expect(regData.devPreview?.code).toMatch(/^\d{6}$/);
+    const verData = await verRes.json();
+    expect(verData.user.email).toBe(email);
+    expect(verData.user.verified).toBe(true);
+    expect(verData.user.passwordHash).toBeUndefined();
+    expect(verData.token).toMatch(/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/);
 
-    // 2. GET /api/auth/me works via Bearer JWT header
+    // Reusing a consumed 6-digit code is rejected
+    const reuseRes = await request.post('/api/auth/2fa/verify', {
+      data: { challengeToken: regData.challengeToken, code: regData.devPreview.code },
+    });
+    expect(reuseRes.status()).toBe(400);
+
+    // 3. GET /api/auth/me works via Bearer JWT header
     const meBearer = await request.get('/api/auth/me', {
-      headers: { Authorization: `Bearer ${regData.token}` },
+      headers: { Authorization: `Bearer ${verData.token}` },
     });
     expect(meBearer.status()).toBe(200);
     const meData = await meBearer.json();
     expect(meData.authenticated).toBe(true);
     expect(meData.user.email).toBe(email);
+    expect(meData.user.verified).toBe(true);
 
-    // 3. Verify email using the 6-digit code from the mailer
-    const verRes = await request.post('/api/auth/verify', {
-      data: { email, code: regData.devPreview.code, purpose: 'verify' },
-    });
-    expect(verRes.status()).toBe(200);
-    const verData = await verRes.json();
-    expect(verData.user.verified).toBe(true);
-
-    // Reusing a consumed 6-digit code is rejected
-    const reuseRes = await request.post('/api/auth/verify', {
-      data: { email, code: regData.devPreview.code, purpose: 'verify' },
-    });
-    expect(reuseRes.status()).toBe(400);
-
-    // 4. Wrong password is rejected with 401; correct password succeeds
+    // 4. Wrong password is rejected with 401; correct password succeeds directly (twoFactorEnabled was false & email already verified)
     const badLogin = await request.post('/api/auth/login', {
       data: { email, password: 'WrongPassword!' },
     });
@@ -305,6 +335,7 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
       data: { email, password: 'WardrobePassword1!' },
     });
     expect(goodLogin.status()).toBe(200);
+    expect((await goodLogin.json()).token).toBeTruthy();
 
     // 5. Forgot password + reset password via 6-digit code
     const forgotRes = await request.post('/api/auth/forgot-password', {
@@ -501,9 +532,9 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
     await expect(page.locator('[data-auth-user-email]')).toHaveText(uniqueEmail);
     await expect(page.locator('[data-header-signin]')).toHaveClass(/bb-act-icon--authed/);
     await expect(page.locator('[data-auth-verified-badge]')).toContainText('Verified');
-    await expect(page.locator('[data-auth-2fa-badge]')).toContainText('2FA: Email');
+    await expect(page.locator('[data-auth-2fa-badge]')).toContainText('Protected: Email');
 
-    // Switch 2-Way Authentication to Phone (SMS) in the member security panel
+    // Switch extra protection to Text (SMS) in the member security panel
     await page.locator('[data-2fa-setup-channel="sms"]').click();
     await page.locator('#auth-2fa-phone').fill(uniquePhone);
     await page.locator('[data-2fa-send-setup]').click();
@@ -513,12 +544,12 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
 
     await page.locator('#auth-2fa-setup-code').fill(setupSmsCode);
     await page.locator('[data-2fa-confirm-setup]').click();
-    await expect(page.locator('[data-auth-2fa-badge]')).toContainText('2FA: Phone (SMS)');
+    await expect(page.locator('[data-auth-2fa-badge]')).toContainText('Protected: Text (SMS)');
 
-    // Reload page -> HttpOnly JWT cookie keeps user signed in with 2FA active
+    // Reload page -> HttpOnly JWT cookie keeps user signed in with protection active
     await page.reload();
     await expect(page.locator('[data-auth-dashboard]')).toBeVisible();
-    await expect(page.locator('[data-auth-2fa-badge]')).toContainText('2FA: Phone (SMS)');
+    await expect(page.locator('[data-auth-2fa-badge]')).toContainText('Protected: Text (SMS)');
 
     // WCAG 2.2 AA on signed-in dashboard with 2FA panel in light mode
     await page.locator('header .bb-act-icon[aria-label*="light" i]').click();
@@ -629,6 +660,333 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
     await page.locator('[data-auth-logout]').click();
     await expect(page.locator('[data-auth-gate]')).toBeVisible();
     await expect(backdrop).toHaveAttribute('aria-hidden', 'true');
+
+    expect(errors).toEqual([]);
+  });
+
+  test('Resend webhooks, live 2FA delivery & cross-tab auto-unlock, Admin Sign-Up Dashboard, CSV export, and round-trip email test', async ({ request, page }) => {
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+
+    // 1. Unit check Svix HMAC-SHA256 webhook signature verifier
+    const sampleRaw = JSON.stringify({ type: 'email.delivered', data: { email_id: 're_unit_1' } });
+    const goodSig = signSvixHeaders(sampleRaw);
+    expect(
+      verifyResendWebhookSignature({ rawBody: sampleRaw, headers: goodSig, secret: TEST_WEBHOOK_SECRET }).valid
+    ).toBe(true);
+    expect(
+      verifyResendWebhookSignature({
+        rawBody: sampleRaw,
+        headers: { ...goodSig, 'svix-signature': 'v1,invalidSignature==' },
+        secret: TEST_WEBHOOK_SECRET,
+      }).valid
+    ).toBe(false);
+
+    // 2. Register a tracked user -> test live 2FA status polling + Resend webhook delivery + cross-tab auto-unlock
+    const trackedEmail = `tracked-${Date.now()}@example.ca`;
+    const regRes = await request.post('/api/auth/register', {
+      data: {
+        name: 'Tracked Shopper',
+        email: trackedEmail,
+        password: 'TrackedPassword2026!',
+        twoFactorEnabled: true,
+        twoFactorChannel: 'email',
+        signupSource: 'google / cpc / winter-coats',
+        locale: 'en-ca',
+      },
+    });
+    expect(regRes.status()).toBe(201);
+    const regData = await regRes.json();
+    expect(regData.messageId).toBeTruthy();
+    expect(regData.deliveryStatus).toBe('sent');
+    expect(regData.devPreview?.token).toBeTruthy();
+
+    // Poll before delivery webhook -> pending + sent
+    const poll1 = await request.post('/api/auth/2fa/status', {
+      data: { challengeToken: regData.challengeToken },
+    });
+    expect(poll1.status()).toBe(200);
+    const poll1Data = await poll1.json();
+    expect(poll1Data.status).toBe('pending');
+    expect(poll1Data.deliveryStatus).toBe('sent');
+    expect(poll1Data.delivered).toBe(false);
+
+    // Unsigned webhook is rejected with 401
+    const badWebhook = await request.post('/api/webhooks/resend', {
+      data: { type: 'email.delivered', data: { email_id: regData.messageId } },
+    });
+    expect(badWebhook.status()).toBe(401);
+
+    // Signed Resend `email.delivered` webhook updates delivery status live!
+    const deliveredPayload = JSON.stringify({
+      type: 'email.delivered',
+      created_at: new Date().toISOString(),
+      data: {
+        email_id: regData.messageId,
+        from: 'auth@bestclothingdeals.com',
+        to: [trackedEmail],
+        subject: 'Your 2-way sign-in code — Best Clothing Deals',
+      },
+    });
+    const delivHook = await request.post('/api/webhooks/resend', {
+      headers: {
+        'Content-Type': 'application/json',
+        ...signSvixHeaders(deliveredPayload),
+      },
+      data: deliveredPayload,
+    });
+    expect(delivHook.status()).toBe(200);
+    expect((await delivHook.json()).status).toBe('delivered');
+
+    // Poll again -> now shows delivered: true!
+    const poll2 = await request.post('/api/auth/2fa/status', {
+      data: { challengeToken: regData.challengeToken },
+    });
+    const poll2Data = await poll2.json();
+    expect(poll2Data.status).toBe('pending');
+    expect(poll2Data.delivered).toBe(true);
+    expect(poll2Data.deliveryStatus).toBe('delivered');
+
+    // Simulate user clicking one-click Resend approval link in another tab/phone
+    const linkApprove = await request.post('/api/auth/2fa/verify', {
+      data: { token: regData.devPreview.token },
+    });
+    expect(linkApprove.status()).toBe(200);
+
+    // Original waiting tab polls /api/auth/2fa/status -> automatically receives approved session & cookie (single-use!)
+    const poll3 = await request.post('/api/auth/2fa/status', {
+      data: { challengeToken: regData.challengeToken },
+    });
+    expect(poll3.status()).toBe(200);
+    expect(poll3.headers()['set-cookie']).toContain('bcd_session=');
+    const poll3Data = await poll3.json();
+    expect(poll3Data.status).toBe('approved');
+    expect(poll3Data.authenticated).toBe(true);
+    expect(poll3Data.user.email).toBe(trackedEmail);
+
+    // Replay of cross-tab auto-unlock claim does NOT issue another session
+    const poll4 = await request.post('/api/auth/2fa/status', {
+      data: { challengeToken: regData.challengeToken },
+    });
+    expect((await poll4.json()).status).not.toBe('approved');
+
+    // Inbound `email.received` webhook is logged cleanly
+    const inboundPayload = JSON.stringify({
+      type: 'email.received',
+      created_at: new Date().toISOString(),
+      data: {
+        email_id: `re_inbound_${Date.now()}`,
+        from: trackedEmail,
+        to: ['replies@bestclothingdeals.com'],
+        subject: 'Re: 2-Way Email Delivery Test',
+      },
+    });
+    const inboundHook = await request.post('/api/webhooks/resend', {
+      headers: {
+        'Content-Type': 'application/json',
+        ...signSvixHeaders(inboundPayload),
+      },
+      data: inboundPayload,
+    });
+    expect(inboundHook.status()).toBe(200);
+    expect((await inboundHook.json()).direction).toBe('inbound');
+
+    // 3. Non-admin verified user is blocked (403) from /api/admin/signups
+    const nonAdminRes = await request.get('/api/admin/signups', {
+      headers: { Authorization: `Bearer ${poll3Data.token}` },
+    });
+    expect(nonAdminRes.status()).toBe(403);
+
+    // 4. Sign in as configured ADMIN_EMAILS user (`admin@bestclothingdeals.com`) via UI + verify analytics events (no PII)
+    const adminEmail = 'admin@bestclothingdeals.com';
+    const adminPassword = 'AdminPassword2026!';
+    // Ensure admin user exists or sign in freshly via UI
+    const preReg = await request.post('/api/auth/register', {
+      data: {
+        name: 'Site Admin',
+        email: adminEmail,
+        password: adminPassword,
+        twoFactorEnabled: true,
+        twoFactorChannel: 'email',
+        locale: 'en-ca',
+      },
+    });
+    if (preReg.status() === 201) {
+      const preRegData = await preReg.json();
+      await request.post('/api/auth/2fa/verify', {
+        data: { challengeToken: preRegData.challengeToken, code: preRegData.devPreview.code },
+      });
+    }
+
+    await page.addInitScript(() => {
+      window.__bcdAnalytics = [];
+      window.addEventListener('bcd:analytics', (e) => {
+        window.__bcdAnalytics.push(e.detail);
+      });
+    });
+
+    await page.goto('/en-ca/signin');
+    await expect(page.locator('[data-auth-gate]')).toBeVisible();
+    await page.locator('#auth-login-email').fill(adminEmail);
+    await page.locator('#auth-login-password').fill(adminPassword);
+    await page.locator('[data-auth-submit="login"]').click();
+
+    await expect(page.locator('[data-auth-2fa-challenge]')).toBeVisible();
+    await expect(page.locator('[data-2fa-delivery-tracker]')).toBeVisible();
+    const adminOtp = (await page.locator('[data-dev-code]').textContent())?.trim() || '';
+    expect(adminOtp).toMatch(/^\d{6}$/);
+    await page.locator('#auth-2fa-code').fill(adminOtp);
+    await page.locator('[data-auth-submit="2fa-verify"]').click();
+
+    await expect(page.locator('[data-auth-dashboard]')).toBeVisible();
+    await expect(page.locator('[data-header-admin]')).toBeVisible();
+    await expect(page.locator('[data-auth-admin-link]')).toBeVisible();
+
+    // Check analytics events fired with NO PII
+    const analyticsEvents = await page.evaluate(() => window.__bcdAnalytics || []);
+    expect(analyticsEvents.some((e) => e.name === 'two_factor_challenge_sent')).toBe(true);
+    expect(analyticsEvents.some((e) => e.name === 'two_factor_verified')).toBe(true);
+    for (const ev of analyticsEvents) {
+      expect(JSON.stringify(ev.params)).not.toContain(adminEmail);
+    }
+
+    // 5. Open Admin Sign-Ups Dashboard -> inspect KPIs, chart, user table, CSV export, and Send/Receive test
+    await page.locator('[data-auth-admin-link]').click();
+    await expect(page.locator('[data-admin-dashboard]')).toBeVisible();
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
+    await expect(page.locator('[data-admin-users-table]')).toContainText(trackedEmail);
+    await expect(page.locator('[data-admin-users-table]')).toContainText('google / cpc / winter-coats');
+    await expect(page.locator('[data-kpi-inbound]')).not.toHaveText('0');
+
+    // CSV export API returns valid CSV with headers & tracked user
+    const csvText = await page.evaluate(async () => {
+      const r = await fetch('/api/admin/signups/export', { credentials: 'same-origin' });
+      return { status: r.status, ct: r.headers.get('content-type') || '', text: await r.text() };
+    });
+    expect(csvText.status).toBe(200);
+    expect(csvText.ct).toContain('text/csv');
+    expect(csvText.text).toContain('"Email","Phone","Verified"');
+    expect(csvText.text).toContain(trackedEmail);
+
+    // WCAG 2.2 AA on Admin Dashboard (dark)
+    const adminDarkAxe = await new AxeBuilder({ page }).withTags(WCAG22_TAGS).analyze();
+    expect(adminDarkAxe.violations, 'WCAG violations on /admin [dark]').toEqual([]);
+
+    // Switch to 2-Way Email Send & Receive tab -> run round-trip diagnostic test & confirm receipt
+    await page.locator('[data-admin-tab="emails"]').click();
+    await expect(page.locator('[data-admin-email-test]')).toBeVisible();
+    await expect(page.locator('[data-admin-email-logs]')).toContainText('inbound');
+    await page.locator('[data-admin-send-test]').click();
+    await expect(page.locator('[data-admin-test-result]')).toBeVisible();
+    const testCode = (await page.locator('[data-admin-test-dev-code]').textContent())?.trim() || '';
+    expect(testCode).toMatch(/^\d{6}$/);
+    await page.locator('#admin-test-code').fill(testCode);
+    await page.locator('[data-admin-confirm-test]').click();
+    await expect(page.locator('[data-admin-email-logs]')).toContainText('Confirmed');
+
+    // WCAG 2.2 AA on Admin Dashboard Email Tab (light)
+    await page.locator('header .bb-act-icon[aria-label*="light" i]').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await page.waitForTimeout(250);
+    const adminLightAxe = await new AxeBuilder({ page }).withTags(WCAG22_TAGS).analyze();
+    expect(adminLightAxe.violations, 'WCAG violations on /admin [light]').toEqual([]);
+
+    expect(errors).toEqual([]);
+  });
+
+  test('Personalized Weekly Deals & Drops Mailing List supports category/brand/shop follows, live preview, Admin dispatch, one-click unsubscribe, and WCAG 2.2 AA', async ({ request, page }) => {
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+
+    // 1. Subscribe via API with specific follows (outerwear + footwear, min 10% off) -> returns matched preview & welcome email links
+    const subEmail = `digest-${Date.now()}@example.ca`;
+    const subRes = await request.post('/api/newsletter', {
+      data: {
+        email: subEmail,
+        name: 'Digest Follower',
+        locale: 'en-ca',
+        frequency: 'weekly',
+        minDiscountPct: 10,
+        followedCategories: ['outerwear', 'footwear'],
+        followedBrands: ['nike', 'asics'],
+      },
+    });
+    expect(subRes.status()).toBe(201);
+    const subData = await subRes.json();
+    expect(subData.ok).toBe(true);
+    expect(subData.subscriber.followedCategories).toEqual(['outerwear', 'footwear']);
+    expect(subData.subscriber.followedBrands).toEqual(['nike', 'asics']);
+    expect(subData.matchedDealsPreview.deals.length).toBeGreaterThan(0);
+    expect(subData.devPreview?.manageUrl).toContain('/en-ca/mailing-list?token=');
+    expect(subData.devPreview?.unsubscribeUrl).toContain('/en-ca/mailing-list?unsubscribe=');
+
+    // 2. Guest opens Manage Preferences link directly from email (bypasses Auth Gate cleanly!)
+    const managePath = new URL(subData.devPreview.manageUrl).pathname + new URL(subData.devPreview.manageUrl).search;
+    await page.goto(managePath);
+    await expect(page.locator('[data-auth-gate]')).toHaveCount(0);
+    await expect(page.locator('[data-mailing-list-page]')).toBeVisible();
+    await expect(page.locator('[data-mailing-status-badge]')).toContainText('Subscribed');
+    await expect(page.locator('[data-ml-cat="outerwear"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-mailing-preview-item]').first()).toBeVisible();
+
+    // WCAG 2.2 AA on Mailing List page in Dark & Light themes
+    const mlDarkAxe = await new AxeBuilder({ page }).withTags(WCAG22_TAGS).analyze();
+    expect(mlDarkAxe.violations, 'WCAG violations on /mailing-list [dark]').toEqual([]);
+
+    await page.locator('header .bb-act-icon[aria-label*="light" i]').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await page.waitForTimeout(250);
+    const mlLightAxe = await new AxeBuilder({ page }).withTags(WCAG22_TAGS).analyze();
+    expect(mlLightAxe.violations, 'WCAG violations on /mailing-list [light]').toEqual([]);
+
+    // Update followed categories & save via UI
+    await page.locator('[data-ml-cat="streetwear"]').click();
+    await page.locator('[data-mailing-save]').click();
+    await expect(page.locator('[data-mailing-status-msg]')).toBeVisible();
+
+    // 3. Admin signs in, inspects Weekly Mailing List tab, sends Weekly Digest Now, and exports CSV
+    const adminEmail = 'admin@bestclothingdeals.com';
+    const adminPassword = 'AdminPassword2026!';
+    const loginRes = await request.post('/api/auth/login', {
+      data: { email: adminEmail, password: adminPassword },
+    });
+    let adminToken = '';
+    const loginData = await loginRes.json();
+    if (loginData.requiresTwoFactor && loginData.devPreview?.code) {
+      const v = await request.post('/api/auth/2fa/verify', {
+        data: { challengeToken: loginData.challengeToken, code: loginData.devPreview.code },
+      });
+      adminToken = (await v.json()).token;
+    } else {
+      adminToken = loginData.token;
+    }
+    expect(adminToken).toBeTruthy();
+
+    // Trigger batch weekly digest via Admin API
+    const batchRes = await request.post('/api/admin/mailing-list/send-digest', {
+      headers: { Authorization: `Bearer ${adminToken}` },
+      data: { testOnly: false, force: true },
+    });
+    expect(batchRes.status()).toBe(200);
+    const batchData = await batchRes.json();
+    expect(batchData.run.sentCount).toBeGreaterThanOrEqual(1);
+    expect(batchData.results.some((r) => r.email === subEmail && r.ok)).toBe(true);
+
+    // Export Mailing List CSV via Admin API
+    const mlCsvRes = await request.get('/api/admin/mailing-list/export', {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    expect(mlCsvRes.status()).toBe(200);
+    expect(mlCsvRes.headers()['content-type']).toContain('text/csv');
+    const mlCsvText = await mlCsvRes.text();
+    expect(mlCsvText).toContain('"Followed Categories","Followed Brands","Followed Shops"');
+    expect(mlCsvText).toContain(subEmail);
+    expect(mlCsvText).toContain('streetwear');
+
+    // 4. Guest clicks One-Click Unsubscribe link from email -> immediately unsubscribes without needing login
+    const unsubPath = new URL(subData.devPreview.unsubscribeUrl).pathname + new URL(subData.devPreview.unsubscribeUrl).search;
+    await page.goto(unsubPath);
+    await expect(page.locator('[data-mailing-unsubscribed]')).toBeVisible();
 
     expect(errors).toEqual([]);
   });

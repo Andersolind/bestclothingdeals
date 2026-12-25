@@ -14,7 +14,13 @@ import {
   updateAlert,
   deleteAlert,
 } from './routes/alerts.js';
-import { subscribeNewsletter } from './routes/newsletter.js';
+import {
+  subscribeNewsletter,
+  getNewsletterPreferences,
+  updateNewsletterPreferences,
+  previewNewsletterMatches,
+  unsubscribeFromNewsletter,
+} from './routes/newsletter.js';
 import { getSaved, toggleSaved } from './routes/saved.js';
 import { validateLink } from './routes/links.js';
 import {
@@ -22,6 +28,7 @@ import {
   registerUser,
   loginUser,
   verifyTwoFactorLogin,
+  getTwoFactorChallengeStatus,
   resendTwoFactorLogin,
   setupTwoFactor,
   confirmTwoFactorSetup,
@@ -33,6 +40,18 @@ import {
   resetPassword,
   logoutUser,
 } from './routes/auth.js';
+import { handleResendWebhook } from './routes/webhooks.js';
+import {
+  getAdminSignups,
+  exportAdminSignupsCsv,
+  getAdminEmailLogs,
+  sendAdminTestEmail,
+  confirmAdminTestEmail,
+  refreshAdminEmailLogStatus,
+  previewAdminWeeklyDigest,
+  sendAdminWeeklyDigest,
+  exportAdminMailingListCsv,
+} from './routes/admin.js';
 
 export function searchParamsToQuery(searchParams) {
   const query = {};
@@ -64,14 +83,21 @@ export function normalizeApiSegments(pathname = '/') {
     .map(safeDecode);
 }
 
-export async function handleApiRequest({ method = 'GET', pathname = '/', query = {}, body = {}, headers = {} }) {
+export async function handleApiRequest({
+  method = 'GET',
+  pathname = '/',
+  query = {},
+  body = {},
+  rawBody = '',
+  headers = {},
+}) {
   const upperMethod = String(method || 'GET').toUpperCase();
   if (upperMethod === 'OPTIONS') {
     return { status: 204, data: null };
   }
 
   const segments = normalizeApiSegments(pathname);
-  const [resource, second, third] = segments;
+  const [resource, second, third, fourth] = segments;
 
   if (resource === 'health' && segments.length === 1 && upperMethod === 'GET') {
     return {
@@ -147,8 +173,22 @@ export async function handleApiRequest({ method = 'GET', pathname = '/', query =
     }
   }
 
-  if (resource === 'newsletter' && segments.length === 1 && upperMethod === 'POST') {
-    return subscribeNewsletter(body);
+  if (resource === 'newsletter') {
+    if (segments.length === 1 && upperMethod === 'POST') {
+      return await subscribeNewsletter({ body, headers });
+    }
+    if (segments.length === 2 && second === 'preferences' && upperMethod === 'GET') {
+      return getNewsletterPreferences({ query, headers });
+    }
+    if (segments.length === 2 && second === 'preferences' && (upperMethod === 'PUT' || upperMethod === 'PATCH' || upperMethod === 'POST')) {
+      return updateNewsletterPreferences({ body, headers });
+    }
+    if (segments.length === 2 && second === 'preview' && upperMethod === 'POST') {
+      return previewNewsletterMatches({ body, headers });
+    }
+    if (segments.length === 2 && second === 'unsubscribe' && (upperMethod === 'POST' || upperMethod === 'GET')) {
+      return unsubscribeFromNewsletter({ body, query, headers });
+    }
   }
 
   if (resource === 'links') {
@@ -169,6 +209,9 @@ export async function handleApiRequest({ method = 'GET', pathname = '/', query =
     }
     if (segments.length === 3 && second === '2fa' && third === 'verify' && upperMethod === 'POST') {
       return verifyTwoFactorLogin({ body, headers });
+    }
+    if (segments.length === 3 && second === '2fa' && third === 'status' && upperMethod === 'POST') {
+      return await getTwoFactorChallengeStatus({ body, headers });
     }
     if (segments.length === 3 && second === '2fa' && third === 'resend' && upperMethod === 'POST') {
       return await resendTwoFactorLogin({ body, headers });
@@ -199,6 +242,42 @@ export async function handleApiRequest({ method = 'GET', pathname = '/', query =
     }
     if (segments.length === 2 && second === 'logout' && upperMethod === 'POST') {
       return logoutUser({ headers });
+    }
+  }
+
+  if (resource === 'webhooks') {
+    if (segments.length === 2 && second === 'resend' && upperMethod === 'POST') {
+      return handleResendWebhook({ body, rawBody, headers });
+    }
+  }
+
+  if (resource === 'admin') {
+    if (segments.length === 2 && second === 'signups' && upperMethod === 'GET') {
+      return getAdminSignups({ query, headers });
+    }
+    if (segments.length === 3 && second === 'signups' && third === 'export' && upperMethod === 'GET') {
+      return exportAdminSignupsCsv({ query, headers });
+    }
+    if (segments.length === 2 && second === 'email-logs' && upperMethod === 'GET') {
+      return getAdminEmailLogs({ query, headers });
+    }
+    if (segments.length === 4 && second === 'email-logs' && fourth === 'refresh' && upperMethod === 'POST') {
+      return await refreshAdminEmailLogStatus({ id: third, headers });
+    }
+    if (segments.length === 3 && second === 'email-diagnostics' && third === 'test' && upperMethod === 'POST') {
+      return await sendAdminTestEmail({ body, headers });
+    }
+    if (segments.length === 3 && second === 'email-diagnostics' && third === 'confirm' && upperMethod === 'POST') {
+      return confirmAdminTestEmail({ body, headers });
+    }
+    if (segments.length === 3 && second === 'mailing-list' && third === 'preview' && upperMethod === 'GET') {
+      return previewAdminWeeklyDigest({ query, headers });
+    }
+    if (segments.length === 3 && second === 'mailing-list' && third === 'send-digest' && upperMethod === 'POST') {
+      return await sendAdminWeeklyDigest({ body, headers });
+    }
+    if (segments.length === 3 && second === 'mailing-list' && third === 'export' && upperMethod === 'GET') {
+      return exportAdminMailingListCsv({ headers });
     }
   }
 

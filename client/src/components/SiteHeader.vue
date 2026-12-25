@@ -87,6 +87,22 @@
         <button type="button" :aria-pressed="app.locale === 'it-it'" title="Italy (EUR · IVA incl.)" @click="switchLocale('it-it')">IT</button>
       </div>
 
+      <!-- Admin Sign-Up & Email Tracker (visible only to verified ADMIN_EMAILS accounts) -->
+      <RouterLink
+        v-if="app.user?.isAdmin"
+        :to="`/${app.locale}/admin`"
+        rel="nofollow"
+        class="vd-icon-btn bb-act-icon"
+        :title="app.t('adminTitle')"
+        data-header-admin
+      >
+        <span class="vd-sr">{{ app.t('adminTitle') }}</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          <path d="m9 12 2 2 4-4" />
+        </svg>
+      </RouterLink>
+
       <!-- Sign-In / Account Portal -->
       <RouterLink
         :to="`/${app.locale}/signin`"

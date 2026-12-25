@@ -161,6 +161,14 @@ export function evaluateEdgeRequest(request, context = {}) {
     return { action: 'next' };
   }
 
+  // Signed Resend webhooks (Svix) and RFC 8058 one-click unsubscribe POSTs arrive server-to-server
+  if (
+    (pathname === '/api/webhooks/resend' && method === 'POST') ||
+    (pathname === '/api/newsletter/unsubscribe' && method === 'POST')
+  ) {
+    return { action: 'next' };
+  }
+
   const isApi = pathname.startsWith('/api/') || pathname === '/api';
   const ua = (request.headers.get('user-agent') || '').trim();
   const host = request.headers.get('host') || url.host || '';

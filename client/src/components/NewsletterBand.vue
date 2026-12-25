@@ -10,9 +10,12 @@
       <h2 id="news-title" class="vd-news__title">{{ app.t('newsletterTitle') }}</h2>
       <p class="vd-news__text">{{ app.t('newsletterText') }}</p>
 
-      <div v-if="done" class="vd-news__done">
+      <div v-if="done" class="vd-news__done" data-newsletter-done>
         <strong>{{ app.t('newsletterDoneTitle') }}</strong>
-        {{ app.t('newsletterDoneText') }}
+        <p style="margin:4px 0 10px">{{ app.t('newsletterDoneText') }}</p>
+        <RouterLink :to="`/${app.locale}/mailing-list`" rel="nofollow" class="vd-btn vd-btn--secondary vd-btn--sm">
+          {{ app.t('mailingCustomizeBtn') }} →
+        </RouterLink>
       </div>
 
       <form v-else class="vd-news__form" @submit.prevent="submit">
@@ -25,10 +28,38 @@
             :placeholder="app.t('newsletterPlaceholder')"
             :aria-label="app.t('emailLabel')"
           />
-          <button type="submit" class="vd-btn vd-btn--primary" :disabled="submitting">
+          <button type="submit" class="vd-btn vd-btn--primary" :disabled="submitting" data-newsletter-submit>
             {{ app.t('newsletterBtn') }}
           </button>
         </div>
+
+        <!-- Quick Category Follow Chips -->
+        <div
+          v-if="quickCategories.length"
+          class="bb-news-chips"
+          role="group"
+          :aria-label="app.t('mailingQuickPickLabel')"
+        >
+          <span class="bb-news-chips__label">{{ app.t('mailingQuickPickLabel') }}:</span>
+          <button
+            v-for="cat in quickCategories"
+            :key="cat.slug"
+            type="button"
+            class="bb-follow-chip"
+            :aria-pressed="selectedCategories.includes(cat.slug)"
+            :data-news-cat="cat.slug"
+            @click="toggleCat(cat.slug)"
+          >
+            {{ app.locText(cat.name) }}
+          </button>
+        </div>
+
+        <div style="margin-top:10px">
+          <RouterLink :to="`/${app.locale}/mailing-list`" rel="nofollow" class="vd-link" style="font-size:13px">
+            {{ app.t('mailingCustomizeLink') }} →
+          </RouterLink>
+        </div>
+
         <p v-if="error" style="color:var(--deal-ink);font-weight:700;margin-top:8px">{{ error }}</p>
       </form>
     </div>
@@ -36,21 +67,50 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useAppStore } from '../stores/app.js';
 import { api } from '../services/api.js';
+import { trackEvent } from '../utils/analytics.js';
 
 const app = useAppStore();
-const email = ref('');
+const email = ref(app.user?.email || '');
+const selectedCategories = ref([]);
 const submitting = ref(false);
 const done = ref(false);
 const error = ref('');
+
+watch(
+  () => app.user?.email,
+  (next) => {
+    if (next && !email.value) email.value = next;
+  }
+);
+
+const quickCategories = computed(() => (app.categories || []).slice(0, 6));
+
+function toggleCat(slug) {
+  const idx = selectedCategories.value.indexOf(slug);
+  if (idx >= 0) {
+    selectedCategories.value.splice(idx, 1);
+  } else {
+    selectedCategories.value.push(slug);
+  }
+}
 
 async function submit() {
   error.value = '';
   submitting.value = true;
   try {
-    await api.subscribeNewsletter(email.value, app.locale);
+    await api.subscribeNewsletter({
+      email: email.value,
+      locale: app.locale,
+      followedCategories: selectedCategories.value,
+      followedBrands: app.followedBrands || [],
+    });
+    trackEvent('newsletter_signup', {
+      locale: app.locale,
+      followed_categories: selectedCategories.value.length,
+    });
     done.value = true;
     app.showToast(app.t('newsletterDoneTitle'));
   } catch (err) {

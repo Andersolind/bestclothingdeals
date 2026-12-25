@@ -29,6 +29,7 @@
             <li><RouterLink :to="`/${app.locale}/compare`">{{ app.t('compareTitle') }}</RouterLink></li>
             <li><RouterLink :to="`/${app.locale}/saved`" rel="nofollow">{{ app.t('wardrobeTitle') }}</RouterLink></li>
             <li><RouterLink :to="`/${app.locale}/alerts`" rel="nofollow">{{ app.t('footerAlertsLink') }}</RouterLink></li>
+            <li><RouterLink :to="`/${app.locale}/mailing-list`" rel="nofollow">{{ app.t('mailingListNavLabel') }}</RouterLink></li>
             <li><RouterLink :to="`/${app.locale}/signin`" rel="nofollow">{{ app.user ? app.t('authAccountTitle') : app.t('authSignInTitle') }}</RouterLink></li>
             <li><RouterLink :to="`/${app.locale}/todays-drops`">{{ app.t('navTodaysDrops') }}</RouterLink></li>
           </ul>

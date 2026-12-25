@@ -77,7 +77,14 @@ import HomeView from './views/HomeView.vue';
 const route = useRoute();
 const app = useAppStore();
 
-const showAuthGateOverlay = computed(() => app.authLoaded && !app.user);
+const isMailingTokenBypass = computed(
+  () =>
+    route.name === 'mailing-list' &&
+    Boolean(String(route.query.unsubscribe || route.query.token || '').trim())
+);
+const showAuthGateOverlay = computed(
+  () => app.authLoaded && !app.user && !isMailingTokenBypass.value
+);
 
 watch(
   showAuthGateOverlay,
@@ -98,7 +105,7 @@ onBeforeUnmount(() => {
   }
 });
 
-const NOINDEX_ROUTES = new Set(['search', 'saved', 'alerts', 'signin']);
+const NOINDEX_ROUTES = new Set(['search', 'saved', 'alerts', 'signin', 'admin', 'mailing-list']);
 
 function applyRouteDefaultSeo() {
   const rawLoc = String(route.params.locale || 'en-ca').toLowerCase();
@@ -122,6 +129,8 @@ function applyRouteDefaultSeo() {
     alerts: { title: app.t('seoAlertsTitle'), description: app.t('seoAlertsDesc') },
     saved: { title: app.t('seoSavedTitle'), description: app.t('seoSavedDesc') },
     signin: { title: app.t('seoSignInTitle'), description: app.t('seoSignInDesc') },
+    admin: { title: app.t('seoAdminTitle'), description: app.t('seoAdminDesc') },
+    'mailing-list': { title: app.t('seoMailingListTitle'), description: app.t('seoMailingListDesc') },
     about: { title: app.t('seoAboutTitle'), description: app.t('seoAboutDesc') },
     faq: { title: app.t('seoFaqTitle'), description: app.t('seoFaqDesc') },
   };

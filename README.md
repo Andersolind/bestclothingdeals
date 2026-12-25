@@ -45,7 +45,7 @@ npm run test:e2e
 
 ### Deploying to Netlify & Enabling Resend 2-Way Authentication
 
-The repository is pre-configured with `netlify.toml`, a Netlify Function (`netlify/functions/api.mjs`) backed by **Netlify Blobs**, a scheduled sync function (`netlify/functions/sync-catalog.mjs`), and an Edge Function (`netlify/edge-functions/anti-scrape.js`).
+The repository is pre-configured with `netlify.toml`, a Netlify Function (`netlify/functions/api.mjs`) backed by **Netlify Blobs**, a scheduled catalog sync function (`netlify/functions/sync-catalog.mjs`), a scheduled **Weekly Deals & Drops Mailing List** function (`netlify/functions/send-weekly-digest.mjs`, running every Monday at `13:00 UTC`), and an Edge Function (`netlify/edge-functions/anti-scrape.js`).
 
 To activate live **2-way authentication emails with Resend** on Netlify:
 
@@ -53,6 +53,10 @@ To activate live **2-way authentication emails with Resend** on Netlify:
 2. In **Netlify → Site configuration → Environment variables**, set:
    - `JWT_SECRET` — a 64-character random hex string (`node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`)
    - `RESEND_API_KEY` — your Resend API key (`re_...`)
-   - `RESEND_FROM_EMAIL` — `onboarding@resend.dev` for immediate sandbox testing, or a verified domain address such as `auth@bestclothingdeals.com` once your domain DNS records are verified in Resend
+   - `RESEND_FROM_EMAIL` — `onboarding@resend.dev` for immediate sandbox testing, or a verified domain address such as `auth@bestclothingdeals.com` once your domain DNS records (SPF, DKIM, DMARC) are verified in Resend
+   - `MAILER_REPLY_TO` *(optional)* — reply-to address for user replies (e.g. `support@bestclothingdeals.com` or your Resend Inbound address)
+   - `RESEND_WEBHOOK_SECRET` — Resend Webhook signing secret (`whsec_...`) after pointing a Resend Webhook to `https://bestclothingdeals.com/api/webhooks/resend` (subscribe to `email.sent`, `email.delivered`, `email.bounced`, `email.complained`, `email.delivery_delayed`, and `email.received`)
+   - `ADMIN_EMAILS` — comma-separated list of admin emails (e.g. `you@bestclothingdeals.com`) to unlock the **Admin Sign-Ups & Email Health Dashboard** at `/en-ca/admin`
    - `SITE_ORIGIN` — your site URL (e.g. `https://bestclothingdeals.com` or your `*.netlify.app` URL)
-3. Redeploy your site. Account sign-ups enable **2-way authentication via Resend** by default: after entering email + password, users receive a Resend email with both a **6-digit one-time code** (10-minute expiry, 5-attempt lockout) and a **one-click approval link** before the `HttpOnly` JWT session cookie is issued. All users and single-use OTP nonces persist automatically in **Netlify Blobs**.
+   - `VITE_GA4_MEASUREMENT_ID` and/or `VITE_PLAUSIBLE_DOMAIN` *(optional)* — enable third-party analytics tracking for `sign_up_started`, `sign_up`, `two_factor_verified`, `login`, and `newsletter_signup` events
+3. Redeploy your site. Every new account sign-up requires **2-way email (or SMS) confirmation** before any `HttpOnly` JWT session cookie is issued: users receive a Resend email with both a **6-digit one-time code** (10-minute expiry, 5-attempt lockout) and a **one-click approval link** that also auto-unlocks the waiting browser tab while displaying live send & delivery status. Sign-up logs, CSV exports, Resend delivery/bounce/inbound logs, and a round-trip Send & Receive Test tool are available at `/en-ca/admin` for verified `ADMIN_EMAILS` accounts. All users, sign-up events, email delivery logs, and single-use OTP nonces persist automatically in **Netlify Blobs**.

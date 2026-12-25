@@ -18,16 +18,16 @@ function getPersistentBlobStore() {
 async function parseJsonBody(req) {
   const method = req.method.toUpperCase();
   if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') {
-    return { ok: true, body: {} };
+    return { ok: true, body: {}, rawBody: '' };
   }
   const text = await req.text();
   if (!text || !text.trim()) {
-    return { ok: true, body: {} };
+    return { ok: true, body: {}, rawBody: '' };
   }
   try {
-    return { ok: true, body: JSON.parse(text) };
+    return { ok: true, body: JSON.parse(text), rawBody: text };
   } catch {
-    return { ok: false, body: {} };
+    return { ok: false, body: {}, rawBody: text };
   }
 }
 
@@ -84,6 +84,7 @@ export default async function handler(req, context) {
       pathname: url.pathname,
       query: searchParamsToQuery(url.searchParams),
       body: parsedBody.body,
+      rawBody: parsedBody.rawBody || '',
       headers: req.headers,
     });
 
@@ -100,6 +101,13 @@ export default async function handler(req, context) {
 
     if (result.status === 204) {
       return new Response(null, { status: 204, headers: responseHeaders });
+    }
+
+    if (typeof result.rawBody === 'string') {
+      return new Response(result.rawBody, {
+        status: result.status,
+        headers: responseHeaders,
+      });
     }
 
     return new Response(JSON.stringify(result.data), {

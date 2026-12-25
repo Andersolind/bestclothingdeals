@@ -10,6 +10,8 @@ import SavedView from '../views/SavedView.vue';
 import BuilderView from '../views/BuilderView.vue';
 import InfoView from '../views/InfoView.vue';
 import AuthView from '../views/AuthView.vue';
+import AdminView from '../views/AdminView.vue';
+import MailingListView from '../views/MailingListView.vue';
 
 const routes = [
   { path: '/', redirect: '/en-ca' },
@@ -30,6 +32,8 @@ const routes = [
       { path: 'compare', name: 'compare', component: CompareView },
       { path: 'saved', name: 'saved', component: SavedView },
       { path: 'signin', name: 'signin', alias: 'login', component: AuthView },
+      { path: 'admin', name: 'admin', component: AdminView },
+      { path: 'mailing-list', name: 'mailing-list', component: MailingListView },
       { path: 'builder', name: 'builder', component: BuilderView },
       { path: 'about', name: 'about', component: InfoView, props: { page: 'about' } },
       { path: 'faq', name: 'faq', component: InfoView, props: { page: 'faq' } },
