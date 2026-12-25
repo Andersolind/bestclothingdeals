@@ -66,8 +66,37 @@ test.describe('Anti-Scrape, Strict CORS, Rate Limiting & Security Headers', () =
     expect(isAllowedOrigin('https://bestclothingdeals.com')).toBe(true);
     expect(isAllowedOrigin('https://www.bestclothingdeals.com')).toBe(true);
     expect(isAllowedOrigin('https://deploy-preview-42--bestclothingdeals.netlify.app')).toBe(true);
+    expect(isAllowedOrigin('https://best-clothing-deals.netlify.app')).toBe(true);
     expect(isAllowedOrigin('https://random-other-site.netlify.app')).toBe(false);
     expect(isAllowedOrigin('https://evil.example')).toBe(false);
+
+    // Same-host deployed Netlify site calling its own /api/home is allowed, while cross-origin stays blocked
+    const ownNetlifyHost = evaluateApiSecurity({
+      method: 'GET',
+      pathname: '/api/home',
+      headers: {
+        host: 'custom-deploy-123.netlify.app',
+        referer: 'https://custom-deploy-123.netlify.app/en-ca',
+        'sec-fetch-site': 'same-origin',
+        'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130.0.0.0',
+      },
+      remoteIp: '203.0.113.55',
+      rateLimiter: createRateLimiter({ windowMs: 60_000, readLimit: 10, writeLimit: 5 }),
+    });
+    expect(ownNetlifyHost.allowed).toBe(true);
+
+    const ownNetlifyEdge = evaluateEdgeRequest(
+      new Request('https://custom-deploy-123.netlify.app/api/home?locale=en-ca', {
+        headers: {
+          host: 'custom-deploy-123.netlify.app',
+          referer: 'https://custom-deploy-123.netlify.app/en-ca',
+          'sec-fetch-site': 'same-origin',
+          'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130.0.0.0',
+        },
+      }),
+      { ip: '203.0.113.55' }
+    );
+    expect(ownNetlifyEdge.action).toBe('next');
 
     const testLimiter = createRateLimiter({ windowMs: 60_000, readLimit: 3, writeLimit: 2 });
 

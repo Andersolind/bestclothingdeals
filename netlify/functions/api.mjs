@@ -38,6 +38,7 @@ export default async function handler(req, context) {
     pathname: url.pathname,
     headers: req.headers,
     remoteIp: context?.ip || 'unknown',
+    requestOrigin: /^https?:\/\//i.test(req.url || '') ? url.origin : '',
   });
 
   try {

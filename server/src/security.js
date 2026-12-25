@@ -12,7 +12,7 @@ const PRODUCTION_ORIGINS = new Set([
 ]);
 
 const NETLIFY_PREVIEW_ORIGIN_RE =
-  /^https:\/\/([a-z0-9-]+--)?bestclothingdeals[a-z0-9-]*\.netlify\.app$/i;
+  /^https:\/\/([a-z0-9-]+--)?best-?clothing-?deals[a-z0-9-]*\.netlify\.app$/i;
 
 const LOCAL_ORIGIN_RE = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
 
@@ -31,7 +31,7 @@ export const PAGE_SECURITY_HEADERS = {
     "script-src 'self' 'unsafe-inline'",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com data:",
-    "img-src 'self' https: data:",
+    "img-src 'self' https: data: blob:",
     "connect-src 'self'",
     "frame-ancestors 'none'",
     "base-uri 'self'",
@@ -81,12 +81,20 @@ export function isLocalHost(hostHeader = '') {
   return /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host);
 }
 
-export function isAllowedOrigin(origin, { allowLocal = false } = {}) {
+function getRequestHostOrigin(hostHeader = '') {
+  const host = String(hostHeader || '').trim().toLowerCase();
+  if (!host || /[\s/\\]/.test(host)) return '';
+  const proto = isLocalHost(host) ? 'http:' : 'https:';
+  return parseOriginUrl(`${proto}//${host}`);
+}
+
+export function isAllowedOrigin(origin, { allowLocal = false, requestHostOrigin = '' } = {}) {
   const normalized = parseOriginUrl(origin);
   if (!normalized) return false;
   if (PRODUCTION_ORIGINS.has(normalized)) return true;
   if (NETLIFY_PREVIEW_ORIGIN_RE.test(normalized)) return true;
   if (getExtraEnvOrigins().has(normalized)) return true;
+  if (requestHostOrigin && normalized === requestHostOrigin) return true;
   if (allowLocal && LOCAL_ORIGIN_RE.test(normalized)) return true;
   return false;
 }
@@ -168,7 +176,7 @@ export function createRateLimiter({
 
 const defaultRateLimiter = createRateLimiter();
 
-export function buildApiBaseHeaders({ origin = '', allowLocal = false } = {}) {
+export function buildApiBaseHeaders({ origin = '', allowLocal = false, requestHostOrigin = '' } = {}) {
   const headers = {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
@@ -177,7 +185,7 @@ export function buildApiBaseHeaders({ origin = '', allowLocal = false } = {}) {
     Vary: 'Origin',
   };
 
-  if (origin && isAllowedOrigin(origin, { allowLocal })) {
+  if (origin && isAllowedOrigin(origin, { allowLocal, requestHostOrigin })) {
     headers['Access-Control-Allow-Origin'] = origin;
     headers['Access-Control-Allow-Credentials'] = 'true';
     headers['Access-Control-Allow-Methods'] = 'GET, POST, PATCH, DELETE, OPTIONS';
@@ -195,6 +203,7 @@ export function evaluateApiSecurity({
   remoteIp = 'unknown',
   rateLimiter = defaultRateLimiter,
   enforceStrictSameOrigin,
+  requestOrigin = '',
 } = {}) {
   const upperMethod = String(method || 'GET').toUpperCase();
   const cleanPath = String(pathname || '/')
@@ -209,9 +218,11 @@ export function evaluateApiSecurity({
   const userAgent = getHeader(headers, 'user-agent');
 
   const localHost = isLocalHost(host);
+  const requestHostOrigin = parseOriginUrl(requestOrigin) || getRequestHostOrigin(host);
   const isNetlifyProd = process.env.CONTEXT === 'production';
   const allowLocal = !isNetlifyProd && (localHost || process.env.NODE_ENV !== 'production');
-  const baseHeaders = buildApiBaseHeaders({ origin, allowLocal });
+  const originOpts = { allowLocal, requestHostOrigin };
+  const baseHeaders = buildApiBaseHeaders({ origin, allowLocal, requestHostOrigin });
 
   // Always allow health checks
   if (cleanPath === '/health' && upperMethod === 'GET') {
@@ -219,7 +230,7 @@ export function evaluateApiSecurity({
   }
 
   // 1. Strict CORS origin check (rejects disallowed third-party Origin headers, including OPTIONS preflight)
-  if (origin && !isAllowedOrigin(origin, { allowLocal })) {
+  if (origin && !isAllowedOrigin(origin, originOpts)) {
     return {
       allowed: false,
       status: 403,
@@ -233,7 +244,7 @@ export function evaluateApiSecurity({
   }
 
   // 2. Reject browser-signaled cross-site fetches unless explicitly allowed
-  if (secFetchSite === 'cross-site' && (!origin || !isAllowedOrigin(origin, { allowLocal }))) {
+  if (secFetchSite === 'cross-site' && (!origin || !isAllowedOrigin(origin, originOpts))) {
     return {
       allowed: false,
       status: 403,
@@ -245,7 +256,7 @@ export function evaluateApiSecurity({
   // 3. Reject disallowed Referer origins
   if (referer) {
     const refOrigin = parseOriginUrl(referer);
-    if (!refOrigin || !isAllowedOrigin(refOrigin, { allowLocal })) {
+    if (!refOrigin || !isAllowedOrigin(refOrigin, originOpts)) {
       return {
         allowed: false,
         status: 403,
@@ -273,8 +284,8 @@ export function evaluateApiSecurity({
 
   if (requireSameOrigin) {
     const hasSameOriginFetch = secFetchSite === 'same-origin';
-    const hasValidOrigin = Boolean(origin && isAllowedOrigin(origin, { allowLocal }));
-    const hasValidReferer = Boolean(referer && isAllowedOrigin(referer, { allowLocal }));
+    const hasValidOrigin = Boolean(origin && isAllowedOrigin(origin, originOpts));
+    const hasValidReferer = Boolean(referer && isAllowedOrigin(referer, originOpts));
 
     if (!hasSameOriginFetch && !hasValidOrigin && !hasValidReferer) {
       return {

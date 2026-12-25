@@ -8,7 +8,7 @@ const PRODUCTION_ORIGINS = new Set([
 ]);
 
 const NETLIFY_PREVIEW_ORIGIN_RE =
-  /^https:\/\/([a-z0-9-]+--)?bestclothingdeals[a-z0-9-]*\.netlify\.app$/i;
+  /^https:\/\/([a-z0-9-]+--)?best-?clothing-?deals[a-z0-9-]*\.netlify\.app$/i;
 
 const LOCAL_ORIGIN_RE = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
 
@@ -74,11 +74,45 @@ function isLocalHost(host = '') {
   return /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(String(host).trim());
 }
 
-function isAllowedOrigin(origin, { allowLocal = false } = {}) {
+function getExtraEnvOrigins() {
+  const out = new Set();
+  const readEnv = (k) => {
+    try {
+      if (typeof Deno !== 'undefined' && Deno?.env?.get) return Deno.env.get(k) || '';
+    } catch {}
+    try {
+      if (typeof process !== 'undefined' && process?.env) return process.env[k] || '';
+    } catch {}
+    return '';
+  };
+  for (const key of ['URL', 'DEPLOY_PRIME_URL']) {
+    const parsed = parseOrigin(readEnv(key));
+    if (parsed) out.add(parsed);
+  }
+  const rawList = String(readEnv('ALLOWED_ORIGINS') || '').trim();
+  if (rawList) {
+    for (const entry of rawList.split(',')) {
+      const parsed = parseOrigin(entry.trim());
+      if (parsed) out.add(parsed);
+    }
+  }
+  return out;
+}
+
+function getRequestHostOrigin(host = '', proto = 'https:') {
+  const cleanHost = String(host || '').trim().toLowerCase();
+  if (!cleanHost || /[\s/\\]/.test(cleanHost)) return '';
+  const scheme = isLocalHost(cleanHost) ? (proto === 'https:' ? 'https:' : 'http:') : 'https:';
+  return parseOrigin(`${scheme}//${cleanHost}`);
+}
+
+function isAllowedOrigin(origin, { allowLocal = false, requestHostOrigin = '' } = {}) {
   const norm = parseOrigin(origin);
   if (!norm) return false;
   if (PRODUCTION_ORIGINS.has(norm)) return true;
   if (NETLIFY_PREVIEW_ORIGIN_RE.test(norm)) return true;
+  if (getExtraEnvOrigins().has(norm)) return true;
+  if (requestHostOrigin && norm === requestHostOrigin) return true;
   if (allowLocal && LOCAL_ORIGIN_RE.test(norm)) return true;
   return false;
 }
@@ -161,8 +195,10 @@ export function evaluateEdgeRequest(request, context = {}) {
     const origin = (request.headers.get('origin') || '').trim();
     const referer = (request.headers.get('referer') || '').trim();
     const secFetchSite = (request.headers.get('sec-fetch-site') || '').trim().toLowerCase();
+    const requestHostOrigin = getRequestHostOrigin(host, url.protocol);
+    const originOpts = { allowLocal, requestHostOrigin };
 
-    if (origin && !isAllowedOrigin(origin, { allowLocal })) {
+    if (origin && !isAllowedOrigin(origin, originOpts)) {
       return {
         action: 'block',
         response: blockedResponse(403, 'Forbidden: cross-origin API request blocked', { isApi: true }),
@@ -170,14 +206,14 @@ export function evaluateEdgeRequest(request, context = {}) {
     }
 
     if (method !== 'OPTIONS') {
-      if (secFetchSite === 'cross-site' && (!origin || !isAllowedOrigin(origin, { allowLocal }))) {
+      if (secFetchSite === 'cross-site' && (!origin || !isAllowedOrigin(origin, originOpts))) {
         return {
           action: 'block',
           response: blockedResponse(403, 'Forbidden: cross-site API request blocked', { isApi: true }),
         };
       }
 
-      if (referer && !isAllowedOrigin(referer, { allowLocal })) {
+      if (referer && !isAllowedOrigin(referer, originOpts)) {
         return {
           action: 'block',
           response: blockedResponse(403, 'Forbidden: invalid referer origin', { isApi: true }),
@@ -187,8 +223,8 @@ export function evaluateEdgeRequest(request, context = {}) {
       if (!allowLocal) {
         const hasSameOrigin =
           secFetchSite === 'same-origin' ||
-          (origin && isAllowedOrigin(origin, { allowLocal })) ||
-          (referer && isAllowedOrigin(referer, { allowLocal }));
+          (origin && isAllowedOrigin(origin, originOpts)) ||
+          (referer && isAllowedOrigin(referer, originOpts));
         if (!hasSameOrigin) {
           return {
             action: 'block',

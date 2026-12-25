@@ -39,14 +39,15 @@
     </span>
 
     <img
-      v-if="src && status !== 'error'"
+      v-if="activeSrc && status !== 'error'"
       ref="imgRef"
-      :src="src"
+      :src="activeSrc"
       :alt="alt"
       :class="['bb-async-photo__img', imgClass, { 'is-loaded': status === 'loaded' }]"
       :style="imgStyle"
       :loading="loading"
       decoding="async"
+      referrerpolicy="no-referrer"
       @load="onImgLoad"
       @error="onImgError"
     />
@@ -54,7 +55,7 @@
 </template>
 
 <script setup>
-import { ref, watch, nextTick } from 'vue';
+import { ref, watch, nextTick, onMounted } from 'vue';
 
 const props = defineProps({
   src: { type: String, default: '' },
@@ -66,17 +67,39 @@ const props = defineProps({
 });
 
 const status = ref('loading');
+const activeSrc = ref('');
 const imgRef = ref(null);
 let loadSeq = 0;
 let resolveCurrent = null;
 let rejectCurrent = null;
+let retriedRaw = false;
 
-function trackImagePromise(nextSrc) {
+function stripWidthParam(url = '') {
+  if (!url || !/[?&]width=\d+/i.test(url)) return '';
+  return url
+    .replace(/([?&])width=\d+&?/i, '$1')
+    .replace(/[?&]$/, '');
+}
+
+function checkAlreadyComplete(seq) {
+  if (seq !== loadSeq) return;
+  const el = imgRef.value;
+  if (!el) return;
+  if (el.complete && el.naturalWidth > 0) {
+    resolveCurrent?.();
+  }
+}
+
+function trackImagePromise(nextSrc, { isRetry = false } = {}) {
   const seq = ++loadSeq;
   resolveCurrent = null;
   rejectCurrent = null;
+  if (!isRetry) retriedRaw = false;
 
-  if (!nextSrc) {
+  const clean = String(nextSrc || '').trim();
+  activeSrc.value = clean;
+
+  if (!clean) {
     status.value = 'error';
     return;
   }
@@ -94,7 +117,10 @@ function trackImagePromise(nextSrc) {
       const el = imgRef.value;
       if (el && typeof el.decode === 'function') {
         try {
-          await el.decode();
+          await Promise.race([
+            el.decode().catch(() => {}),
+            new Promise((r) => setTimeout(r, 350)),
+          ]);
         } catch (_e) {
           // decode() may reject on valid SVGs/cached frames; image load already succeeded
         }
@@ -104,17 +130,18 @@ function trackImagePromise(nextSrc) {
     })
     .catch(() => {
       if (seq !== loadSeq) return;
+      if (!retriedRaw) {
+        const fallbackRaw = stripWidthParam(activeSrc.value);
+        if (fallbackRaw && fallbackRaw !== activeSrc.value) {
+          retriedRaw = true;
+          trackImagePromise(fallbackRaw, { isRetry: true });
+          return;
+        }
+      }
       status.value = 'error';
     });
 
-  nextTick(() => {
-    if (seq !== loadSeq) return;
-    const el = imgRef.value;
-    if (!el) return;
-    if (el.complete && el.naturalWidth > 0) {
-      resolveCurrent?.();
-    }
-  });
+  nextTick(() => checkAlreadyComplete(seq));
 }
 
 function onImgLoad() {
@@ -125,5 +152,6 @@ function onImgError() {
   rejectCurrent?.(new Error('Image HTTP request failed'));
 }
 
-watch(() => props.src, trackImagePromise, { immediate: true });
+watch(() => props.src, (val) => trackImagePromise(val), { immediate: true });
+onMounted(() => checkAlreadyComplete(loadSeq));
 </script>
