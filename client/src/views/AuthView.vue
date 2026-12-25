@@ -102,26 +102,6 @@
             </form>
           </div>
 
-          <!-- Local / Dev Delivery Preview Box (only returned outside production when no API key is set) -->
-          <div v-if="devPreview" class="bb-auth-devbox" data-auth-dev-preview>
-            <span class="vd-eyebrow">
-              LOCAL {{ devPreview.channel === 'sms' ? 'SMS' : 'MAILER' }} PREVIEW
-            </span>
-            <p class="vd-muted" style="font-size:13px;margin:0">
-              <span v-if="devPreview.destination">{{ devPreview.destination }} · </span>
-              Code: <strong class="vd-mono" data-dev-code>{{ devPreview.code }}</strong>
-            </p>
-            <button
-              v-if="devPreview.token"
-              type="button"
-              class="vd-btn vd-btn--secondary vd-btn--sm"
-              data-dev-use-link
-              @click="consumeDevLink"
-            >
-              {{ app.t('authUsePreviewLink') }} →
-            </button>
-          </div>
-
           <!-- Extra Sign-In Protection Settings -->
           <div class="bb-auth-2fa-panel" data-auth-2fa-panel>
             <div class="vd-row" style="justify-content:space-between;gap:8px;flex-wrap:wrap">
@@ -356,26 +336,6 @@
             {{ pending2fa.bounceReason || app.t('auth2faBounceHint') }}
           </div>
 
-          <div v-if="devPreview" class="bb-auth-devbox" data-auth-dev-preview>
-            <span class="vd-eyebrow">
-              {{ devPreview.channel === 'sms' ? 'TEST TEXT CODE' : 'TEST EMAIL CODE' }}
-            </span>
-            <p class="vd-muted" style="font-size:13px;margin:0">
-              <span v-if="devPreview.destination">{{ devPreview.destination }} · </span>
-              Code: <strong class="vd-mono" data-dev-code>{{ devPreview.code }}</strong>
-            </p>
-            <button
-              v-if="devPreview.token"
-              type="button"
-              class="vd-btn vd-btn--secondary vd-btn--sm"
-              data-dev-use-2fa-link
-              :disabled="busy"
-              @click="consumeDev2faLink"
-            >
-              {{ app.t('auth2faUseApproveLink') }} →
-            </button>
-          </div>
-
           <form class="vd-form" @submit.prevent="submitTwoFactorCode">
             <div class="vd-form__field">
               <label for="auth-2fa-code">{{ app.t('authOtpCodeLabel') }}</label>
@@ -501,26 +461,6 @@
           </div>
           <div v-if="errorMsg" id="auth-form-error" class="vd-form-error" role="alert">
             {{ errorMsg }}
-          </div>
-
-          <!-- Local / Dev Delivery Preview Box -->
-          <div v-if="devPreview" class="bb-auth-devbox" data-auth-dev-preview>
-            <span class="vd-eyebrow">
-              {{ devPreview.channel === 'sms' ? 'TEST TEXT CODE' : 'TEST EMAIL CODE' }}
-            </span>
-            <p class="vd-muted" style="font-size:13px;margin:0">
-              <span v-if="devPreview.destination">{{ devPreview.destination }} · </span>
-              Code: <strong class="vd-mono" data-dev-code>{{ devPreview.code }}</strong>
-            </p>
-            <button
-              v-if="devPreview.token"
-              type="button"
-              class="vd-btn vd-btn--secondary vd-btn--sm"
-              data-dev-use-link
-              @click="consumeDevLink"
-            >
-              {{ app.t('authUsePreviewLink') }} →
-            </button>
           </div>
 
           <!-- Mode 1: Sign In -->
@@ -935,7 +875,6 @@ const setupCodeSent = ref(false);
 const busy = ref(false);
 const statusMsg = ref('');
 const errorMsg = ref('');
-const devPreview = ref(null);
 
 const portalHeading = computed(() => {
   if (mode.value === 'register') return app.t('authTabRegister');
@@ -949,33 +888,6 @@ const userInitials = computed(() => {
   const parts = n.split(/\s+/).filter(Boolean);
   if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
   return n.slice(0, 2).toUpperCase();
-});
-
-const mailerLabel = computed(() => {
-  const p = app.mailerProvider || 'preview';
-  if (p === 'resend') return 'Resend (Netlify)';
-  if (p === 'brevo') return 'Brevo (Free API)';
-  if (p === 'mailjet') return 'Mailjet (Free API)';
-  if (p === 'webhook') return 'Custom Mailer Webhook';
-  return 'Resend Ready (Local Preview)';
-});
-
-const deliveryLabel = computed(() => {
-  if (pending2fa.value?.channel === 'sms') return 'SMS';
-  const p = pending2fa.value?.deliveryProvider || app.mailerProvider || 'preview';
-  if (p === 'resend') return 'RESEND EMAIL';
-  if (p === 'brevo') return 'BREVO EMAIL';
-  if (p === 'mailjet') return 'MAILJET EMAIL';
-  return 'EMAIL 2FA';
-});
-
-const smsLabel = computed(() => {
-  const p = app.smsProvider || 'preview';
-  if (p === 'twilio') return 'Twilio';
-  if (p === 'brevo') return 'Brevo SMS';
-  if (p === 'textbelt') return 'Textbelt';
-  if (p === 'webhook') return 'SMS Webhook';
-  return 'Local Preview';
 });
 
 function startResendCooldown(seconds = 30) {
@@ -1010,7 +922,6 @@ function switchMode(next) {
   mode.value = next;
   errorMsg.value = '';
   statusMsg.value = '';
-  devPreview.value = null;
   if (next !== 'reset') resetToken.value = '';
 }
 
@@ -1038,7 +949,6 @@ async function pollTwoFactorStatusOnce() {
       syncSetupDefaults();
       pending2fa.value = null;
       twoFactorCode.value = '';
-      devPreview.value = null;
       statusMsg.value = app.t('auth2faLoginVerified');
       if (res.isNewSignupVerified) {
         trackEvent('sign_up', { method: 'password_2fa', channel: ch, verification_method: 'auto_poll', locale: app.locale });
@@ -1095,7 +1005,6 @@ function setPendingChallenge(res) {
     isSignup: Boolean(res.requiresEmailConfirmation),
   };
   twoFactorCode.value = '';
-  devPreview.value = res.devPreview || null;
   startResendCooldown(res.cooldownSeconds || 30);
   startStatusPolling();
   statusMsg.value = app.t('auth2faSentNotice', { dest: res.maskedDestination });
@@ -1106,7 +1015,6 @@ function cancelTwoFactor() {
   stopStatusPolling();
   pending2fa.value = null;
   twoFactorCode.value = '';
-  devPreview.value = null;
   errorMsg.value = '';
   statusMsg.value = '';
   startResendCooldown(0);
@@ -1139,7 +1047,6 @@ async function handleQueryToken() {
       syncSetupDefaults();
       pending2fa.value = null;
       twoFactorCode.value = '';
-      devPreview.value = null;
       startResendCooldown(0);
       statusMsg.value = app.t('auth2faLoginVerified');
       if (res.isNewSignupVerified) {
@@ -1163,7 +1070,6 @@ async function handleQueryToken() {
       const res = await api.authVerify({ token: qToken });
       app.setAuthUser(res.user, res.mailerProvider, res.smsProvider, res.mailerStatus);
       syncSetupDefaults();
-      devPreview.value = null;
       statusMsg.value = app.t('authVerifiedSuccess');
       app.showToast(app.t('authVerifiedSuccess'));
       router.replace(resolveSafeRedirect() || `/${app.locale}/signin`);
@@ -1179,7 +1085,6 @@ async function submitLogin() {
   busy.value = true;
   errorMsg.value = '';
   statusMsg.value = '';
-  devPreview.value = null;
   try {
     const res = await api.authLogin({
       identifier: email.value,
@@ -1213,7 +1118,6 @@ async function submitRegister() {
   busy.value = true;
   errorMsg.value = '';
   statusMsg.value = '';
-  devPreview.value = null;
   try {
     const res = await api.authRegister({
       name: name.value,
@@ -1242,7 +1146,6 @@ async function submitRegister() {
     }
     app.setAuthUser(res.user, res.mailerProvider, res.smsProvider, res.mailerStatus);
     syncSetupDefaults();
-    devPreview.value = res.devPreview || null;
     statusMsg.value = app.t('authRegisteredNotice', { email: res.user.email });
     app.showToast(app.t('authSignedInToast', { name: res.user.name }));
   } catch (err) {
@@ -1268,7 +1171,6 @@ async function submitTwoFactorCode() {
     syncSetupDefaults();
     pending2fa.value = null;
     twoFactorCode.value = '';
-    devPreview.value = null;
     startResendCooldown(0);
     statusMsg.value = app.t('auth2faLoginVerified');
     if (res.isNewSignupVerified) {
@@ -1280,39 +1182,6 @@ async function submitTwoFactorCode() {
       });
     }
     trackEvent('two_factor_verified', { channel: activeChannel, method: 'code', locale: app.locale });
-    app.showToast(app.t('authSignedInToast', { name: res.user.name }));
-    redirectAfterAuth();
-  } catch (err) {
-    errorMsg.value = err.message;
-  } finally {
-    busy.value = false;
-  }
-}
-
-async function consumeDev2faLink() {
-  if (!devPreview.value?.token) return;
-  busy.value = true;
-  errorMsg.value = '';
-  const activeChannel = pending2fa.value?.channel || 'email';
-  try {
-    const res = await api.authVerify2fa({ token: devPreview.value.token });
-    stopStatusPolling();
-    app.setAuthUser(res.user, res.mailerProvider, res.smsProvider, res.mailerStatus);
-    syncSetupDefaults();
-    pending2fa.value = null;
-    twoFactorCode.value = '';
-    devPreview.value = null;
-    startResendCooldown(0);
-    statusMsg.value = app.t('auth2faLoginVerified');
-    if (res.isNewSignupVerified) {
-      trackEvent('sign_up', {
-        method: 'password_2fa',
-        channel: activeChannel,
-        verification_method: 'link',
-        locale: app.locale,
-      });
-    }
-    trackEvent('two_factor_verified', { channel: activeChannel, method: 'link', locale: app.locale });
     app.showToast(app.t('authSignedInToast', { name: res.user.name }));
     redirectAfterAuth();
   } catch (err) {
@@ -1344,7 +1213,6 @@ async function submitSetup2fa() {
   busy.value = true;
   errorMsg.value = '';
   statusMsg.value = '';
-  devPreview.value = null;
   try {
     const res = await api.authSetup2fa({
       channel: setupChannel.value,
@@ -1353,7 +1221,6 @@ async function submitSetup2fa() {
     });
     setupCodeSent.value = true;
     setupCode.value = '';
-    devPreview.value = res.devPreview || null;
     statusMsg.value = app.t('auth2faSetupSentNotice', { dest: res.maskedDestination });
   } catch (err) {
     errorMsg.value = err.message;
@@ -1375,7 +1242,6 @@ async function submitConfirm2fa() {
     syncSetupDefaults();
     setupCodeSent.value = false;
     setupCode.value = '';
-    devPreview.value = null;
     statusMsg.value = app.t('auth2faEnabledSuccess');
     app.showToast(app.t('auth2faEnabledSuccess'));
   } catch (err) {
@@ -1392,7 +1258,6 @@ async function handleDisable2fa() {
     const res = await api.authDisable2fa();
     app.setAuthUser(res.user, res.mailerProvider, res.smsProvider);
     setupCodeSent.value = false;
-    devPreview.value = null;
     statusMsg.value = app.t('auth2faDisabledNotice');
   } catch (err) {
     errorMsg.value = err.message;
@@ -1405,7 +1270,6 @@ async function submitMagicRequest() {
   busy.value = true;
   errorMsg.value = '';
   statusMsg.value = '';
-  devPreview.value = null;
   try {
     const payload =
       otpChannel.value === 'sms'
@@ -1414,7 +1278,6 @@ async function submitMagicRequest() {
     const res = await api.authMagicLink(payload);
     magicSent.value = true;
     otpSentDestination.value = res.phone || res.email || '';
-    devPreview.value = res.devPreview || null;
     statusMsg.value =
       otpChannel.value === 'sms'
         ? app.t('authSmsCodeSentNotice', { dest: res.maskedDestination || phone.value })
@@ -1438,7 +1301,6 @@ async function submitMagicCode() {
     app.setAuthUser(res.user, res.mailerProvider, res.smsProvider);
     syncSetupDefaults();
     verifyCode.value = '';
-    devPreview.value = null;
     app.showToast(app.t('authSignedInToast', { name: res.user.name }));
     redirectAfterAuth();
   } catch (err) {
@@ -1461,7 +1323,6 @@ async function submitInlineVerifyCode() {
     app.setAuthUser(res.user, res.mailerProvider, res.smsProvider);
     syncSetupDefaults();
     verifyCode.value = '';
-    devPreview.value = null;
     statusMsg.value = app.t('authVerifiedSuccess');
     app.showToast(app.t('authVerifiedSuccess'));
   } catch (err) {
@@ -1475,8 +1336,7 @@ async function handleResendVerification() {
   busy.value = true;
   errorMsg.value = '';
   try {
-    const res = await api.authResendVerification({ locale: app.locale });
-    devPreview.value = res.devPreview || null;
+    await api.authResendVerification({ locale: app.locale });
     statusMsg.value = app.t('authVerificationResent');
   } catch (err) {
     errorMsg.value = err.message;
@@ -1489,11 +1349,9 @@ async function submitForgotPassword() {
   busy.value = true;
   errorMsg.value = '';
   statusMsg.value = '';
-  devPreview.value = null;
   try {
-    const res = await api.authForgotPassword({ email: email.value, locale: app.locale });
+    await api.authForgotPassword({ email: email.value, locale: app.locale });
     resetSent.value = true;
-    devPreview.value = res.devPreview || null;
     statusMsg.value = app.t('authResetSentNotice');
   } catch (err) {
     errorMsg.value = err.message;
@@ -1515,33 +1373,9 @@ async function submitResetPassword() {
     newPassword.value = '';
     verifyCode.value = '';
     resetToken.value = '';
-    devPreview.value = null;
     statusMsg.value = app.t('authPasswordUpdated');
     app.showToast(app.t('authPasswordUpdated'));
     router.replace(`/${app.locale}/signin`);
-  } catch (err) {
-    errorMsg.value = err.message;
-  } finally {
-    busy.value = false;
-  }
-}
-
-async function consumeDevLink() {
-  if (!devPreview.value?.token) return;
-  if (mode.value === 'reset') {
-    resetToken.value = devPreview.value.token;
-    statusMsg.value = app.t('authResetLinkReady');
-    return;
-  }
-  busy.value = true;
-  errorMsg.value = '';
-  try {
-    const res = await api.authVerify({ token: devPreview.value.token });
-    app.setAuthUser(res.user, res.mailerProvider, res.smsProvider);
-    syncSetupDefaults();
-    devPreview.value = null;
-    statusMsg.value = app.t('authVerifiedSuccess');
-    app.showToast(app.t('authVerifiedSuccess'));
   } catch (err) {
     errorMsg.value = err.message;
   } finally {
@@ -1553,7 +1387,6 @@ async function handleLogout() {
   busy.value = true;
   try {
     await app.logout();
-    devPreview.value = null;
     pending2fa.value = null;
     setupCodeSent.value = false;
     statusMsg.value = app.t('authSignedOutNotice');

@@ -235,6 +235,7 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
           regStatus: regRes.status,
           regCookie: regRes.headers.get('set-cookie'),
           regRequires2fa: regBody.requiresTwoFactor,
+          regHasDevPreview: Boolean(regBody.devPreview),
           deliveryProvider: regBody.deliveryProvider,
           resendTo: lastResendBody?.to,
           hasApproveToken: Boolean(approveToken),
@@ -254,6 +255,7 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
       expect(nf.regStatus).toBe(201);
       expect(nf.regCookie).toBeNull();
       expect(nf.regRequires2fa).toBe(true);
+      expect(nf.regHasDevPreview).toBe(false);
       expect(nf.deliveryProvider).toBe('resend');
       expect(nf.hasApproveToken).toBe(true);
       expect(nf.approveStatus).toBe(200);
@@ -517,15 +519,23 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
     await page.locator('#auth-reg-name').fill('Alex Tremblay');
     await page.locator('#auth-reg-email').fill(uniqueEmail);
     await page.locator('#auth-reg-password').fill('CashmereCoat2026!');
-    await page.locator('[data-auth-submit="register"]').click();
+    const [regRes] = await Promise.all([
+      page.waitForResponse((r) => r.url().includes('/api/auth/register') && r.request().method() === 'POST'),
+      page.locator('[data-auth-submit="register"]').click(),
+    ]);
+    const regJson = await regRes.json();
+    expect(regJson.devPreview?.code).toMatch(/^\d{6}$/);
+    expect(regJson.devPreview?.actionUrl).toContain('mode=2fa&token=');
 
-    // Opens 2-Way Verification Challenge screen with both 6-digit code & one-click Resend approval link
+    // Opens 2-Way Verification Challenge screen — preview test code/link box is NEVER rendered in UI
     await expect(page.locator('[data-auth-2fa-challenge]')).toBeVisible();
-    await expect(page.locator('[data-dev-code]')).toHaveText(/^\d{6}$/);
-    await expect(page.locator('[data-dev-use-2fa-link]')).toBeVisible();
+    await expect(page.locator('[data-auth-dev-preview]')).toHaveCount(0);
+    await expect(page.locator('[data-dev-code]')).toHaveCount(0);
+    await expect(page.locator('[data-dev-use-2fa-link]')).toHaveCount(0);
 
-    // Approve registration via the one-click 2-way Resend email link
-    await page.locator('[data-dev-use-2fa-link]').click();
+    // Approve registration via the real one-click 2-way Resend email link URL
+    const approveUrl = new URL(regJson.devPreview.actionUrl);
+    await page.goto(`${approveUrl.pathname}${approveUrl.search}`);
 
     // Signed-in member dashboard renders with Verified + 2FA Email badges
     await expect(page.locator('[data-auth-dashboard]')).toBeVisible();
@@ -537,10 +547,13 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
     // Switch extra protection to Text (SMS) in the member security panel
     await page.locator('[data-2fa-setup-channel="sms"]').click();
     await page.locator('#auth-2fa-phone').fill(uniquePhone);
-    await page.locator('[data-2fa-send-setup]').click();
-
-    const setupSmsCode = (await page.locator('[data-dev-code]').textContent())?.trim() || '';
+    const [setupRes] = await Promise.all([
+      page.waitForResponse((r) => r.url().includes('/api/auth/2fa/setup') && r.request().method() === 'POST'),
+      page.locator('[data-2fa-send-setup]').click(),
+    ]);
+    const setupSmsCode = (await setupRes.json()).devPreview?.code || '';
     expect(setupSmsCode).toMatch(/^\d{6}$/);
+    await expect(page.locator('[data-auth-dev-preview]')).toHaveCount(0);
 
     await page.locator('#auth-2fa-setup-code').fill(setupSmsCode);
     await page.locator('[data-2fa-confirm-setup]').click();
@@ -566,13 +579,18 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
     await page.locator('[data-auth-submit="login"]').click();
 
     await expect(page.locator('[data-auth-2fa-challenge]')).toBeVisible();
+    await expect(page.locator('[data-auth-dev-preview]')).toHaveCount(0);
     const challengeAxe = await new AxeBuilder({ page }).withTags(WCAG22_TAGS).analyze();
     expect(challengeAxe.violations, 'WCAG violations on 2FA challenge screen').toEqual([]);
 
     // Switch delivery channel on the challenge screen from SMS -> Email, then verify code!
-    await page.locator('[data-2fa-switch="email"]').click();
+    const [resendRes] = await Promise.all([
+      page.waitForResponse((r) => r.url().includes('/api/auth/2fa/resend') && r.request().method() === 'POST'),
+      page.locator('[data-2fa-switch="email"]').click(),
+    ]);
     await expect(page.locator('[data-2fa-destination]')).toContainText('Email');
-    const login2faCode = (await page.locator('[data-dev-code]').textContent())?.trim() || '';
+    await expect(page.locator('[data-auth-dev-preview]')).toHaveCount(0);
+    const login2faCode = (await resendRes.json()).devPreview?.code || '';
     expect(login2faCode).toMatch(/^\d{6}$/);
 
     await page.locator('#auth-2fa-code').fill(login2faCode);
@@ -584,10 +602,14 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
     await page.locator('[data-auth-tab="magic"]').click();
     await page.locator('[data-otp-channel="sms"]').click();
     await page.locator('#auth-magic-phone').fill(uniquePhone);
-    await page.locator('[data-auth-submit="magic-request"]').click();
+    const [magicRes] = await Promise.all([
+      page.waitForResponse((r) => r.url().includes('/api/auth/magic-link') && r.request().method() === 'POST'),
+      page.locator('[data-auth-submit="magic-request"]').click(),
+    ]);
 
-    const smsOtp = (await page.locator('[data-dev-code]').textContent())?.trim() || '';
+    const smsOtp = (await magicRes.json()).devPreview?.code || '';
     expect(smsOtp).toMatch(/^\d{6}$/);
+    await expect(page.locator('[data-auth-dev-preview]')).toHaveCount(0);
     await page.locator('#auth-magic-code').fill(smsOtp);
     await page.locator('[data-auth-submit="magic-verify"]').click();
     await expect(page.locator('[data-auth-dashboard]')).toBeVisible();
@@ -661,10 +683,14 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
     await gate.locator('#auth-reg-name').fill('Gate Tester');
     await gate.locator('#auth-reg-email').fill(email);
     await gate.locator('#auth-reg-password').fill('GateSecret2026!');
-    await gate.locator('[data-auth-submit="register"]').click();
+    const [gateRegRes] = await Promise.all([
+      page.waitForResponse((r) => r.url().includes('/api/auth/register') && r.request().method() === 'POST'),
+      gate.locator('[data-auth-submit="register"]').click(),
+    ]);
 
     await expect(gate.locator('[data-auth-2fa-challenge]')).toBeVisible();
-    const code = (await gate.locator('[data-dev-code]').textContent())?.trim() || '';
+    await expect(gate.locator('[data-auth-dev-preview]')).toHaveCount(0);
+    const code = (await gateRegRes.json()).devPreview?.code || '';
     expect(code).toMatch(/^\d{6}$/);
     await gate.locator('#auth-2fa-code').fill(code);
     await gate.locator('[data-auth-submit="2fa-verify"]').click();
@@ -859,11 +885,15 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
     await expect(page.locator('[data-auth-gate]')).toBeVisible();
     await page.locator('#auth-login-email').fill(adminEmail);
     await page.locator('#auth-login-password').fill(adminPassword);
-    await page.locator('[data-auth-submit="login"]').click();
+    const [adminLoginRes] = await Promise.all([
+      page.waitForResponse((r) => r.url().includes('/api/auth/login') && r.request().method() === 'POST'),
+      page.locator('[data-auth-submit="login"]').click(),
+    ]);
 
     await expect(page.locator('[data-auth-2fa-challenge]')).toBeVisible();
     await expect(page.locator('[data-2fa-delivery-tracker]')).toBeVisible();
-    const adminOtp = (await page.locator('[data-dev-code]').textContent())?.trim() || '';
+    await expect(page.locator('[data-auth-dev-preview]')).toHaveCount(0);
+    const adminOtp = (await adminLoginRes.json()).devPreview?.code || '';
     expect(adminOtp).toMatch(/^\d{6}$/);
     await page.locator('#auth-2fa-code').fill(adminOtp);
     await page.locator('[data-auth-submit="2fa-verify"]').click();
@@ -906,9 +936,13 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
     await page.locator('[data-admin-tab="emails"]').click();
     await expect(page.locator('[data-admin-email-test]')).toBeVisible();
     await expect(page.locator('[data-admin-email-logs]')).toContainText('inbound');
-    await page.locator('[data-admin-send-test]').click();
+    const [adminTestRes] = await Promise.all([
+      page.waitForResponse((r) => r.url().includes('/api/admin/email-diagnostics/test') && r.request().method() === 'POST'),
+      page.locator('[data-admin-send-test]').click(),
+    ]);
     await expect(page.locator('[data-admin-test-result]')).toBeVisible();
-    const testCode = (await page.locator('[data-admin-test-dev-code]').textContent())?.trim() || '';
+    await expect(page.locator('[data-admin-test-preview]')).toHaveCount(0);
+    const testCode = (await adminTestRes.json()).devPreview?.code || '';
     expect(testCode).toMatch(/^\d{6}$/);
     await page.locator('#admin-test-code').fill(testCode);
     await page.locator('[data-admin-confirm-test]').click();

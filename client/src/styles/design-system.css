@@ -3470,16 +3470,6 @@ iframe#nl-badge-frame,
   flex-direction: column;
   gap: 12px;
 }
-.bb-auth-devbox {
-  padding: 12px 14px;
-  border-radius: var(--radius-md);
-  background: var(--surface-sunk);
-  border: 1px dashed var(--brand-border);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-}
 .bb-auth-2fa-panel,
 .bb-auth-2fa-optin {
   padding: 16px;

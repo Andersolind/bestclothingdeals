@@ -397,14 +397,6 @@
                   </p>
                 </div>
 
-                <!-- Local preview helper (dev only) -->
-                <div v-if="testResult.devPreview" class="bb-auth-devbox" style="margin-top:10px" data-admin-test-preview>
-                  <span class="vd-eyebrow">LOCAL PREVIEW TEST CODE</span>
-                  <p class="vd-muted" style="font-size:12.5px;margin:0">
-                    Code: <strong class="vd-mono" data-admin-test-dev-code>{{ testResult.devPreview.code }}</strong>
-                  </p>
-                </div>
-
                 <!-- Confirm Receipt Step -->
                 <form
                   class="vd-row"

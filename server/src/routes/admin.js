@@ -36,8 +36,13 @@ import {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-function isProductionRuntime() {
-  return process.env.CONTEXT === 'production' || process.env.NODE_ENV === 'production';
+function isTestPreviewEnabled() {
+  return (
+    process.env.BCD_ENABLE_TEST_PREVIEW === '1' &&
+    process.env.CONTEXT !== 'production' &&
+    process.env.NODE_ENV !== 'production' &&
+    !process.env.NETLIFY
+  );
 }
 
 function requireAdmin(headers = {}) {
@@ -463,7 +468,7 @@ export async function sendAdminTestEmail({ body = {}, headers = {} } = {}) {
 
   const domains = await fetchResendDomains();
   const devPreview =
-    !isProductionRuntime() && mailResult.provider === 'preview'
+    isTestPreviewEnabled() && mailResult.provider === 'preview'
       ? { destination: to, code, actionUrl, token: confirmToken }
       : undefined;
 

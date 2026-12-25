@@ -45,8 +45,13 @@ const RESEND_COOLDOWN_SECONDS = 30;
 const STATUS_REFRESH_THROTTLE_MS = 6_000;
 const lastResendPollByMsgId = new Map();
 
-function isProductionRuntime() {
-  return process.env.CONTEXT === 'production' || process.env.NODE_ENV === 'production';
+function isTestPreviewEnabled() {
+  return (
+    process.env.BCD_ENABLE_TEST_PREVIEW === '1' &&
+    process.env.CONTEXT !== 'production' &&
+    process.env.NODE_ENV !== 'production' &&
+    !process.env.NETLIFY
+  );
 }
 
 export function getConfiguredAdminEmails() {
@@ -231,9 +236,9 @@ async function dispatchAuthEmail({ kind, user, locale, headers }) {
         : `Accepted by ${mailResult.provider}`,
   });
 
-  // Never expose preview OTP/links in production deployments
+  // Only return preview OTP/links when explicitly enabled by automated local E2E tests
   const devPreview =
-    !isProductionRuntime() && mailResult.provider === 'preview'
+    isTestPreviewEnabled() && mailResult.provider === 'preview'
       ? { channel: 'email', destination: user.email, code, actionUrl, token: emailToken }
       : undefined;
 
@@ -365,7 +370,7 @@ async function dispatchOneTimeCode({
   }
 
   const devPreview =
-    !isProductionRuntime() && deliveryResult.provider === 'preview'
+    isTestPreviewEnabled() && deliveryResult.provider === 'preview'
       ? {
           channel: normalizedChannel,
           destination: cleanDest,

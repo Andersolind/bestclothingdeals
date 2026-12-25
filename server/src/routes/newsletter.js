@@ -19,8 +19,13 @@ import {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-function isProductionRuntime() {
-  return process.env.CONTEXT === 'production' || process.env.NODE_ENV === 'production';
+function isTestPreviewEnabled() {
+  return (
+    process.env.BCD_ENABLE_TEST_PREVIEW === '1' &&
+    process.env.CONTEXT !== 'production' &&
+    process.env.NODE_ENV !== 'production' &&
+    !process.env.NETLIFY
+  );
 }
 
 function resolveTargetEmail({ query = {}, body = {}, headers = {}, allowUnsubscribeToken = false } = {}) {
@@ -134,7 +139,7 @@ export async function subscribeNewsletter({ body = {}, headers = {} } = {}) {
         emailSent = true;
         deliveryProvider = sent.provider;
         messageId = sent.messageId;
-        if (!isProductionRuntime() && sent.provider === 'preview') {
+        if (isTestPreviewEnabled() && sent.provider === 'preview') {
           devPreview = {
             manageUrl: sent.manageUrl,
             unsubscribeUrl: sent.unsubscribeUrl,

@@ -38,6 +38,7 @@ export default defineConfig({
       API_RATE_LIMIT_READ: process.env.API_RATE_LIMIT_READ || '2000',
       API_RATE_LIMIT_WRITE: process.env.API_RATE_LIMIT_WRITE || '300',
       ADMIN_EMAILS: process.env.ADMIN_EMAILS || 'admin@bestclothingdeals.com',
+      BCD_ENABLE_TEST_PREVIEW: process.env.BCD_ENABLE_TEST_PREVIEW || '1',
       RESEND_WEBHOOK_SECRET:
         process.env.RESEND_WEBHOOK_SECRET || 'whsec_dGVzdC1yZXNlbmQtd2ViaG9vay1zZWNyZXQtMzJieXRl',
     },
