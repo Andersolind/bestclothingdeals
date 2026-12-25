@@ -9,7 +9,7 @@
 
     <!-- Compact brand, locale & theme controls when rendered as the full-site login gate -->
     <div v-if="gated" class="bb-auth-gate__bar">
-      <BrandLogo />
+      <BrandLogo :disabled="true" />
       <div class="bb-auth-gate__tools">
         <div class="vd-toggle bb-locale-toggle" role="group" aria-label="Region and language">
           <button type="button" :aria-pressed="app.locale === 'fr-ca'" title="Canada (Français · CAD)" @click="switchGateLocale('fr-ca')">FR</button>
@@ -876,10 +876,29 @@ const router = useRouter();
 
 function switchGateLocale(nextLocale) {
   if (app.locale === nextLocale) return;
-  const pathRest = /^\/(en-ca|fr-ca|en-us|en-gb|pt-pt|it-it)(\/|\?|#|$)/i.test(route.fullPath)
-    ? route.fullPath.replace(/^\/(en-ca|fr-ca|en-us|en-gb|pt-pt|it-it)/i, '')
+  const rawRedirect = resolveSafeRedirect();
+  const nextRedirect = rawRedirect
+    ? rawRedirect.replace(/^\/(en-ca|fr-ca|en-us|en-gb|pt-pt|it-it)(?=\/|$)/i, `/${nextLocale}`)
     : '';
-  router.push(`/${nextLocale}${pathRest}`);
+  router.replace({
+    path: `/${nextLocale}/signin`,
+    query: nextRedirect ? { redirect: nextRedirect } : {},
+  });
+}
+
+function resolveSafeRedirect() {
+  const raw = String(route.query.redirect || '').trim();
+  if (!raw || !raw.startsWith('/') || raw.startsWith('//')) return '';
+  if (!/^\/(en-ca|fr-ca|en-us|en-gb|pt-pt|it-it)(\/|$)/i.test(raw)) return '';
+  if (/^\/(en-ca|fr-ca|en-us|en-gb|pt-pt|it-it)\/(signin|login)(\/|\?|$)/i.test(raw)) return '';
+  return raw;
+}
+
+function redirectAfterAuth() {
+  const target = resolveSafeRedirect();
+  if (target) {
+    router.replace(target);
+  }
 }
 
 const mode = ref('signin'); // signin | register | magic | reset
@@ -1026,6 +1045,7 @@ async function pollTwoFactorStatusOnce() {
       }
       trackEvent('two_factor_verified', { channel: ch, method: 'auto_poll', locale: app.locale });
       app.showToast(app.t('authSignedInToast', { name: res.user.name }));
+      redirectAfterAuth();
       return;
     }
 
@@ -1127,7 +1147,7 @@ async function handleQueryToken() {
       }
       trackEvent('two_factor_verified', { channel: 'email', method: 'link', locale: app.locale });
       app.showToast(app.t('authSignedInToast', { name: res.user.name }));
-      router.replace(`/${app.locale}/signin`);
+      router.replace(resolveSafeRedirect() || `/${app.locale}/signin`);
     } catch (err) {
       errorMsg.value = err.message;
     } finally {
@@ -1146,7 +1166,7 @@ async function handleQueryToken() {
       devPreview.value = null;
       statusMsg.value = app.t('authVerifiedSuccess');
       app.showToast(app.t('authVerifiedSuccess'));
-      router.replace(`/${app.locale}/signin`);
+      router.replace(resolveSafeRedirect() || `/${app.locale}/signin`);
     } catch (err) {
       errorMsg.value = err.message;
     } finally {
@@ -1181,6 +1201,7 @@ async function submitLogin() {
     syncSetupDefaults();
     trackEvent('login', { method: 'password', locale: app.locale });
     app.showToast(app.t('authSignedInToast', { name: res.user.name }));
+    redirectAfterAuth();
   } catch (err) {
     errorMsg.value = err.message;
   } finally {
@@ -1260,6 +1281,7 @@ async function submitTwoFactorCode() {
     }
     trackEvent('two_factor_verified', { channel: activeChannel, method: 'code', locale: app.locale });
     app.showToast(app.t('authSignedInToast', { name: res.user.name }));
+    redirectAfterAuth();
   } catch (err) {
     errorMsg.value = err.message;
   } finally {
@@ -1292,6 +1314,7 @@ async function consumeDev2faLink() {
     }
     trackEvent('two_factor_verified', { channel: activeChannel, method: 'link', locale: app.locale });
     app.showToast(app.t('authSignedInToast', { name: res.user.name }));
+    redirectAfterAuth();
   } catch (err) {
     errorMsg.value = err.message;
   } finally {
@@ -1417,6 +1440,7 @@ async function submitMagicCode() {
     verifyCode.value = '';
     devPreview.value = null;
     app.showToast(app.t('authSignedInToast', { name: res.user.name }));
+    redirectAfterAuth();
   } catch (err) {
     errorMsg.value = err.message;
   } finally {

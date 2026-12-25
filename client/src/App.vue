@@ -18,7 +18,7 @@
       :tabindex="showAuthGateOverlay ? undefined : -1"
       :aria-busy="!showAuthGateOverlay && app.pageLoading ? 'true' : undefined"
     >
-      <HomeView v-if="showAuthGateOverlay && route.name === 'signin'" :background-preview="true" />
+      <HomeView v-if="!app.user && !isMailingTokenBypass" :background-preview="true" />
       <RouterView v-else />
     </component>
 
@@ -52,7 +52,7 @@
 
 <script setup>
 import { computed, watch, onMounted, onBeforeUnmount } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useAppStore } from './stores/app.js';
 import { isSupportedLocale, getMarket } from './config/markets.js';
 import {
@@ -75,6 +75,7 @@ import AuthView from './views/AuthView.vue';
 import HomeView from './views/HomeView.vue';
 
 const route = useRoute();
+const router = useRouter();
 const app = useAppStore();
 
 const isMailingTokenBypass = computed(
@@ -94,6 +95,10 @@ watch(
     }
     if (locked) {
       app.commandOpen = false;
+      if (route.name && route.name !== 'signin' && !isMailingTokenBypass.value) {
+        const loc = String(route.params.locale || app.locale || 'en-ca').toLowerCase();
+        router.replace(`/${loc}/signin`);
+      }
     }
   },
   { immediate: true }

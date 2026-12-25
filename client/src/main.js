@@ -22,10 +22,37 @@ function shouldTriggerPageLoad(to, from) {
   return false;
 }
 
-router.beforeEach((to, from) => {
+function isAllowedWhileSignedOut(to) {
+  if (to.name === 'signin') return true;
+  if (
+    to.name === 'mailing-list' &&
+    Boolean(String(to.query?.unsubscribe || to.query?.token || '').trim())
+  ) {
+    return true;
+  }
+  return false;
+}
+
+router.beforeEach(async (to, from) => {
   if (shouldTriggerPageLoad(to, from)) {
     const isInitial = !from || !from.matched || from.matched.length === 0;
     activeNavToken = appStore.beginPageLoad({ isInitial });
+  }
+
+  // Ensure auth session state is known before allowing ANY navigation
+  if (!appStore.authLoaded) {
+    await appStore.fetchCurrentUser();
+  }
+
+  // Strictly block navigation to all routes unless the user is logged in
+  if (!appStore.user && !isAllowedWhileSignedOut(to)) {
+    const loc = String(to.params?.locale || appStore.locale || 'en-ca').toLowerCase();
+    const intended = to.fullPath && to.fullPath !== `/${loc}/signin` ? to.fullPath : '';
+    return {
+      path: `/${loc}/signin`,
+      query: intended ? { redirect: intended } : {},
+      replace: true,
+    };
   }
 });
 

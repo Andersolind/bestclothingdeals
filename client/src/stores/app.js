@@ -133,6 +133,7 @@ export const useAppStore = defineStore('app', () => {
   const lastHomeData = ref(null);
   let bootstrapPromise = null;
   let bootstrapLocale = '';
+  let authPromise = null;
 
   let loadToken = 1;
   let navigationSettled = false;
@@ -449,19 +450,32 @@ export const useAppStore = defineStore('app', () => {
     return p;
   }
 
-  async function fetchCurrentUser() {
-    try {
-      const res = await api.authMe();
-      user.value = res?.authenticated ? res.user : null;
-      if (res?.mailerProvider) mailerProvider.value = res.mailerProvider;
-      if (res?.mailerStatus) mailerStatus.value = res.mailerStatus;
-      if (res?.smsProvider) smsProvider.value = res.smsProvider;
-    } catch {
-      user.value = null;
-    } finally {
-      authLoaded.value = true;
+  async function fetchCurrentUser({ force = false } = {}) {
+    if (!force && authLoaded.value) {
+      return user.value;
     }
-    return user.value;
+    if (!force && authPromise) {
+      return authPromise;
+    }
+    const p = (async () => {
+      try {
+        const res = await api.authMe();
+        user.value = res?.authenticated ? res.user : null;
+        if (res?.mailerProvider) mailerProvider.value = res.mailerProvider;
+        if (res?.mailerStatus) mailerStatus.value = res.mailerStatus;
+        if (res?.smsProvider) smsProvider.value = res.smsProvider;
+      } catch {
+        user.value = null;
+      } finally {
+        authLoaded.value = true;
+        if (authPromise === p) {
+          authPromise = null;
+        }
+      }
+      return user.value;
+    })();
+    authPromise = p;
+    return p;
   }
 
   function setAuthUser(nextUser, provider = null, sms = null, status = null) {

@@ -595,18 +595,41 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
     expect(errors).toEqual([]);
   });
 
-  test('Full-site auth gate requires sign-in on all routes and shows a 20% translucent non-interactive background until authenticated', async ({ page }) => {
+  test('Strict navigation guard blocks all routes until logged in, restores target after sign-in, and blocks navigation again on sign-out', async ({ page }) => {
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     const email = `gate-shopper-${Date.now()}@example.ca`;
 
-    // 1. Visiting /en-ca/deals while signed out triggers the Auth Gate overlay
-    await page.goto('/en-ca/deals');
+    // 1. Visiting protected routes while signed out is strictly blocked and redirects to /en-ca/signin?redirect=...
+    for (const blockedPath of ['/en-ca/shops', '/en-ca/brands', '/en-ca/builder', '/en-ca/admin', '/en-ca/deals']) {
+      await page.goto(blockedPath);
+      await expect.poll(() => {
+        const u = new URL(page.url());
+        return `${u.pathname}?redirect=${u.searchParams.get('redirect') || ''}`;
+      }).toBe(`/en-ca/signin?redirect=${blockedPath}`);
+    }
+
     const gate = page.locator('[data-auth-gate]');
     const backdrop = page.locator('[data-gate-backdrop]');
     await expect(gate).toBeVisible();
     await expect(backdrop).toHaveAttribute('aria-hidden', 'true');
     await expect(backdrop).toHaveAttribute('inert', '');
+
+    // Auth gate BrandLogo is non-interactive (cannot navigate away while signed out)
+    await expect(gate.locator('.bb-auth-gate__bar a.bb-logo')).toHaveCount(0);
+    await expect(gate.locator('.bb-auth-gate__bar span.bb-logo')).toBeVisible();
+
+    // Switching locale on the Auth Gate keeps the user locked on /{locale}/signin
+    await gate.locator('.bb-locale-toggle button', { hasText: 'FR' }).click();
+    await expect.poll(() => {
+      const u = new URL(page.url());
+      return `${u.pathname}?redirect=${u.searchParams.get('redirect') || ''}`;
+    }).toBe('/fr-ca/signin?redirect=/fr-ca/deals');
+    await gate.locator('.bb-locale-toggle button', { hasText: 'EN' }).click();
+    await expect.poll(() => {
+      const u = new URL(page.url());
+      return `${u.pathname}?redirect=${u.searchParams.get('redirect') || ''}`;
+    }).toBe('/en-ca/signin?redirect=/en-ca/deals');
 
     const backdropStyles = await backdrop.evaluate((el) => {
       const cs = getComputedStyle(el);
@@ -633,7 +656,7 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
     const gateLightAxe = await new AxeBuilder({ page }).withTags(WCAG22_TAGS).analyze();
     expect(gateLightAxe.violations, 'WCAG violations on Auth Gate [light]').toEqual([]);
 
-    // 2. Register with default 2-way auth directly inside the Auth Gate on /en-ca/deals
+    // 2. Register with default 2-way auth directly inside the Auth Gate
     await gate.locator('[data-auth-tab="register"]').click();
     await gate.locator('#auth-reg-name').fill('Gate Tester');
     await gate.locator('#auth-reg-email').fill(email);
@@ -646,7 +669,7 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
     await gate.locator('#auth-2fa-code').fill(code);
     await gate.locator('[data-auth-submit="2fa-verify"]').click();
 
-    // 3. Gate dissolves cleanly and unlocks /en-ca/deals at 100% opacity
+    // 3. Gate dissolves cleanly and automatically redirects to the originally requested /en-ca/deals at 100% opacity
     await expect(gate).toHaveCount(0);
     await expect(backdrop).not.toHaveAttribute('aria-hidden', 'true');
     const unlockedOpacity = await backdrop.evaluate((el) => Number(parseFloat(getComputedStyle(el).opacity).toFixed(2)));
@@ -654,12 +677,19 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
     await expect(page).toHaveURL(/\/en-ca\/deals$/);
     await expect(page.locator('.vd-card').first()).toBeVisible();
 
-    // 4. Signing out immediately re-locks the site behind the 20% translucent Auth Gate
+    // 4. Signing out immediately re-locks navigation and blocks returning to /en-ca/deals
     await page.goto('/en-ca/signin');
     await expect(page.locator('[data-auth-dashboard]')).toBeVisible();
     await page.locator('[data-auth-logout]').click();
     await expect(page.locator('[data-auth-gate]')).toBeVisible();
     await expect(backdrop).toHaveAttribute('aria-hidden', 'true');
+
+    await page.goto('/en-ca/deals');
+    await expect.poll(() => {
+      const u = new URL(page.url());
+      return `${u.pathname}?redirect=${u.searchParams.get('redirect') || ''}`;
+    }).toBe('/en-ca/signin?redirect=/en-ca/deals');
+    await expect(page.locator('[data-auth-gate]')).toBeVisible();
 
     expect(errors).toEqual([]);
   });
