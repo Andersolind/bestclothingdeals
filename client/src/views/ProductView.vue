@@ -15,7 +15,7 @@
           {{ app.locText(product.subcategory.name) }}
         </RouterLink>
       </span>
-      <span class="vd-crumbs__item">{{ app.locText(product.name) }}</span>
+      <span class="vd-crumbs__item" aria-current="page">{{ app.locText(product.name) }}</span>
     </nav>
 
     <!-- 2-Column Product Hero -->
@@ -50,7 +50,7 @@
             <span v-if="product.barometer?.verdict === 'record'" class="vd-badge vd-badge--top">
               {{ app.t('verdictRecord') }}
             </span>
-            <span v-if="product.dealScore" class="bb-score">
+            <span v-if="product.dealScore" class="bb-score" :title="app.t('dealScoreTooltip')">
               {{ app.t('dealScoreLabel') }} {{ product.dealScore }}
             </span>
           </div>
@@ -298,7 +298,7 @@
                 :value="app.province"
                 class="vd-select"
                 style="height:36px;font-size:13px"
-                aria-label="Province"
+                :aria-label="app.t('provinceLabel')"
                 @change="app.setProvince($event.target.value)"
               >
                 <option v-for="(info, code) in app.regionOptions" :key="code" :value="code">
@@ -317,22 +317,23 @@
             </div>
           </div>
 
-          <div class="vd-offers">
-            <div class="vd-offer vd-offer--head">
-              <span>{{ app.t('colShop') }}</span>
-              <span>{{ app.t('colShipping') }}</span>
-              <span>{{ app.t('colStock') }}</span>
-              <span>{{ showLanded ? app.t('taxShowLanded') : app.t('colPrice') }}</span>
-              <span></span>
+          <div class="vd-offers" role="table" :aria-label="app.t('compareShopsTitle')">
+            <div class="vd-offer vd-offer--head" role="row">
+              <span role="columnheader">{{ app.t('colShop') }}</span>
+              <span role="columnheader">{{ app.t('colShipping') }}</span>
+              <span role="columnheader">{{ app.t('colStock') }}</span>
+              <span role="columnheader">{{ showLanded ? app.t('taxShowLanded') : app.t('colPrice') }}</span>
+              <span role="columnheader"><span class="vd-sr">{{ app.t('goToShop') }}</span></span>
             </div>
 
             <div
               v-for="(offer, idx) in product.offers"
               :key="offer.shopSlug"
               class="vd-offer"
+              role="row"
               :class="{ 'vd-offer--best': idx === 0 && offer.inStock, 'vd-offer--muted': !offer.inStock }"
             >
-              <div class="vd-offer__shop">
+              <div class="vd-offer__shop" role="cell">
                 <div class="vd-offer__name">
                   <RouterLink :to="`/${app.locale}/shops/${offer.shopSlug}`" style="text-decoration:none;display:inline-flex;align-items:center;min-height:24px">
                     {{ offer.shopName }}
@@ -349,7 +350,7 @@
                 </span>
               </div>
 
-              <span class="vd-card__meta vd-offer__ship">
+              <span class="vd-card__meta vd-offer__ship" role="cell">
                 {{ app.locText(offer.shippingNote) }}
                 <template v-if="showLanded">
                   <br />
@@ -359,11 +360,11 @@
                 </template>
               </span>
 
-              <span :class="['vd-stock', 'vd-offer__stock', offer.inStock ? 'vd-stock--in' : 'vd-stock--out']">
+              <span :class="['vd-stock', 'vd-offer__stock', offer.inStock ? 'vd-stock--in' : 'vd-stock--out']" role="cell">
                 {{ offer.inStock ? app.t('inStock') : app.t('outOfStock') }}
               </span>
 
-              <div class="vd-price vd-offer__price">
+              <div class="vd-price vd-offer__price" role="cell">
                 <span class="vd-price__now">
                   {{ formatCAD(showLanded ? landedCost(offer) : offer.price, app.locale) }}
                 </span>
@@ -380,7 +381,7 @@
                 <span v-else-if="offer.discountPct > 0" class="vd-price__off">−{{ offer.discountPct }}%</span>
               </div>
 
-              <div class="vd-offer__cta">
+              <div class="vd-offer__cta" role="cell">
                 <a
                   v-if="isExternalUrl(getOfferUrl(offer))"
                   :href="getOfferUrl(offer)"

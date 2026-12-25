@@ -79,7 +79,7 @@
       <article v-if="homeData.dealOfTheMoment" class="bb-spotlight">
         <div class="bb-spotlight__head">
           <span class="vd-badge vd-badge--top">{{ app.t('spotlightLabel') }}</span>
-          <span class="bb-score">
+          <span class="bb-score" :title="app.t('dealScoreTooltip')">
             {{ app.t('dealScoreLabel') }} {{ homeData.dealOfTheMoment.dealScore }}
           </span>
         </div>
@@ -154,7 +154,7 @@
           <span class="vd-muted" style="font-size:14.5px">{{ app.t('liveExplorerSub') }}</span>
         </div>
 
-        <div class="vd-toggle" role="group" aria-label="Sort radar">
+        <div class="vd-toggle" role="group" :aria-label="app.t('sortLabel')">
           <button type="button" :aria-pressed="radarSort === 'score'" @click="radarSort = 'score'">
             {{ app.t('dealScoreLabel') }}
           </button>
@@ -244,7 +244,7 @@
       <section class="vd-section">
         <div class="vd-section-head">
           <div class="vd-stack" style="gap:4px">
-            <span class="vd-eyebrow">180-DAY TELEMETRY</span>
+            <span class="vd-eyebrow">{{ app.t('priceHistoryEyebrow') }}</span>
             <h2 class="vd-heading">{{ app.t('weeklyDropsTitle') }}</h2>
             <span class="vd-muted" style="font-size:14.5px">{{ app.t('weeklyDropsSub') }}</span>
           </div>

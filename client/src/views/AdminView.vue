@@ -4,7 +4,7 @@
       <span class="vd-crumbs__item">
         <RouterLink :to="`/${app.locale}`">Best Clothing Deals</RouterLink>
       </span>
-      <span class="vd-crumbs__item">{{ app.t('adminTitle') }}</span>
+      <span class="vd-crumbs__item" aria-current="page">{{ app.t('adminTitle') }}</span>
     </nav>
 
     <section class="vd-section bb-admin-section">

@@ -2,12 +2,12 @@
   <div>
     <nav class="vd-crumbs" aria-label="Breadcrumb">
       <span class="vd-crumbs__item"><RouterLink :to="`/${app.locale}`">Best Clothing Deals</RouterLink></span>
-      <span class="vd-crumbs__item">{{ app.t('navBuilder') }}</span>
+      <span class="vd-crumbs__item" aria-current="page">{{ app.t('navBuilder') }}</span>
     </nav>
 
     <section class="vd-section" style="padding-top:8px">
       <div class="vd-stack" style="gap:8px">
-        <span class="vd-eyebrow">INTERACTIVE OUTFIT BUDGET & SHIPPING OPTIMIZER</span>
+        <span class="vd-eyebrow">{{ app.t('builderEyebrow') }}</span>
         <h1 class="vd-display-l">{{ app.t('builderTitle') }}</h1>
         <p class="vd-lead">{{ app.t('builderSub') }}</p>
       </div>
@@ -74,7 +74,7 @@
                 <button
                   type="button"
                   class="vd-icon-btn"
-                  style="width:34px;height:34px"
+                  style="width:40px;height:40px"
                   :aria-label="`${app.t('decreaseQtyAria')} ${app.locText(line.product.name)}`"
                   @click="app.setBuildQty(line.slug, line.qty - 1)"
                 >
@@ -84,7 +84,7 @@
                 <button
                   type="button"
                   class="vd-icon-btn"
-                  style="width:34px;height:34px"
+                  style="width:40px;height:40px"
                   :aria-label="`${app.t('increaseQtyAria')} ${app.locText(line.product.name)}`"
                   @click="app.setBuildQty(line.slug, line.qty + 1)"
                 >
@@ -109,10 +109,10 @@
           </div>
         </div>
 
-        <!-- Right: Sticky Budget & Free-Shipping Optimizer -->
+        <!-- Right: Sticky Budget & Free-Shipping Estimator -->
         <aside class="bb-summary-card">
           <div style="display:flex;justify-content:space-between;align-items:center">
-            <span class="vd-eyebrow">BUILD TELEMETRY</span>
+            <span class="vd-eyebrow">{{ app.t('builderSummaryEyebrow') }}</span>
             <select
               :value="app.province"
               class="vd-select"

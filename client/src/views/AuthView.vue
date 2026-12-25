@@ -4,7 +4,7 @@
       <span class="vd-crumbs__item">
         <RouterLink :to="`/${app.locale}`">Best Clothing Deals</RouterLink>
       </span>
-      <span class="vd-crumbs__item">{{ app.user ? app.t('authAccountTitle') : app.t('authSignInTitle') }}</span>
+      <span class="vd-crumbs__item" aria-current="page">{{ app.user ? app.t('authAccountTitle') : app.t('authSignInTitle') }}</span>
     </nav>
 
     <!-- Compact brand, locale & theme controls when rendered as the full-site login gate -->
@@ -499,7 +499,7 @@
           <div v-if="statusMsg" class="bb-auth-notice bb-auth-notice--ok" role="status">
             {{ statusMsg }}
           </div>
-          <div v-if="errorMsg" class="vd-form-error" role="alert">
+          <div v-if="errorMsg" id="auth-form-error" class="vd-form-error" role="alert">
             {{ errorMsg }}
           </div>
 
@@ -533,6 +533,8 @@
                 type="text"
                 autocomplete="username"
                 required
+                :aria-invalid="Boolean(errorMsg) || undefined"
+                :aria-describedby="errorMsg ? 'auth-form-error' : undefined"
                 placeholder="you@example.com"
               />
             </div>
@@ -620,6 +622,7 @@
                   autocomplete="new-password"
                   required
                   minlength="8"
+                  aria-describedby="auth-reg-pw-hint"
                   :placeholder="app.t('authPasswordHint')"
                 />
                 <button
@@ -632,6 +635,13 @@
                   {{ showPassword ? app.t('authHideShort') : app.t('authShowShort') }}
                 </button>
               </div>
+              <span
+                id="auth-reg-pw-hint"
+                class="bb-pw-hint"
+                :class="{ 'is-met': password.length >= 8 }"
+              >
+                {{ password.length >= 8 ? `✓ ${app.t('authPasswordRuleMet')}` : app.t('authPasswordRuleHint') }}
+              </span>
             </div>
 
             <div class="bb-auth-2fa-optin">
@@ -757,6 +767,7 @@
                   required
                   class="bb-auth-otp"
                   :placeholder="app.t('authCodePlaceholder')"
+                  @input="verifyCode = verifyCode.replace(/\D/g, '').slice(0, 6)"
                 />
               </div>
               <button type="submit" class="vd-btn vd-btn--secondary vd-btn--block" :disabled="busy" data-auth-submit="magic-verify">
@@ -822,6 +833,20 @@
         <aside class="vd-panel bb-auth-info">
           <span class="vd-eyebrow">{{ app.t('authPerksEyebrow') }}</span>
           <h2 class="vd-heading">{{ app.t('authPortalBenefitsTitle') }}</h2>
+          <div v-if="app.stats.dealsCount > 0" class="bb-auth-stats" data-auth-live-proof>
+            <div class="bb-auth-stat">
+              <strong>{{ app.stats.dealsCount }}+</strong>
+              <span>{{ app.t('statDeals') }}</span>
+            </div>
+            <div class="bb-auth-stat">
+              <strong>{{ app.stats.shopsCount }}+</strong>
+              <span>{{ app.t('statShops') }}</span>
+            </div>
+            <div class="bb-auth-stat">
+              <strong>−{{ app.stats.avgDiscount }}%</strong>
+              <span>{{ app.t('statDiscount') }}</span>
+            </div>
+          </div>
           <ul class="bb-auth-list">
             <li>{{ app.t('authBenefit1') }}</li>
             <li>{{ app.t('authBenefit2') }}</li>

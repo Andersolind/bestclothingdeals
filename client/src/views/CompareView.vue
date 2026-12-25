@@ -2,13 +2,13 @@
   <div>
     <nav class="vd-crumbs" aria-label="Breadcrumb">
       <span class="vd-crumbs__item"><RouterLink :to="`/${app.locale}`">Best Clothing Deals</RouterLink></span>
-      <span class="vd-crumbs__item">{{ app.t('navCompare') }}</span>
+      <span class="vd-crumbs__item" aria-current="page">{{ app.t('navCompare') }}</span>
     </nav>
 
     <section class="vd-section" style="padding-top:8px">
       <div class="vd-section-head">
         <div class="vd-stack" style="gap:6px">
-          <span class="vd-eyebrow">TELEMETRY MATRIX</span>
+          <span class="vd-eyebrow">{{ app.t('compareEyebrow') }}</span>
           <h1 class="vd-display-l">{{ app.t('compareTitle') }}</h1>
           <p class="vd-lead">{{ app.t('compareSub') }}</p>
         </div>

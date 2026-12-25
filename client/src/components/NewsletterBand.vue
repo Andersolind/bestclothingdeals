@@ -55,7 +55,12 @@
         </div>
 
         <div style="margin-top:10px">
-          <RouterLink :to="`/${app.locale}/mailing-list`" rel="nofollow" class="vd-link" style="font-size:13px">
+          <RouterLink
+            :to="`/${app.locale}/mailing-list`"
+            rel="nofollow"
+            class="vd-link"
+            style="font-size:13px;white-space:normal;text-align:center"
+          >
             {{ app.t('mailingCustomizeLink') }} →
           </RouterLink>
         </div>

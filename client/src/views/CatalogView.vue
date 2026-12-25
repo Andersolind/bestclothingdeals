@@ -8,7 +8,7 @@
       <span v-if="parentCrumb" class="vd-crumbs__item">
         <RouterLink :to="parentCrumb.url">{{ parentCrumb.name }}</RouterLink>
       </span>
-      <span class="vd-crumbs__item">{{ pageTitle }}</span>
+      <span class="vd-crumbs__item" aria-current="page">{{ pageTitle }}</span>
     </nav>
 
     <!-- Brand Follow Pitch when viewing a brand page -->

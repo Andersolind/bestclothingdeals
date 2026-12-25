@@ -2,7 +2,7 @@
   <div>
     <nav class="vd-crumbs" aria-label="Breadcrumb">
       <span class="vd-crumbs__item"><RouterLink :to="`/${app.locale}`">Best Clothing Deals</RouterLink></span>
-      <span class="vd-crumbs__item">{{ app.t('navAlerts') }}</span>
+      <span class="vd-crumbs__item" aria-current="page">{{ app.t('navAlerts') }}</span>
     </nav>
 
     <section class="vd-section" style="padding-top:8px">

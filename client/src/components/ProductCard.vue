@@ -118,7 +118,7 @@
     <!-- Brand + Deal Score -->
     <div class="vd-card__score-row">
       <span class="vd-card__brand">{{ product.brandName }}</span>
-      <span v-if="product.dealScore" class="bb-score">
+      <span v-if="product.dealScore" class="bb-score" :title="app.t('dealScoreTooltip')">
         {{ app.t('dealScoreLabel') }} {{ product.dealScore }}
       </span>
     </div>
@@ -143,7 +143,7 @@
           {{ app.t('downThisWeek', { amt: formatInt(product.weeklyDropDollars, app.locale) }) }}
         </template>
         <template v-else>
-          180d trend · {{ product.bestShopName }}
+          {{ app.t('priceTrendLabel', { shop: product.bestShopName }) }}
         </template>
       </span>
       <SparklineSvg :points="product.sparkline" :width="68" :height="20" />
