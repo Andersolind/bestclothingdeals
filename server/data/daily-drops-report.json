@@ -2,19 +2,282 @@
   "date": "2026-12-25",
   "totalTracked": 2600,
   "freshDropsCount": 0,
-  "newRecordLowsCount": 1,
+  "newRecordLowsCount": 532,
   "topFreshDrops": [],
   "topRecordLows": [
     {
-      "slug": "773895-asics-asics-gel-cumulus-16-black-black",
-      "brandName": "ASICS",
-      "name": "ASICS GEL-CUMULUS 16 Black / Black",
-      "previousLow": 178.5,
-      "bestPrice": 156.38,
-      "discountPct": 30,
+      "slug": "570250-stussy-stussy-surplus-cargo-ripstop-olive",
+      "brandName": "Stüssy",
+      "name": "Stüssy Surplus Cargo Ripstop Olive",
+      "previousLow": 48.3,
+      "bestPrice": 35,
+      "discountPct": 79,
       "countries": [
-        "IT",
         "CA"
+      ]
+    },
+    {
+      "slug": "525616-trove-s-e-a-legs-straight-outerworn",
+      "brandName": "Trove",
+      "name": "S.E.A. Legs Straight - Outerworn",
+      "previousLow": 74.52,
+      "bestPrice": 41.75,
+      "discountPct": 76,
+      "countries": [
+        "US"
+      ]
+    },
+    {
+      "slug": "616061-faherty-coastline-knit-shirt-autumn-storm-plaid",
+      "brandName": "Faherty",
+      "name": "Coastline Knit Shirt - Autumn Storm Plaid",
+      "previousLow": 104.88,
+      "bestPrice": 60.72,
+      "discountPct": 75,
+      "countries": [
+        "US"
+      ]
+    },
+    {
+      "slug": "706526-anian-past-season-quilted-wool-vest-m",
+      "brandName": "Anian",
+      "name": "Past Season Quilted Wool Vest (M)",
+      "previousLow": 92,
+      "bestPrice": 73,
+      "discountPct": 72,
+      "countries": [
+        "CA"
+      ]
+    },
+    {
+      "slug": "635517-trove-bonfire-cardigan-outerworn",
+      "brandName": "Trove",
+      "name": "Bonfire Cardigan - Outerworn",
+      "previousLow": 269.1,
+      "bestPrice": 151.8,
+      "discountPct": 72,
+      "countries": [
+        "US"
+      ]
+    },
+    {
+      "slug": "349541-trove-summerland-trouser-outerworn",
+      "brandName": "Trove",
+      "name": "Summerland Trouser - Outerworn",
+      "previousLow": 117.3,
+      "bestPrice": 66.24,
+      "discountPct": 71,
+      "countries": [
+        "US"
+      ]
+    },
+    {
+      "slug": "436351-trove-ambassador-slim-fit-outerworn",
+      "brandName": "Trove",
+      "name": "Ambassador Slim Fit - Outerworn",
+      "previousLow": 103.5,
+      "bestPrice": 58.61,
+      "discountPct": 71,
+      "countries": [
+        "US"
+      ]
+    },
+    {
+      "slug": "482061-folk-lightweight-liner-jacket-black",
+      "brandName": "Folk",
+      "name": "Lightweight Liner Jacket - Black",
+      "previousLow": 230.56,
+      "bestPrice": 161.92,
+      "discountPct": 71,
+      "countries": [
+        "GB"
+      ]
+    },
+    {
+      "slug": "575211-new-balance-new-balance-204l-silver-metallic-garter-snake",
+      "brandName": "New Balance",
+      "name": "New Balance 204L - Silver Metallic / Garter Snake",
+      "previousLow": 67.62,
+      "bestPrice": 45.54,
+      "discountPct": 70,
+      "countries": [
+        "US"
+      ]
+    },
+    {
+      "slug": "547050-fear-of-god-essentials-barn-jacket-black",
+      "brandName": "Fear of God ESSENTIALS",
+      "name": "Barn Jacket - Black",
+      "previousLow": 139.38,
+      "bestPrice": 95.22,
+      "discountPct": 70,
+      "countries": [
+        "US"
+      ]
+    },
+    {
+      "slug": "410043-fear-of-god-essentials-women-s-relaxed-trouser-sand",
+      "brandName": "Fear of God ESSENTIALS",
+      "name": "Women's Relaxed Trouser - Sand",
+      "previousLow": 86.94,
+      "bestPrice": 59.34,
+      "discountPct": 70,
+      "countries": [
+        "US"
+      ]
+    },
+    {
+      "slug": "857381-fear-of-god-essentials-women-s-resort-pant-off-black",
+      "brandName": "Fear of God ESSENTIALS",
+      "name": "Women's Resort Pant - Off Black",
+      "previousLow": 86.94,
+      "bestPrice": 59.34,
+      "discountPct": 70,
+      "countries": [
+        "US"
+      ]
+    },
+    {
+      "slug": "697219-fear-of-god-essentials-women-s-relaxed-trouser-plum",
+      "brandName": "Fear of God ESSENTIALS",
+      "name": "Women's Relaxed Trouser - Plum",
+      "previousLow": 86.94,
+      "bestPrice": 59.34,
+      "discountPct": 70,
+      "countries": [
+        "US"
+      ]
+    },
+    {
+      "slug": "271871-fear-of-god-essentials-corduroy-shirt-jacket-seal",
+      "brandName": "Fear of God ESSENTIALS",
+      "name": "Corduroy Shirt Jacket - Seal",
+      "previousLow": 139.38,
+      "bestPrice": 95.22,
+      "discountPct": 70,
+      "countries": [
+        "US"
+      ]
+    },
+    {
+      "slug": "224854-fear-of-god-essentials-nylon-filled-shirt-jacket-plum",
+      "brandName": "Fear of God ESSENTIALS",
+      "name": "Nylon Filled Shirt Jacket - Plum",
+      "previousLow": 139.38,
+      "bestPrice": 95.22,
+      "discountPct": 70,
+      "countries": [
+        "US"
+      ]
+    },
+    {
+      "slug": "727195-fear-of-god-essentials-nylon-filled-shirt-jacket-off-black",
+      "brandName": "Fear of God ESSENTIALS",
+      "name": "Nylon Filled Shirt Jacket - Off Black",
+      "previousLow": 139.38,
+      "bestPrice": 95.22,
+      "discountPct": 70,
+      "countries": [
+        "US"
+      ]
+    },
+    {
+      "slug": "259896-fear-of-god-essentials-essentials-kid-s-relaxed-trouser-desert",
+      "brandName": "Fear of God ESSENTIALS",
+      "name": "Essentials Kid's Relaxed Trouser - Desert Taupe",
+      "previousLow": 42.78,
+      "bestPrice": 28.98,
+      "discountPct": 70,
+      "countries": [
+        "US"
+      ]
+    },
+    {
+      "slug": "544843-fear-of-god-essentials-essentials-women-s-3-4-sleeve-mockneck-",
+      "brandName": "Fear of God ESSENTIALS",
+      "name": "Essentials Women's 3/4 Sleeve Mockneck - Iron",
+      "previousLow": 69,
+      "bestPrice": 46.92,
+      "discountPct": 70,
+      "countries": [
+        "US"
+      ]
+    },
+    {
+      "slug": "416965-ok-mens-the-parking-lot-jacket-final-sale",
+      "brandName": "OK Mens",
+      "name": "The Parking Lot Jacket - FINAL SALE",
+      "previousLow": 122.82,
+      "bestPrice": 69.55,
+      "discountPct": 70,
+      "countries": [
+        "US"
+      ]
+    },
+    {
+      "slug": "588256-ok-womens-bonfire-cardigan-final-sale",
+      "brandName": "OK Womens",
+      "name": "Bonfire Cardigan - FINAL SALE",
+      "previousLow": 296.7,
+      "bestPrice": 164.77,
+      "discountPct": 70,
+      "countries": [
+        "US"
+      ]
+    },
+    {
+      "slug": "828927-ok-womens-saltwater-slub-henley-final-sale",
+      "brandName": "OK Womens",
+      "name": "Saltwater Slub Henley - FINAL SALE",
+      "previousLow": 57.96,
+      "bestPrice": 32.29,
+      "discountPct": 70,
+      "countries": [
+        "US"
+      ]
+    },
+    {
+      "slug": "547383-ok-womens-summerland-shorts-final-sale",
+      "brandName": "OK Womens",
+      "name": "Summerland Shorts - FINAL SALE",
+      "previousLow": 85.56,
+      "bestPrice": 48.3,
+      "discountPct": 70,
+      "countries": [
+        "US"
+      ]
+    },
+    {
+      "slug": "493121-ok-womens-the-wanderer-pant-final-sale",
+      "brandName": "OK Womens",
+      "name": "The Wanderer Pant - FINAL SALE",
+      "previousLow": 102.12,
+      "bestPrice": 57.13,
+      "discountPct": 70,
+      "countries": [
+        "US"
+      ]
+    },
+    {
+      "slug": "772661-ok-womens-smith-cord-pant-final-sale",
+      "brandName": "OK Womens",
+      "name": "Smith Cord Pant - FINAL SALE",
+      "previousLow": 122.82,
+      "bestPrice": 69.55,
+      "discountPct": 70,
+      "countries": [
+        "US"
+      ]
+    },
+    {
+      "slug": "846207-ok-womens-the-big-heavy-muscle-tee-dress-final-sale",
+      "brandName": "OK Womens",
+      "name": "The Big Heavy Muscle Tee Dress - FINAL SALE",
+      "previousLow": 102.12,
+      "bestPrice": 57.13,
+      "discountPct": 70,
+      "countries": [
+        "US"
       ]
     }
   ]
