@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-25",
+  "totalTracked": 2600,
+  "freshDropsCount": 0,
+  "newRecordLowsCount": 1,
+  "topFreshDrops": [],
+  "topRecordLows": [
+    {
+      "slug": "773895-asics-asics-gel-cumulus-16-black-black",
+      "brandName": "ASICS",
+      "name": "ASICS GEL-CUMULUS 16 Black / Black",
+      "previousLow": 178.5,
+      "bestPrice": 156.38,
+      "discountPct": 30,
+      "countries": [
+        "IT",
+        "CA"
+      ]
+    }
+  ]
+}

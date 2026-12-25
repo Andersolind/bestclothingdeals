@@ -1,0 +1,39 @@
+{
+  "generatedAt": "2026-12-25T01:59:19.240Z",
+  "meta": {
+    "generatedAt": "2026-12-25T00:00:00.000Z",
+    "totalUniqueKeywords": 180,
+    "byLocale": {
+      "en-ca": 55,
+      "fr-ca": 30,
+      "en-us": 30,
+      "en-gb": 25,
+      "pt-pt": 20,
+      "it-it": 20
+    }
+  },
+  "totalUniqueKeywords": 180,
+  "byLocale": {
+    "en-ca": 55,
+    "fr-ca": 30,
+    "en-us": 30,
+    "en-gb": 25,
+    "pt-pt": 20,
+    "it-it": 20
+  },
+  "byIntent": {
+    "transactional": 144,
+    "local": 25,
+    "commercial": 11
+  },
+  "byTargetType": {
+    "deals": 17,
+    "category": 96,
+    "brand": 35,
+    "shops": 10,
+    "builder": 3,
+    "todays-drops": 6,
+    "shop": 12,
+    "compare": 1
+  }
+}

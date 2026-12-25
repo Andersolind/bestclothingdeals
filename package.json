@@ -1,0 +1,30 @@
+{
+  "name": "best-clothing-deals",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Best Clothing Deals — Multi-shop international fashion, streetwear, outerwear & footwear price tracker built with Vue 3 and Node.js",
+  "scripts": {
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install",
+    "dev": "node scripts/dev.js",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "generate:sitemap": "node scripts/generate-sitemap.mjs",
+    "prerender:seo": "node scripts/prerender-seo.mjs",
+    "analyze:keywords": "node scripts/analyze-seo-keywords.mjs",
+    "build:keywords": "node scripts/build-seo-keywords.mjs",
+    "discover:shops": "node scripts/discover-shops.mjs",
+    "sync:catalog": "node scripts/ingest-catalog.mjs",
+    "build": "npm run generate:sitemap && npm --prefix client run build && npm run prerender:seo",
+    "build:netlify": "npm run generate:sitemap && npm --prefix client ci && npm --prefix client run build && npm run prerender:seo",
+    "start": "npm --prefix server start",
+    "validate:links": "node scripts/validate-links.mjs",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1"
+  }
+}

@@ -1,0 +1,189 @@
+[build]
+  command = "npm run build:netlify"
+  publish = "client/dist"
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  node_bundler = "esbuild"
+
+[dev]
+  command = "npm run dev:client"
+  targetPort = 5173
+  port = 8888
+  autoLaunch = false
+
+[[edge_functions]]
+  function = "anti-scrape"
+  path = "/*"
+
+# Global security headers for all webpages & static assets
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Strict-Transport-Security = "max-age=63072000; includeSubDomains; preload"
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+    Cross-Origin-Opener-Policy = "same-origin-allow-popups"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+    Cache-Control = "no-store"
+
+[[headers]]
+  for = "/.netlify/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+    Cache-Control = "no-store"
+
+[[redirects]]
+  from = "https://www.bestclothingdeals.com/*"
+  to = "https://bestclothingdeals.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.bestclothingdeals.com/*"
+  to = "https://bestclothingdeals.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true
+
+# Permanent redirect from root to primary Canadian English locale
+[[redirects]]
+  from = "/"
+  to = "/en-ca"
+  status = 301
+  force = true
+
+# Serve build-time prerendered HTML shells for parent routes that share names with subdirectories
+[[redirects]]
+  from = "/en-ca"
+  to = "/en-ca.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/fr-ca"
+  to = "/fr-ca.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/en-us"
+  to = "/en-us.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/en-gb"
+  to = "/en-gb.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/pt-pt"
+  to = "/pt-pt.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/it-it"
+  to = "/it-it.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/en-ca/brands"
+  to = "/en-ca/brands.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/fr-ca/brands"
+  to = "/fr-ca/brands.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/en-us/brands"
+  to = "/en-us/brands.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/en-gb/brands"
+  to = "/en-gb/brands.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/pt-pt/brands"
+  to = "/pt-pt/brands.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/it-it/brands"
+  to = "/it-it/brands.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/en-ca/shops"
+  to = "/en-ca/shops.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/fr-ca/shops"
+  to = "/fr-ca/shops.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/en-us/shops"
+  to = "/en-us/shops.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/en-gb/shops"
+  to = "/en-gb/shops.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/pt-pt/shops"
+  to = "/pt-pt/shops.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/it-it/shops"
+  to = "/it-it/shops.html"
+  status = 200
+  force = true
+
+# SPA fallback for dynamic/un-prerendered routes
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

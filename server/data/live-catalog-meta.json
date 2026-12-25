@@ -1,0 +1,436 @@
+{
+  "syncedAt": "2026-12-25T02:01:07.980Z",
+  "elapsedMs": 58105,
+  "totalScannedUnique": 13481,
+  "count": 2600,
+  "onSaleCount": 2561,
+  "multiShopCount": 110,
+  "crossBorderCount": 51,
+  "freshDropsCount": 0,
+  "newRecordLowsCount": 1,
+  "ledgerSlugsCount": 3744,
+  "bundleBytes": 4395905,
+  "countryCounts": {
+    "IT": 438,
+    "CA": 717,
+    "US": 539,
+    "GB": 537,
+    "PT": 421
+  },
+  "platformStats": {
+    "shopify": 15646,
+    "woocommerce": 154
+  },
+  "shopStats": {
+    "reigning-champ": {
+      "count": 250,
+      "country": "CA",
+      "platform": "shopify"
+    },
+    "kith": {
+      "count": 246,
+      "country": "US",
+      "platform": "shopify"
+    },
+    "isto": {
+      "count": 174,
+      "country": "PT",
+      "platform": "shopify"
+    },
+    "goodhood": {
+      "count": 59,
+      "country": "GB",
+      "platform": "shopify"
+    },
+    "bodega": {
+      "count": 245,
+      "country": "US",
+      "platform": "shopify"
+    },
+    "slam-jam": {
+      "count": 239,
+      "country": "IT",
+      "platform": "shopify"
+    },
+    "wax-london": {
+      "count": 247,
+      "country": "GB",
+      "platform": "shopify"
+    },
+    "kotn": {
+      "count": 240,
+      "country": "CA",
+      "platform": "shopify"
+    },
+    "one-block-down": {
+      "count": 250,
+      "country": "IT",
+      "platform": "shopify"
+    },
+    "concepts": {
+      "count": 244,
+      "country": "US",
+      "platform": "shopify"
+    },
+    "duer": {
+      "count": 212,
+      "country": "CA",
+      "platform": "shopify"
+    },
+    "la-paz": {
+      "count": 239,
+      "country": "PT",
+      "platform": "shopify"
+    },
+    "universal-works": {
+      "count": 246,
+      "country": "GB",
+      "platform": "shopify"
+    },
+    "tentree": {
+      "count": 242,
+      "country": "CA",
+      "platform": "shopify"
+    },
+    "velasca": {
+      "count": 250,
+      "country": "IT",
+      "platform": "shopify"
+    },
+    "sanjo": {
+      "count": 84,
+      "country": "PT",
+      "platform": "shopify"
+    },
+    "folk-clothing": {
+      "count": 246,
+      "country": "GB",
+      "platform": "shopify"
+    },
+    "notre": {
+      "count": 226,
+      "country": "US",
+      "platform": "shopify"
+    },
+    "pini-parma": {
+      "count": 233,
+      "country": "IT",
+      "platform": "shopify"
+    },
+    "the-feeting-room": {
+      "count": 248,
+      "country": "PT",
+      "platform": "shopify"
+    },
+    "extra-butter": {
+      "count": 249,
+      "country": "US",
+      "platform": "shopify"
+    },
+    "oliver-spencer": {
+      "count": 250,
+      "country": "GB",
+      "platform": "shopify"
+    },
+    "oak-and-fort": {
+      "count": 247,
+      "country": "CA",
+      "platform": "shopify"
+    },
+    "wayz": {
+      "count": 83,
+      "country": "PT",
+      "platform": "shopify"
+    },
+    "poppy-barley": {
+      "count": 241,
+      "country": "CA",
+      "platform": "shopify"
+    },
+    "sunspel": {
+      "count": 250,
+      "country": "GB",
+      "platform": "shopify"
+    },
+    "feature": {
+      "count": 244,
+      "country": "US",
+      "platform": "shopify"
+    },
+    "superga": {
+      "count": 232,
+      "country": "IT",
+      "platform": "shopify"
+    },
+    "taylor-stitch": {
+      "count": 249,
+      "country": "US",
+      "platform": "shopify"
+    },
+    "livestock": {
+      "count": 245,
+      "country": "CA",
+      "platform": "shopify"
+    },
+    "nae-vegan": {
+      "count": 235,
+      "country": "PT",
+      "platform": "shopify"
+    },
+    "daniele-fiesoli": {
+      "count": 43,
+      "country": "IT",
+      "platform": "woocommerce"
+    },
+    "rooney-shop": {
+      "count": 246,
+      "country": "CA",
+      "platform": "shopify"
+    },
+    "rifo": {
+      "count": 249,
+      "country": "IT",
+      "platform": "shopify"
+    },
+    "represent": {
+      "count": 248,
+      "country": "GB",
+      "platform": "shopify"
+    },
+    "latitid": {
+      "count": 250,
+      "country": "PT",
+      "platform": "shopify"
+    },
+    "marine-layer": {
+      "count": 250,
+      "country": "US",
+      "platform": "shopify"
+    },
+    "finisterre": {
+      "count": 211,
+      "country": "GB",
+      "platform": "shopify"
+    },
+    "38-graus": {
+      "count": 247,
+      "country": "PT",
+      "platform": "shopify"
+    },
+    "societe-anonyme": {
+      "count": 249,
+      "country": "IT",
+      "platform": "shopify"
+    },
+    "lost-and-found": {
+      "count": 192,
+      "country": "CA",
+      "platform": "shopify"
+    },
+    "faherty": {
+      "count": 247,
+      "country": "US",
+      "platform": "shopify"
+    },
+    "percival": {
+      "count": 247,
+      "country": "GB",
+      "platform": "shopify"
+    },
+    "xtreme": {
+      "count": 240,
+      "country": "PT",
+      "platform": "shopify"
+    },
+    "nomad": {
+      "count": 249,
+      "country": "CA",
+      "platform": "shopify"
+    },
+    "peggs-and-son": {
+      "count": 229,
+      "country": "GB",
+      "platform": "shopify"
+    },
+    "outerknown": {
+      "count": 203,
+      "country": "US",
+      "platform": "shopify"
+    },
+    "urban-jungle": {
+      "count": 244,
+      "country": "IT",
+      "platform": "shopify"
+    },
+    "allbirds": {
+      "count": 249,
+      "country": "US",
+      "platform": "shopify"
+    },
+    "spectrum": {
+      "count": 109,
+      "country": "IT",
+      "platform": "shopify"
+    },
+    "gravitypope": {
+      "count": 249,
+      "country": "CA",
+      "platform": "shopify"
+    },
+    "naturapura": {
+      "count": 47,
+      "country": "PT",
+      "platform": "woocommerce"
+    },
+    "less-17": {
+      "count": 236,
+      "country": "CA",
+      "platform": "shopify"
+    },
+    "cotopaxi": {
+      "count": 50,
+      "country": "US",
+      "platform": "shopify"
+    },
+    "special-milano": {
+      "count": 248,
+      "country": "IT",
+      "platform": "shopify"
+    },
+    "maze-clothing": {
+      "count": 249,
+      "country": "GB",
+      "platform": "shopify"
+    },
+    "blue-owl": {
+      "count": 250,
+      "country": "US",
+      "platform": "shopify"
+    },
+    "brooklyn-clothing": {
+      "count": 245,
+      "country": "CA",
+      "platform": "shopify"
+    },
+    "slowear": {
+      "count": 248,
+      "country": "IT",
+      "platform": "shopify"
+    },
+    "blackhorse-lane": {
+      "count": 249,
+      "country": "GB",
+      "platform": "shopify"
+    },
+    "four-horsemen": {
+      "count": 248,
+      "country": "CA",
+      "platform": "shopify"
+    },
+    "province-of-canada": {
+      "count": 211,
+      "country": "CA",
+      "platform": "shopify"
+    },
+    "canoe-club": {
+      "count": 155,
+      "country": "US",
+      "platform": "shopify"
+    },
+    "uncle-otis": {
+      "count": 246,
+      "country": "CA",
+      "platform": "shopify"
+    },
+    "nrml": {
+      "count": 248,
+      "country": "CA",
+      "platform": "shopify"
+    },
+    "courtside-sneakers": {
+      "count": 229,
+      "country": "CA",
+      "platform": "shopify"
+    },
+    "ecologyst": {
+      "count": 144,
+      "country": "CA",
+      "platform": "shopify"
+    },
+    "solestop": {
+      "count": 234,
+      "country": "CA",
+      "platform": "shopify"
+    },
+    "capsule-toronto": {
+      "count": 248,
+      "country": "CA",
+      "platform": "shopify"
+    },
+    "dutil-denim": {
+      "count": 239,
+      "country": "CA",
+      "platform": "shopify"
+    },
+    "neighbour": {
+      "count": 236,
+      "country": "CA",
+      "platform": "shopify"
+    },
+    "anian": {
+      "count": 80,
+      "country": "CA",
+      "platform": "shopify"
+    },
+    "red-canoe": {
+      "count": 64,
+      "country": "CA",
+      "platform": "woocommerce"
+    }
+  },
+  "categoryCounts": {
+    "footwear": 900,
+    "outerwear": 430,
+    "bottoms-and-denim": 287,
+    "tops-and-knitwear": 768,
+    "bags-and-leather": 20,
+    "accessories-and-eyewear": 22,
+    "essentials-and-lounge": 21,
+    "activewear-and-athleisure": 8,
+    "dresses-and-tailoring": 77,
+    "streetwear": 67
+  },
+  "subCategoryCounts": {
+    "sneakers": 683,
+    "parkas-and-puffers": 24,
+    "pants-and-chinos": 140,
+    "hoodies-and-sweatshirts": 127,
+    "jackets-and-coats": 351,
+    "vests-and-gilets": 37,
+    "shirts-and-overshirts": 62,
+    "totes-and-crossbody": 19,
+    "t-shirts-and-polos": 320,
+    "hats-and-beanies": 20,
+    "socks-and-underwear": 3,
+    "blazers-and-trench": 14,
+    "scarves-and-gloves": 2,
+    "sweaters-and-cardigans": 259,
+    "joggers-and-track-pants": 7,
+    "wallets-and-belts": 1,
+    "loafers-and-heels": 117,
+    "jeans-and-denim": 102,
+    "boots": 79,
+    "dresses": 64,
+    "skirts-and-leggings": 9,
+    "heavyweight-fleece": 45,
+    "workwear-and-utility": 22,
+    "rain-and-wind-shells": 4,
+    "shorts-and-cargo": 36,
+    "loungewear-and-sleep": 5,
+    "jumpsuits-and-rompers": 4,
+    "sandals-and-slides": 21,
+    "suits-and-sets": 9,
+    "swimwear": 13,
+    "training-tops": 1
+  }
+}
