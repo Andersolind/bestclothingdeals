@@ -210,7 +210,7 @@
         </div>
 
         <aside class="vd-panel bb-auth-info">
-          <span class="vd-eyebrow">JWT + 2-WAY OTP + NETLIFY</span>
+          <span class="vd-eyebrow">NETLIFY + RESEND · 2-WAY AUTH</span>
           <h2 class="vd-heading">{{ app.t('authPortalBenefitsTitle') }}</h2>
           <ul class="bb-auth-list">
             <li>{{ app.t('authBenefit1') }}</li>
@@ -228,7 +228,10 @@
         <!-- Step 2: 2-Way Verification Challenge (after Password Login or 2FA Registration) -->
         <div v-if="pending2fa" class="vd-panel bb-auth-card" data-auth-2fa-challenge>
           <div class="vd-stack" style="gap:6px">
-            <span class="vd-eyebrow">2-WAY VERIFICATION</span>
+            <div class="vd-row" style="justify-content:space-between;gap:8px;flex-wrap:wrap">
+              <span class="vd-eyebrow">2-WAY VERIFICATION · {{ deliveryLabel }}</span>
+              <span class="vd-badge vd-badge--cyan">10 min TTL</span>
+            </div>
             <h1 class="vd-display-l">{{ app.t('auth2faChallengeTitle') }}</h1>
             <p class="vd-muted" style="font-size:14.5px" data-2fa-destination>
               {{
@@ -249,12 +252,22 @@
 
           <div v-if="devPreview" class="bb-auth-devbox" data-auth-dev-preview>
             <span class="vd-eyebrow">
-              LOCAL {{ devPreview.channel === 'sms' ? 'SMS' : 'MAILER' }} PREVIEW
+              LOCAL {{ devPreview.channel === 'sms' ? 'SMS' : 'RESEND PREVIEW' }}
             </span>
             <p class="vd-muted" style="font-size:13px;margin:0">
               <span v-if="devPreview.destination">{{ devPreview.destination }} · </span>
               Code: <strong class="vd-mono" data-dev-code>{{ devPreview.code }}</strong>
             </p>
+            <button
+              v-if="devPreview.token"
+              type="button"
+              class="vd-btn vd-btn--secondary vd-btn--sm"
+              data-dev-use-2fa-link
+              :disabled="busy"
+              @click="consumeDev2faLink"
+            >
+              {{ app.t('auth2faUseApproveLink') }} →
+            </button>
           </div>
 
           <form class="vd-form" @submit.prevent="submitTwoFactorCode">
@@ -262,6 +275,7 @@
               <label for="auth-2fa-code">{{ app.t('authOtpCodeLabel') }}</label>
               <input
                 id="auth-2fa-code"
+                ref="twoFactorInputEl"
                 v-model="twoFactorCode"
                 type="text"
                 inputmode="numeric"
@@ -271,6 +285,7 @@
                 required
                 class="bb-auth-otp"
                 :placeholder="app.t('authCodePlaceholder')"
+                @input="twoFactorCode = twoFactorCode.replace(/\D/g, '').slice(0, 6)"
               />
             </div>
             <button
@@ -283,16 +298,16 @@
             </button>
           </form>
 
-          <!-- Switch between Email and Phone SMS or Resend -->
+          <!-- Switch between Email (Resend) and Phone SMS or Resend -->
           <div class="vd-row" style="gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--line)">
             <button
               type="button"
               class="vd-btn vd-btn--secondary vd-btn--sm"
               data-2fa-resend
-              :disabled="busy"
+              :disabled="busy || resendCooldown > 0"
               @click="handleResend2fa(pending2fa.channel)"
             >
-              {{ app.t('auth2faResendBtn') }}
+              {{ resendCooldown > 0 ? app.t('auth2faResendWait', { s: resendCooldown }) : app.t('auth2faResendBtn') }}
             </button>
             <button
               v-if="pending2fa.availableChannels.includes('sms') && pending2fa.channel !== 'sms'"
@@ -655,14 +670,14 @@
         </div>
 
         <aside class="vd-panel bb-auth-info">
-          <span class="vd-eyebrow">JWT + 2-WAY OTP + NETLIFY</span>
+          <span class="vd-eyebrow">NETLIFY + RESEND · 2-WAY AUTH</span>
           <h2 class="vd-heading">{{ app.t('authPortalBenefitsTitle') }}</h2>
           <ul class="bb-auth-list">
             <li>{{ app.t('authBenefit1') }}</li>
             <li>{{ app.t('authBenefit2') }}</li>
             <li>{{ app.t('authBenefit3') }}</li>
           </ul>
-          <span class="vd-mono vd-muted" style="font-size:12px;margin-top:auto">
+          <span class="vd-mono vd-muted" style="font-size:12px;margin-top:auto" data-auth-mailer-status>
             {{ app.t('authMailerStatusLabel') }}: {{ mailerLabel }} · SMS: {{ smsLabel }}
           </span>
         </aside>
@@ -672,7 +687,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAppStore } from '../stores/app.js';
 import { api } from '../services/api.js';
@@ -693,12 +708,15 @@ const magicSent = ref(false);
 const resetSent = ref(false);
 const otpChannel = ref('email'); // email | sms
 const otpSentDestination = ref('');
-const regTwoFactor = ref(false);
+const regTwoFactor = ref(true);
 const regTwoFactorChannel = ref('email');
 
 // 2FA login challenge state (Factor 2)
 const pending2fa = ref(null);
 const twoFactorCode = ref('');
+const twoFactorInputEl = ref(null);
+const resendCooldown = ref(0);
+let cooldownTimer = null;
 
 // Signed-in 2FA setup state
 const setupChannel = ref('email');
@@ -727,11 +745,20 @@ const userInitials = computed(() => {
 
 const mailerLabel = computed(() => {
   const p = app.mailerProvider || 'preview';
+  if (p === 'resend') return 'Resend (Netlify)';
   if (p === 'brevo') return 'Brevo (Free API)';
-  if (p === 'resend') return 'Resend (Free API)';
   if (p === 'mailjet') return 'Mailjet (Free API)';
   if (p === 'webhook') return 'Custom Mailer Webhook';
-  return 'Local Preview Mode';
+  return 'Resend Ready (Local Preview)';
+});
+
+const deliveryLabel = computed(() => {
+  if (pending2fa.value?.channel === 'sms') return 'SMS';
+  const p = pending2fa.value?.deliveryProvider || app.mailerProvider || 'preview';
+  if (p === 'resend') return 'RESEND EMAIL';
+  if (p === 'brevo') return 'BREVO EMAIL';
+  if (p === 'mailjet') return 'MAILJET EMAIL';
+  return 'EMAIL 2FA';
 });
 
 const smsLabel = computed(() => {
@@ -742,6 +769,28 @@ const smsLabel = computed(() => {
   if (p === 'webhook') return 'SMS Webhook';
   return 'Local Preview';
 });
+
+function startResendCooldown(seconds = 30) {
+  if (cooldownTimer) {
+    clearInterval(cooldownTimer);
+    cooldownTimer = null;
+  }
+  resendCooldown.value = Math.max(0, Number(seconds) || 0);
+  if (resendCooldown.value <= 0) return;
+  cooldownTimer = setInterval(() => {
+    if (resendCooldown.value <= 1) {
+      resendCooldown.value = 0;
+      clearInterval(cooldownTimer);
+      cooldownTimer = null;
+    } else {
+      resendCooldown.value -= 1;
+    }
+  }, 1000);
+}
+
+function focus2faInput() {
+  nextTick(() => twoFactorInputEl.value?.focus());
+}
 
 function syncSetupDefaults() {
   if (!app.user) return;
@@ -763,6 +812,7 @@ function cancelTwoFactor() {
   devPreview.value = null;
   errorMsg.value = '';
   statusMsg.value = '';
+  startResendCooldown(0);
 }
 
 async function handleQueryToken() {
@@ -782,12 +832,34 @@ async function handleQueryToken() {
     return;
   }
 
+  if (qMode === '2fa') {
+    busy.value = true;
+    errorMsg.value = '';
+    try {
+      const res = await api.authVerify2fa({ token: qToken });
+      app.setAuthUser(res.user, res.mailerProvider, res.smsProvider, res.mailerStatus);
+      syncSetupDefaults();
+      pending2fa.value = null;
+      twoFactorCode.value = '';
+      devPreview.value = null;
+      startResendCooldown(0);
+      statusMsg.value = app.t('auth2faLoginVerified');
+      app.showToast(app.t('authSignedInToast', { name: res.user.name }));
+      router.replace(`/${app.locale}/signin`);
+    } catch (err) {
+      errorMsg.value = err.message;
+    } finally {
+      busy.value = false;
+    }
+    return;
+  }
+
   if (qMode === 'verify' || qMode === 'magic') {
     busy.value = true;
     errorMsg.value = '';
     try {
       const res = await api.authVerify({ token: qToken });
-      app.setAuthUser(res.user, res.mailerProvider, res.smsProvider);
+      app.setAuthUser(res.user, res.mailerProvider, res.smsProvider, res.mailerStatus);
       syncSetupDefaults();
       devPreview.value = null;
       statusMsg.value = app.t('authVerifiedSuccess');
@@ -820,13 +892,16 @@ async function submitLogin() {
         channel: res.channel,
         maskedDestination: res.maskedDestination,
         availableChannels: res.availableChannels || [res.channel],
+        deliveryProvider: res.deliveryProvider || res.mailerProvider || 'preview',
       };
       twoFactorCode.value = '';
       devPreview.value = res.devPreview || null;
+      startResendCooldown(res.cooldownSeconds || 30);
       statusMsg.value = app.t('auth2faSentNotice', { dest: res.maskedDestination });
+      focus2faInput();
       return;
     }
-    app.setAuthUser(res.user, res.mailerProvider, res.smsProvider);
+    app.setAuthUser(res.user, res.mailerProvider, res.smsProvider, res.mailerStatus);
     syncSetupDefaults();
     app.showToast(app.t('authSignedInToast', { name: res.user.name }));
   } catch (err) {
@@ -858,13 +933,16 @@ async function submitRegister() {
         channel: res.channel,
         maskedDestination: res.maskedDestination,
         availableChannels: res.availableChannels || [res.channel],
+        deliveryProvider: res.deliveryProvider || res.mailerProvider || 'preview',
       };
       twoFactorCode.value = '';
       devPreview.value = res.devPreview || null;
+      startResendCooldown(res.cooldownSeconds || 30);
       statusMsg.value = app.t('auth2faSentNotice', { dest: res.maskedDestination });
+      focus2faInput();
       return;
     }
-    app.setAuthUser(res.user, res.mailerProvider, res.smsProvider);
+    app.setAuthUser(res.user, res.mailerProvider, res.smsProvider, res.mailerStatus);
     syncSetupDefaults();
     devPreview.value = res.devPreview || null;
     statusMsg.value = app.t('authRegisteredNotice', { email: res.user.email });
@@ -885,11 +963,33 @@ async function submitTwoFactorCode() {
       challengeToken: pending2fa.value.challengeToken,
       code: twoFactorCode.value,
     });
-    app.setAuthUser(res.user, res.mailerProvider, res.smsProvider);
+    app.setAuthUser(res.user, res.mailerProvider, res.smsProvider, res.mailerStatus);
     syncSetupDefaults();
     pending2fa.value = null;
     twoFactorCode.value = '';
     devPreview.value = null;
+    startResendCooldown(0);
+    statusMsg.value = app.t('auth2faLoginVerified');
+    app.showToast(app.t('authSignedInToast', { name: res.user.name }));
+  } catch (err) {
+    errorMsg.value = err.message;
+  } finally {
+    busy.value = false;
+  }
+}
+
+async function consumeDev2faLink() {
+  if (!devPreview.value?.token) return;
+  busy.value = true;
+  errorMsg.value = '';
+  try {
+    const res = await api.authVerify2fa({ token: devPreview.value.token });
+    app.setAuthUser(res.user, res.mailerProvider, res.smsProvider, res.mailerStatus);
+    syncSetupDefaults();
+    pending2fa.value = null;
+    twoFactorCode.value = '';
+    devPreview.value = null;
+    startResendCooldown(0);
     statusMsg.value = app.t('auth2faLoginVerified');
     app.showToast(app.t('authSignedInToast', { name: res.user.name }));
   } catch (err) {
@@ -914,10 +1014,13 @@ async function handleResend2fa(channel) {
       channel: res.channel,
       maskedDestination: res.maskedDestination,
       availableChannels: res.availableChannels || [res.channel],
+      deliveryProvider: res.deliveryProvider || res.mailerProvider || 'preview',
     };
     twoFactorCode.value = '';
     devPreview.value = res.devPreview || null;
+    startResendCooldown(res.cooldownSeconds || 30);
     statusMsg.value = app.t('auth2faSentNotice', { dest: res.maskedDestination });
+    focus2faInput();
   } catch (err) {
     errorMsg.value = err.message;
   } finally {
@@ -1147,6 +1250,13 @@ async function handleLogout() {
 }
 
 watch(() => [route.query.mode, route.query.token], () => handleQueryToken());
+
+onBeforeUnmount(() => {
+  if (cooldownTimer) {
+    clearInterval(cooldownTimer);
+    cooldownTimer = null;
+  }
+});
 
 onMounted(() => {
   app.runPageLoad(async () => {

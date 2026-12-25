@@ -102,6 +102,7 @@ export const useAppStore = defineStore('app', () => {
   const user = ref(null);
   const authLoaded = ref(false);
   const mailerProvider = ref('preview');
+  const mailerStatus = ref(null);
   const smsProvider = ref('preview');
   const compareSlugs = ref(
     typeof window !== 'undefined' ? readJsonStorage('bcd-compare', []) : []
@@ -453,6 +454,7 @@ export const useAppStore = defineStore('app', () => {
       const res = await api.authMe();
       user.value = res?.authenticated ? res.user : null;
       if (res?.mailerProvider) mailerProvider.value = res.mailerProvider;
+      if (res?.mailerStatus) mailerStatus.value = res.mailerStatus;
       if (res?.smsProvider) smsProvider.value = res.smsProvider;
     } catch {
       user.value = null;
@@ -462,11 +464,12 @@ export const useAppStore = defineStore('app', () => {
     return user.value;
   }
 
-  function setAuthUser(nextUser, provider = null, sms = null) {
+  function setAuthUser(nextUser, provider = null, sms = null, status = null) {
     user.value = nextUser || null;
     authLoaded.value = true;
     if (provider) mailerProvider.value = provider;
     if (sms) smsProvider.value = sms;
+    if (status) mailerStatus.value = status;
   }
 
   async function logout() {
@@ -505,6 +508,7 @@ export const useAppStore = defineStore('app', () => {
     user,
     authLoaded,
     mailerProvider,
+    mailerStatus,
     smsProvider,
     compareSlugs,
     buildKit,

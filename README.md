@@ -10,7 +10,7 @@ A multi-shop international clothing, streetwear, outerwear, and footwear price t
 - **Full-Text Multilingual Fashion Search & 6-Bucket Typeahead** with EN/FR/PT/IT stemming, apparel synonym expansion (`hoodie` ↔ `sweatshirt` ↔ `coton ouaté` ↔ `felpa`, `sneakers` ↔ `trainers` ↔ `baskets` ↔ `sapatilhas`), typo tolerance, SKU/UPC lookup, query-scoped facets, and live retailer search fallback
 - **Fashion Editorial Telemetry Theme (Light & Dark)** featuring `Barlow Condensed`, `Outfit`, and `JetBrains Mono`, deal scores, Outfit Builder with free-shipping optimizer, and 180-day price telemetry charts
 - **Multi-shop comparison & 180-day price history charts** with interactive hover tooltips, timeframe toggles (`30d` / `90d` / `180d`), shop curve toggles, and a **"Is this a good price?" barometer**
-- **JWT Sign-In Portal with Optional 2FA SMS & Free Mailer Adapters**, plus persistent Price Alerts & Nightly Scan simulator stored in `server/data/state.json` (or Netlify Blobs in production)
+- **2-Way Authentication (Netlify Functions + Netlify Blobs + Resend)** with scrypt password hashing, isolated short-lived `2fa_challenge` JWTs, Resend transactional emails containing both a 6-digit one-time code and a single-use one-click approval link, optional SMS fallback, HttpOnly JWT cookies, and persistent Price Alerts stored in `server/data/state.json` (or Netlify Blobs in production)
 
 ## Getting Started
 
@@ -43,6 +43,16 @@ npm run validate:links
 npm run test:e2e
 ```
 
-### Deploying to Netlify
+### Deploying to Netlify & Enabling Resend 2-Way Authentication
 
 The repository is pre-configured with `netlify.toml`, a Netlify Function (`netlify/functions/api.mjs`) backed by **Netlify Blobs**, a scheduled sync function (`netlify/functions/sync-catalog.mjs`), and an Edge Function (`netlify/edge-functions/anti-scrape.js`).
+
+To activate live **2-way authentication emails with Resend** on Netlify:
+
+1. Create a free API key at [resend.com/api-keys](https://resend.com/api-keys).
+2. In **Netlify → Site configuration → Environment variables**, set:
+   - `JWT_SECRET` — a 64-character random hex string (`node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`)
+   - `RESEND_API_KEY` — your Resend API key (`re_...`)
+   - `RESEND_FROM_EMAIL` — `onboarding@resend.dev` for immediate sandbox testing, or a verified domain address such as `auth@bestclothingdeals.com` once your domain DNS records are verified in Resend
+   - `SITE_ORIGIN` — your site URL (e.g. `https://bestclothingdeals.com` or your `*.netlify.app` URL)
+3. Redeploy your site. Account sign-ups enable **2-way authentication via Resend** by default: after entering email + password, users receive a Resend email with both a **6-digit one-time code** (10-minute expiry, 5-attempt lockout) and a **one-click approval link** before the `HttpOnly` JWT session cookie is issued. All users and single-use OTP nonces persist automatically in **Netlify Blobs**.

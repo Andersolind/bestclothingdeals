@@ -278,7 +278,7 @@ class Store {
   }
 
   applyState(nextState) {
-    this.state = normalizeState(nextState);
+    this.state = normalizeState(nextState, this.baseProducts);
     this.isDirty = false;
     this.syncProducts();
   }
@@ -802,6 +802,17 @@ class Store {
     return user;
   }
 
+  deleteUser(id) {
+    if (!Array.isArray(this.state.users)) return false;
+    const before = this.state.users.length;
+    this.state.users = this.state.users.filter((u) => u.id !== id);
+    if (this.state.users.length !== before) {
+      this.saveState();
+      return true;
+    }
+    return false;
+  }
+
   touchUserLogin(id) {
     const user = this.getUserById(id);
     if (!user) return null;
@@ -868,23 +879,45 @@ class Store {
     );
   }
 
-  createAuthCode({ target, email, purpose, codeHash, ttlSeconds = 900, meta = null }) {
+  createAuthCode({ target, email, purpose, codeHash, ttlSeconds = 900, meta = null, nonce = '' }) {
     const cleanTarget = String(target || email || '').trim().toLowerCase();
     this.pruneAuthCodes();
     // Replace any previous unused code for the same destination + purpose
     this.state.authCodes = this.state.authCodes.filter(
       (c) => !((c.target || c.email) === cleanTarget && c.purpose === purpose)
     );
+    const now = Date.now();
     this.state.authCodes.push({
       target: cleanTarget,
       email: cleanTarget,
       purpose,
       codeHash,
+      nonce: String(nonce || ''),
       meta: meta && typeof meta === 'object' ? meta : null,
       attempts: 0,
-      expiresAt: Date.now() + ttlSeconds * 1000,
+      createdAt: now,
+      expiresAt: now + ttlSeconds * 1000,
     });
     this.saveState();
+  }
+
+  consumeAuthCodeByNonce({ target, email, purpose, nonce }) {
+    const cleanTarget = String(target || email || '').trim().toLowerCase();
+    const cleanNonce = String(nonce || '').trim();
+    if (!cleanTarget || !cleanNonce) return { valid: false, meta: null };
+    this.pruneAuthCodes();
+    const idx = this.state.authCodes.findIndex(
+      (c) => (c.target || c.email) === cleanTarget && c.purpose === purpose
+    );
+    if (idx === -1) return { valid: false, meta: null };
+    const entry = this.state.authCodes[idx];
+    if (!entry.nonce || !timingSafeEqualHex(entry.nonce, cleanNonce)) {
+      return { valid: false, meta: null };
+    }
+    const meta = entry.meta || null;
+    this.state.authCodes.splice(idx, 1);
+    this.saveState();
+    return { valid: true, meta };
   }
 
   consumeAuthCodeRecord({ target, email, purpose, codeHash }) {

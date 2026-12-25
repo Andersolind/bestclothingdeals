@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import {
@@ -9,6 +10,11 @@ import {
   maskEmail,
   maskPhone,
 } from '../server/src/services/jwtAuth.js';
+import {
+  getActiveMailerProvider,
+  getMailerStatus,
+  sendAuthEmail,
+} from '../server/src/services/mailer.js';
 
 const WCAG22_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -50,6 +56,199 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
     expect(h1).not.toBe(h2);
     expect(verifyPassword('ClothingDeals2026!', h1)).toBe(true);
     expect(verifyPassword('WrongPassword!', h1)).toBe(false);
+  });
+
+  test('Resend mailer is prioritized #1, sends 2FA OTP + approval link payloads, and handles Netlify Function 2-way auth end-to-end', async () => {
+    const prevEnv = {
+      RESEND_API_KEY: process.env.RESEND_API_KEY,
+      RESEND_FROM_EMAIL: process.env.RESEND_FROM_EMAIL,
+      BREVO_API_KEY: process.env.BREVO_API_KEY,
+      MAILER_PROVIDER: process.env.MAILER_PROVIDER,
+      MAILER_FROM_EMAIL: process.env.MAILER_FROM_EMAIL,
+    };
+    const origFetch = globalThis.fetch;
+
+    try {
+      // 1. Resend wins over Brevo when both keys exist, and defaults to onboarding@resend.dev if no custom sender is set
+      process.env.RESEND_API_KEY = 're_test_123456789';
+      process.env.BREVO_API_KEY = 'xkeysib_fallback';
+      delete process.env.RESEND_FROM_EMAIL;
+      delete process.env.MAILER_FROM_EMAIL;
+      delete process.env.MAILER_PROVIDER;
+
+      expect(getActiveMailerProvider()).toBe('resend');
+      const statusDefault = getMailerStatus();
+      expect(statusDefault.provider).toBe('resend');
+      expect(statusDefault.resendConfigured).toBe(true);
+      expect(statusDefault.senderEmail).toBe('onboarding@resend.dev');
+      expect(statusDefault.usingResendSandboxSender).toBe(true);
+
+      // 2. Custom RESEND_FROM_EMAIL + exact Resend API v1 request body & headers
+      process.env.RESEND_FROM_EMAIL = 'auth@bestclothingdeals.com';
+      const captured = [];
+      globalThis.fetch = async (url, init) => {
+        captured.push({ url: String(url), init, body: JSON.parse(init.body) });
+        return new Response(JSON.stringify({ id: 're_msg_2fa_001' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      };
+
+      const sendRes = await sendAuthEmail({
+        kind: 'twoFactor',
+        to: 'buyer@example.ca',
+        toName: 'Buyer',
+        code: '654321',
+        actionUrl: 'https://bestclothingdeals.com/en-ca/signin?mode=2fa&token=abc.def.ghi',
+        lang: 'en',
+        idempotencyKey: '2fa-unit-nonce',
+      });
+      expect(sendRes.ok).toBe(true);
+      expect(sendRes.provider).toBe('resend');
+      expect(sendRes.messageId).toBe('re_msg_2fa_001');
+      expect(captured.length).toBe(1);
+      expect(captured[0].url).toBe('https://api.resend.com/emails');
+      expect(captured[0].init.headers.Authorization).toBe('Bearer re_test_123456789');
+      expect(captured[0].init.headers['Idempotency-Key']).toBe('2fa-unit-nonce');
+      expect(captured[0].body.from).toBe('Best Clothing Deals <auth@bestclothingdeals.com>');
+      expect(captured[0].body.to).toEqual(['buyer@example.ca']);
+      expect(captured[0].body.html).toContain('654321');
+      expect(captured[0].body.html).toContain('Approve sign-in');
+      expect(captured[0].body.html).toContain('mode=2fa&amp;token=abc.def.ghi');
+      expect(captured[0].body.tags).toEqual([
+        { name: 'app', value: 'best-clothing-deals' },
+        { name: 'flow', value: 'twoFactor' },
+      ]);
+
+      // 3. Helpful 403 domain verification guidance from Resend
+      globalThis.fetch = async () =>
+        new Response(
+          JSON.stringify({ message: 'You can only send testing emails to your own email address; verify a domain.' }),
+          { status: 403, headers: { 'Content-Type': 'application/json' } }
+        );
+      await expect(
+        sendAuthEmail({ kind: 'twoFactor', to: 'other@example.ca', code: '111222', lang: 'en' })
+      ).rejects.toThrow(/RESEND_FROM_EMAIL=onboarding@resend\.dev/i);
+
+      // 4. Netlify Function handler executes 2-way register + Resend delivery + one-click approval link + replay lock in native Node ESM
+      const nfScript = `
+        import netlifyApiHandler from './netlify/functions/api.mjs';
+        process.env.RESEND_API_KEY = 're_test_nf_987654';
+        process.env.RESEND_FROM_EMAIL = 'auth@bestclothingdeals.com';
+        process.env.JWT_SECRET = 'netlify-function-test-jwt-secret-32-chars-min';
+        let lastResendBody = null;
+        let failNextSend = false;
+        globalThis.fetch = async (_url, init) => {
+          if (failNextSend) {
+            return new Response(JSON.stringify({ message: 'Resend upstream failure' }), { status: 500 });
+          }
+          lastResendBody = JSON.parse(init.body);
+          return new Response(JSON.stringify({ id: 're_msg_nf_002' }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          });
+        };
+        const nfEmail = 'nf-resend-' + Date.now() + '@example.ca';
+        const baseHeaders = {
+          host: 'best-clothing-deals.netlify.app',
+          origin: 'https://best-clothing-deals.netlify.app',
+          referer: 'https://best-clothing-deals.netlify.app/en-ca/signin',
+          'sec-fetch-site': 'same-origin',
+          'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0',
+          'content-type': 'application/json',
+        };
+        // A. Rollback check: if Resend fails during 2FA registration, user is NOT left half-created
+        failNextSend = true;
+        const failRes = await netlifyApiHandler(
+          new Request('https://best-clothing-deals.netlify.app/api/auth/register', {
+            method: 'POST',
+            headers: baseHeaders,
+            body: JSON.stringify({
+              name: 'Rollback User',
+              email: nfEmail,
+              password: 'ResendPassword1!',
+              twoFactorEnabled: true,
+              twoFactorChannel: 'email',
+              locale: 'en-ca',
+            }),
+          }),
+          { ip: '198.51.100.42' }
+        );
+        // B. Retrying registration after Resend recovers succeeds cleanly (201)
+        failNextSend = false;
+        const regRes = await netlifyApiHandler(
+          new Request('https://best-clothing-deals.netlify.app/api/auth/register', {
+            method: 'POST',
+            headers: baseHeaders,
+            body: JSON.stringify({
+              name: 'Netlify Resend User',
+              email: nfEmail,
+              password: 'ResendPassword1!',
+              twoFactorEnabled: true,
+              twoFactorChannel: 'email',
+              locale: 'en-ca',
+            }),
+          }),
+          { ip: '198.51.100.42' }
+        );
+        const regBody = await regRes.json();
+        const tokenMatch = /mode=2fa&token=([^\\s]+)/.exec(lastResendBody?.text || '');
+        const approveToken = tokenMatch ? decodeURIComponent(tokenMatch[1]) : '';
+        const approveRes = await netlifyApiHandler(
+          new Request('https://best-clothing-deals.netlify.app/api/auth/2fa/verify', {
+            method: 'POST',
+            headers: baseHeaders,
+            body: JSON.stringify({ token: approveToken }),
+          }),
+          { ip: '198.51.100.42' }
+        );
+        const approveBody = await approveRes.json();
+        const replayRes = await netlifyApiHandler(
+          new Request('https://best-clothing-deals.netlify.app/api/auth/2fa/verify', {
+            method: 'POST',
+            headers: baseHeaders,
+            body: JSON.stringify({ token: approveToken }),
+          }),
+          { ip: '198.51.100.42' }
+        );
+        console.log(JSON.stringify({
+          failStatus: failRes.status,
+          regStatus: regRes.status,
+          regCookie: regRes.headers.get('set-cookie'),
+          regRequires2fa: regBody.requiresTwoFactor,
+          deliveryProvider: regBody.deliveryProvider,
+          resendTo: lastResendBody?.to,
+          hasApproveToken: Boolean(approveToken),
+          approveStatus: approveRes.status,
+          approveCookie: approveRes.headers.get('set-cookie'),
+          approveVerified: approveBody.user?.verified,
+          approve2fa: approveBody.user?.twoFactorEnabled,
+          replayStatus: replayRes.status,
+        }));
+      `;
+      const rawOut = execFileSync(process.execPath, ['--input-type=module', '-e', nfScript], {
+        encoding: 'utf8',
+        env: { ...process.env, NETLIFY: 'true' },
+      });
+      const nf = JSON.parse(rawOut.trim().split('\n').pop());
+      expect(nf.failStatus).toBe(502);
+      expect(nf.regStatus).toBe(201);
+      expect(nf.regCookie).toBeNull();
+      expect(nf.regRequires2fa).toBe(true);
+      expect(nf.deliveryProvider).toBe('resend');
+      expect(nf.hasApproveToken).toBe(true);
+      expect(nf.approveStatus).toBe(200);
+      expect(nf.approveCookie).toContain('bcd_session=');
+      expect(nf.approveVerified).toBe(true);
+      expect(nf.approve2fa).toBe(true);
+      expect(nf.replayStatus).toBe(400);
+    } finally {
+      globalThis.fetch = origFetch;
+      for (const [k, v] of Object.entries(prevEnv)) {
+        if (v === undefined) delete process.env[k];
+        else process.env[k] = v;
+      }
+    }
   });
 
   test('API handles register, HttpOnly JWT cookie, Bearer auth, 6-digit verification, password reset, and magic link', async ({ request }) => {
@@ -281,27 +480,30 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
     const guestDarkAxe = await new AxeBuilder({ page }).withTags(WCAG22_TAGS).analyze();
     expect(guestDarkAxe.violations, 'WCAG violations on /signin guest [dark]').toEqual([]);
 
-    // Switch to Create account tab and register
+    // Switch to Create account tab — 2-way authentication (Resend Email) is enabled by default!
     await page.locator('[data-auth-tab="register"]').click();
+    await expect(page.locator('[data-reg-2fa-toggle]')).toBeChecked();
     await page.locator('#auth-reg-name').fill('Alex Tremblay');
     await page.locator('#auth-reg-email').fill(uniqueEmail);
     await page.locator('#auth-reg-password').fill('CashmereCoat2026!');
     await page.locator('[data-auth-submit="register"]').click();
 
-    // Signed-in member dashboard renders with Unverified badge & local preview code
+    // Opens 2-Way Verification Challenge screen with both 6-digit code & one-click Resend approval link
+    await expect(page.locator('[data-auth-2fa-challenge]')).toBeVisible();
+    await expect(page.locator('[data-dev-code]')).toHaveText(/^\d{6}$/);
+    await expect(page.locator('[data-dev-use-2fa-link]')).toBeVisible();
+
+    // Approve registration via the one-click 2-way Resend email link
+    await page.locator('[data-dev-use-2fa-link]').click();
+
+    // Signed-in member dashboard renders with Verified + 2FA Email badges
     await expect(page.locator('[data-auth-dashboard]')).toBeVisible();
     await expect(page.locator('[data-auth-user-email]')).toHaveText(uniqueEmail);
     await expect(page.locator('[data-header-signin]')).toHaveClass(/bb-act-icon--authed/);
-
-    const code = (await page.locator('[data-dev-code]').textContent())?.trim() || '';
-    expect(code).toMatch(/^\d{6}$/);
-
-    // Enter 6-digit email verification code -> transitions to Verified badge
-    await page.locator('#inline-verify-code').fill(code);
-    await page.locator('.bb-auth-verify-box button[type="submit"]').click();
     await expect(page.locator('[data-auth-verified-badge]')).toContainText('Verified');
+    await expect(page.locator('[data-auth-2fa-badge]')).toContainText('2FA: Email');
 
-    // Enable 2-Way Authentication via Phone (SMS) in the member security panel
+    // Switch 2-Way Authentication to Phone (SMS) in the member security panel
     await page.locator('[data-2fa-setup-channel="sms"]').click();
     await page.locator('#auth-2fa-phone').fill(uniquePhone);
     await page.locator('[data-2fa-send-setup]').click();
