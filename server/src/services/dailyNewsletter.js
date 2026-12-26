@@ -38,6 +38,14 @@ function safeHttpsUrl(url) {
   return /^https:\/\/[^\s"'<>]+$/i.test(raw) ? raw : '';
 }
 
+function truncateClean(text, maxLen = 150) {
+  const s = String(text || '').replace(/\s+/g, ' ').trim();
+  if (s.length <= maxLen) return s;
+  const cut = s.slice(0, maxLen);
+  const lastSpace = cut.lastIndexOf(' ');
+  return `${(lastSpace > maxLen * 0.6 ? cut.slice(0, lastSpace) : cut).replace(/[,;:\-–—]+$/, '').trim()}…`;
+}
+
 function formatMoney(cadAmount, locale = 'en-ca') {
   const market = getMarket(locale);
   const fx = FX_TO_CAD[market.currency] || 1;
@@ -754,35 +762,35 @@ export function buildDailyNewsletterEmail({
 
       const badgeHtml = [
         deal.discountPct > 0
-          ? `<span style="display:inline-block;padding:3px 9px;border-radius:999px;background:#f0c44d;color:#08090d;font-size:11px;font-weight:800;letter-spacing:0.04em;margin-right:6px;margin-bottom:4px;">-${deal.discountPct}% OFF</span>`
+          ? `<span style="display:inline-block;padding:3px 8px;border-radius:0;background:#c80000;color:#ffffff;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;margin-right:6px;margin-bottom:4px;">-${deal.discountPct}% OFF</span>`
           : '',
         deal.dailyDropDollars > 0
-          ? `<span style="display:inline-block;padding:3px 9px;border-radius:999px;background:rgba(52,211,153,0.18);border:1px solid rgba(52,211,153,0.45);color:#34d399;font-size:11px;font-weight:700;margin-right:6px;margin-bottom:4px;">${escapeHtml(copy.droppedTodayPrefix)} -${escapeHtml(deal.formattedDailyDrop)} ${escapeHtml(copy.droppedTodaySuffix)}</span>`
+          ? `<span style="display:inline-block;padding:2px 8px;border-radius:0;background:#ffffff;border:1px solid #146c43;color:#146c43;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;margin-right:6px;margin-bottom:4px;">${escapeHtml(copy.droppedTodayPrefix)} -${escapeHtml(deal.formattedDailyDrop)} ${escapeHtml(copy.droppedTodaySuffix)}</span>`
           : '',
         deal.isRecordLow
-          ? `<span style="display:inline-block;padding:3px 9px;border-radius:999px;background:rgba(56,189,248,0.18);border:1px solid rgba(56,189,248,0.45);color:#7dd3fc;font-size:11px;font-weight:700;margin-right:6px;margin-bottom:4px;">${escapeHtml(copy.recordLowBadge)}</span>`
+          ? `<span style="display:inline-block;padding:3px 8px;border-radius:0;background:#000000;color:#ffffff;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;margin-right:6px;margin-bottom:4px;">${escapeHtml(copy.recordLowBadge)}</span>`
           : '',
-        `<span style="display:inline-block;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,0.08);color:#d1d5db;font-size:11px;font-weight:700;margin-right:6px;margin-bottom:4px;">${escapeHtml(copy.dealScoreLabel)} ${Number(deal.dealScore || 0)}/100</span>`,
+        `<span style="display:inline-block;padding:2px 8px;border-radius:0;background:#f5f5f5;border:1px solid #e5e5e5;color:#000000;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;margin-right:6px;margin-bottom:4px;">${escapeHtml(copy.dealScoreLabel)} ${Number(deal.dealScore || 0)}/100</span>`,
         ...(deal.matchReasons || []).slice(0, 1).map(
           (r) =>
-            `<span style="display:inline-block;padding:3px 9px;border-radius:999px;background:rgba(240,196,77,0.14);color:#f0c44d;font-size:11px;font-weight:700;margin-right:6px;margin-bottom:4px;">${escapeHtml(r)}</span>`
+            `<span style="display:inline-block;padding:2px 8px;border-radius:0;background:#ffffff;border:1px solid #000000;color:#000000;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;margin-right:6px;margin-bottom:4px;">${escapeHtml(r)}</span>`
         ),
       ]
         .filter(Boolean)
         .join('');
 
       const thumbCell = deal.image
-        ? `<td width="96" valign="top" style="padding-right:14px;">
-            <a href="${escapeHtml(productUrl)}" style="display:block;text-decoration:none;">
-              <img src="${escapeHtml(deal.image)}" alt="${escapeHtml(title)}" width="92" height="112" style="display:block;width:92px;height:112px;object-fit:cover;border-radius:10px;border:1px solid rgba(255,255,255,0.12);background:#050609;" />
+        ? `<td width="108" valign="top" style="padding-right:16px;">
+            <a href="${escapeHtml(productUrl)}" style="display:block;text-decoration:none;background:#f5f5f5;border:1px solid #e5e5e5;padding:6px;">
+              <img src="${escapeHtml(deal.image)}" alt="${escapeHtml(title)}" width="94" height="114" style="display:block;width:94px;height:114px;object-fit:contain;border-radius:0;background:#f5f5f5;" />
             </a>
           </td>`
         : '';
 
       const multiShopHtml =
         deal.topOffers && deal.topOffers.length > 1
-          ? `<div style="font-size:12px;color:#9ca3af;margin-top:4px;">
-              <strong style="color:#d1d5db;">${escapeHtml(copy.compareShopsLabel)}:</strong>
+          ? `<div style="font-size:12px;color:#525252;margin-top:4px;">
+              <strong style="color:#000000;">${escapeHtml(copy.compareShopsLabel)}:</strong>
               ${deal.topOffers
                 .map((o) => `${escapeHtml(o.shopName)} (${escapeHtml(o.formattedPrice)})`)
                 .join(' · ')}
@@ -791,76 +799,76 @@ export function buildDailyNewsletterEmail({
 
       const sizesHtml =
         deal.availableSizes && deal.availableSizes.length
-          ? `<div style="font-size:12px;color:#9ca3af;margin-top:4px;">
-              <strong style="color:#d1d5db;">${escapeHtml(copy.sizesLabel)}:</strong> ${escapeHtml(deal.availableSizes.join(', '))}
+          ? `<div style="font-size:12px;color:#525252;margin-top:4px;">
+              <strong style="color:#000000;">${escapeHtml(copy.sizesLabel)}:</strong> ${escapeHtml(deal.availableSizes.join(', '))}
             </div>`
           : '';
 
       const colorsAndSkuParts = [];
       if (deal.colors && deal.colors.length) {
-        colorsAndSkuParts.push(`<strong style="color:#d1d5db;">${escapeHtml(copy.colorsLabel)}:</strong> ${escapeHtml(deal.colors.join(', '))}`);
+        colorsAndSkuParts.push(`<strong style="color:#000000;">${escapeHtml(copy.colorsLabel)}:</strong> ${escapeHtml(deal.colors.join(', '))}`);
       }
       if (deal.sku) {
-        colorsAndSkuParts.push(`<strong style="color:#d1d5db;">${escapeHtml(copy.skuLabel)}:</strong> ${escapeHtml(deal.sku)}`);
+        colorsAndSkuParts.push(`<strong style="color:#000000;">${escapeHtml(copy.skuLabel)}:</strong> ${escapeHtml(deal.sku)}`);
       }
       const colorsAndSkuHtml = colorsAndSkuParts.length
-        ? `<div style="font-size:12px;color:#9ca3af;margin-top:4px;">${colorsAndSkuParts.join(' &nbsp;·&nbsp; ')}</div>`
+        ? `<div style="font-size:12px;color:#525252;margin-top:4px;">${colorsAndSkuParts.join(' &nbsp;·&nbsp; ')}</div>`
         : '';
 
       const directBoutiqueBtn = deal.bestOfferUrl
-        ? `<a href="${escapeHtml(deal.bestOfferUrl)}" style="display:inline-block;padding:8px 13px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);color:#f4f5f7;font-weight:600;font-size:12.5px;text-decoration:none;margin-left:8px;margin-top:4px;">${escapeHtml(copy.visitBoutiqueCta)} ${escapeHtml(deal.bestShopName)} ↗</a>`
+        ? `<a href="${escapeHtml(deal.bestOfferUrl)}" style="display:inline-block;padding:9px 14px;border-radius:0;background:#ffffff;border:1px solid #000000;color:#000000;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;font-size:11.5px;letter-spacing:0.06em;text-transform:uppercase;text-decoration:none;margin-left:8px;margin-top:4px;">${escapeHtml(copy.visitBoutiqueCta)} ${escapeHtml(deal.bestShopName)} ↗</a>`
         : '';
 
       return `<tr>
-        <td style="padding:18px 22px;border-bottom:1px solid rgba(255,255,255,0.09);">
-          <div style="margin-bottom:8px;">${badgeHtml}</div>
+        <td style="padding:22px 24px;border-bottom:1px solid #e5e5e5;background:#ffffff;">
+          <div style="margin-bottom:10px;">${badgeHtml}</div>
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
             <tr>
               ${thumbCell}
               <td valign="top">
-                <div style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#34d399;font-weight:700;">
-                  ${escapeHtml(deal.brandName)}${deal.categoryName ? ` &nbsp;·&nbsp; <span style="color:#9ca3af;">${escapeHtml(deal.categoryName)}</span>` : ''}
+                <div style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#000000;font-weight:700;">
+                  ${escapeHtml(deal.brandName)}${deal.categoryName ? ` &nbsp;·&nbsp; <span style="color:#525252;font-weight:500;">${escapeHtml(deal.categoryName)}</span>` : ''}
                 </div>
-                <div style="font-size:17px;font-weight:700;color:#f4f5f7;margin:4px 0 6px;line-height:1.25;">
-                  <a href="${escapeHtml(productUrl)}" style="color:#f4f5f7;text-decoration:none;">${escapeHtml(title)}</a>
+                <div style="font-size:17px;font-weight:700;letter-spacing:-0.015em;color:#000000;margin:4px 0 6px;line-height:1.25;">
+                  <a href="${escapeHtml(productUrl)}" style="color:#000000;text-decoration:none;">${escapeHtml(title)}</a>
                 </div>
                 ${
                   deal.summary
-                    ? `<div style="font-size:13px;line-height:1.45;color:#9ca3af;margin-bottom:10px;">${escapeHtml(deal.summary.slice(0, 150))}</div>`
+                    ? `<div style="font-size:13px;line-height:1.45;color:#525252;margin-bottom:10px;">${escapeHtml(truncateClean(deal.summary, 150))}</div>`
                     : ''
                 }
 
                 <!-- Price & 180-Day Telemetry Box -->
-                <div style="padding:10px 12px;border-radius:10px;background:#08090d;border:1px solid rgba(255,255,255,0.09);margin-bottom:10px;">
-                  <div style="font-size:14px;color:#d1d5db;">
-                    <strong style="font-size:20px;color:#f0c44d;">${escapeHtml(deal.formattedPrice)}</strong>
+                <div style="padding:10px 12px;border-radius:0;background:#f7f7f7;border:1px solid #e5e5e5;margin-bottom:10px;">
+                  <div style="font-size:14px;color:#000000;">
+                    <strong style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;color:#000000;">${escapeHtml(deal.formattedPrice)}</strong>
                     ${
                       deal.regularPrice > deal.bestPrice
-                        ? `<span style="text-decoration:line-through;margin-left:8px;color:#6b7280;font-size:13.5px;">${escapeHtml(deal.formattedRegularPrice)}</span>`
+                        ? `<span style="text-decoration:line-through;margin-left:8px;color:#525252;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;">${escapeHtml(deal.formattedRegularPrice)}</span>`
                         : ''
                     }
                     ${
                       deal.savingsDollars > 0
-                        ? `<span style="margin-left:8px;color:#34d399;font-weight:700;font-size:13px;">${escapeHtml(copy.youSaveLabel)} ${escapeHtml(deal.formattedSavings)} (-${deal.discountPct}%)</span>`
+                        ? `<span style="margin-left:8px;color:#146c43;font-weight:700;font-size:12.5px;">${escapeHtml(copy.youSaveLabel)} ${escapeHtml(deal.formattedSavings)} (<span style="color:#c80000;">-${deal.discountPct}%</span>)</span>`
                         : ''
                     }
                   </div>
-                  <div style="font-size:12px;color:#9ca3af;margin-top:5px;">
-                    <strong style="color:#d1d5db;">${escapeHtml(copy.rangeLabel)}:</strong>
+                  <div style="font-size:12px;color:#525252;margin-top:5px;">
+                    <strong style="color:#000000;">${escapeHtml(copy.rangeLabel)}:</strong>
                     ${escapeHtml(copy.lowLabel)} ${escapeHtml(deal.formattedAllTimeLow)} · ${escapeHtml(copy.highLabel)} ${escapeHtml(deal.formattedAllTimeHigh)}
-                    &nbsp;·&nbsp; <span style="color:#7dd3fc;font-weight:600;">${escapeHtml(verdictLabel(deal.priceVerdict, copy))}</span>
+                    &nbsp;·&nbsp; <strong style="color:#000000;text-transform:uppercase;font-size:11px;letter-spacing:0.04em;">${escapeHtml(verdictLabel(deal.priceVerdict, copy))}</strong>
                   </div>
                 </div>
 
                 <!-- Boutique, Shipping & Stock Spec Details -->
-                <div style="font-size:12.5px;color:#9ca3af;line-height:1.5;margin-bottom:12px;">
+                <div style="font-size:12.5px;color:#525252;line-height:1.5;margin-bottom:12px;">
                   <div>
-                    <strong style="color:#d1d5db;">${escapeHtml(copy.boutiqueLabel)}:</strong>
+                    <strong style="color:#000000;">${escapeHtml(copy.boutiqueLabel)}:</strong>
                     ${escapeHtml(deal.bestShopName)}${boutiqueLoc ? ` (${escapeHtml(boutiqueLoc)})` : ''}
                     &nbsp;·&nbsp; ${escapeHtml(copy.inStockAt)} ${deal.inStockShopCount} ${escapeHtml(shopsWord)}
                   </div>
                   <div style="margin-top:3px;">
-                    <strong style="color:#d1d5db;">${escapeHtml(copy.shippingLabel)}:</strong> ${escapeHtml(shippingSummary)}
+                    <strong style="color:#000000;">${escapeHtml(copy.shippingLabel)}:</strong> ${escapeHtml(shippingSummary)}
                   </div>
                   ${multiShopHtml}
                   ${sizesHtml}
@@ -868,7 +876,7 @@ export function buildDailyNewsletterEmail({
                 </div>
 
                 <div>
-                  <a href="${escapeHtml(productUrl)}" style="display:inline-block;padding:9px 14px;border-radius:8px;background:#f0c44d;color:#08090d;font-weight:800;font-size:12.5px;text-decoration:none;margin-top:4px;">
+                  <a href="${escapeHtml(productUrl)}" style="display:inline-block;padding:10px 15px;border-radius:0;background:#000000;color:#ffffff;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;font-size:11.5px;letter-spacing:0.06em;text-transform:uppercase;text-decoration:none;margin-top:4px;">
                     ${escapeHtml(copy.shopDealCta)}
                   </a>
                   ${directBoutiqueBtn}
@@ -883,76 +891,88 @@ export function buildDailyNewsletterEmail({
 
   const html = `<!DOCTYPE html>
 <html lang="${lang}">
-  <body style="margin:0;padding:18px;background:#08090d;color:#f4f5f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+  <body style="margin:0;padding:24px 14px;background:#f5f5f5;color:#000000;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;">
     <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">${escapeHtml(preheader)}</div>
-    <div style="max-width:640px;margin:0 auto;background:#10121a;border:1px solid rgba(240,196,77,0.35);border-radius:18px;overflow:hidden;">
+    <div style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #000000;border-radius:0;overflow:hidden;">
+      <!-- Solid Black Ticker Top Bar (deadstock.ca monochrome header) -->
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;background:#000000;">
+        <tr>
+          <td style="padding:12px 24px;color:#ffffff;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;">
+            <span style="display:inline-block;background:#ffffff;color:#000000;padding:2px 6px;font-weight:800;margin-right:8px;">B</span>BEST CLOTHING DEALS <span style="color:#c80000;">■</span>
+          </td>
+          <td align="right" style="padding:12px 24px;color:#d4d4d4;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;">
+            ${escapeHtml(briefing.editionDateShort)} &nbsp;·&nbsp; ${escapeHtml(market.currency)}
+          </td>
+        </tr>
+      </table>
+
       <!-- Masthead -->
-      <div style="padding:26px 24px 20px;border-bottom:1px solid rgba(255,255,255,0.09);">
-        <div style="font-size:11px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:#f0c44d;margin-bottom:6px;">
+      <div style="padding:26px 24px 22px;background:#ffffff;border-bottom:1px solid #000000;">
+        <div style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#c80000;margin-bottom:6px;">
           ${escapeHtml(eyebrow)}
         </div>
-        <div style="font-size:12px;color:#9ca3af;margin-bottom:10px;">
+        <div style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;color:#525252;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.05em;">
           ${escapeHtml(briefing.editionDateFormatted)} &nbsp;·&nbsp; ${escapeHtml(briefing.marketLabel)}
         </div>
-        <h1 style="margin:0 0 10px;font-size:24px;line-height:1.2;color:#f4f5f7;">
+        <h1 style="margin:0 0 10px;font-size:25px;font-weight:800;letter-spacing:-0.02em;line-height:1.18;color:#000000;">
           ${escapeHtml(heading)}
         </h1>
-        <p style="margin:0 0 16px;font-size:14.5px;line-height:1.55;color:#d1d5db;">
+        <p style="margin:0 0 18px;font-size:14.5px;line-height:1.55;color:#525252;">
           ${escapeHtml(intro)}
         </p>
 
         <!-- Daily Market Snapshot Telemetry -->
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;border-spacing:6px 0;margin:0 -6px 14px;">
           <tr>
-            <td width="25%" style="padding:10px 8px;border-radius:10px;background:#08090d;border:1px solid rgba(240,196,77,0.28);text-align:center;">
-              <div style="font-size:18px;font-weight:800;color:#f0c44d;">${briefing.freshDropsCount}</div>
-              <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:#9ca3af;margin-top:2px;">${escapeHtml(copy.metricDrops)}</div>
+            <td width="25%" style="padding:12px 8px;border-radius:0;background:#f7f7f7;border:1px solid #e5e5e5;text-align:center;">
+              <div style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;font-weight:800;color:#c80000;">${briefing.freshDropsCount}</div>
+              <div style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:#525252;margin-top:3px;">${escapeHtml(copy.metricDrops)}</div>
             </td>
-            <td width="25%" style="padding:10px 8px;border-radius:10px;background:#08090d;border:1px solid rgba(56,189,248,0.28);text-align:center;">
-              <div style="font-size:18px;font-weight:800;color:#7dd3fc;">${briefing.recordLowsCount}</div>
-              <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:#9ca3af;margin-top:2px;">${escapeHtml(copy.metricRecordLows)}</div>
+            <td width="25%" style="padding:12px 8px;border-radius:0;background:#f7f7f7;border:1px solid #e5e5e5;text-align:center;">
+              <div style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;font-weight:800;color:#000000;">${briefing.recordLowsCount}</div>
+              <div style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:#525252;margin-top:3px;">${escapeHtml(copy.metricRecordLows)}</div>
             </td>
-            <td width="25%" style="padding:10px 8px;border-radius:10px;background:#08090d;border:1px solid rgba(52,211,153,0.28);text-align:center;">
-              <div style="font-size:18px;font-weight:800;color:#34d399;">-${briefing.avgDiscountPct}%</div>
-              <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:#9ca3af;margin-top:2px;">${escapeHtml(copy.metricAvgOff)}</div>
+            <td width="25%" style="padding:12px 8px;border-radius:0;background:#f7f7f7;border:1px solid #e5e5e5;text-align:center;">
+              <div style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;font-weight:800;color:#146c43;">-${briefing.avgDiscountPct}%</div>
+              <div style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:#525252;margin-top:3px;">${escapeHtml(copy.metricAvgOff)}</div>
             </td>
-            <td width="25%" style="padding:10px 8px;border-radius:10px;background:#08090d;border:1px solid rgba(255,255,255,0.12);text-align:center;">
-              <div style="font-size:18px;font-weight:800;color:#f4f5f7;">${briefing.trackedShopsCount}</div>
-              <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:#9ca3af;margin-top:2px;">${escapeHtml(copy.metricShops)}</div>
+            <td width="25%" style="padding:12px 8px;border-radius:0;background:#f7f7f7;border:1px solid #e5e5e5;text-align:center;">
+              <div style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;font-weight:800;color:#000000;">${briefing.trackedShopsCount}</div>
+              <div style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:#525252;margin-top:3px;">${escapeHtml(copy.metricShops)}</div>
             </td>
           </tr>
         </table>
 
-        <div style="padding:10px 12px;border-radius:10px;background:#050609;border:1px solid rgba(255,255,255,0.1);font-size:12.5px;color:#d1d5db;">
-          <strong style="color:#f0c44d;">${escapeHtml(copy.followingLabel)}:</strong> ${escapeHtml(followsSummary)}
-          &nbsp;·&nbsp; <strong style="color:#f0c44d;">${escapeHtml(copy.cadenceLabel)}:</strong> ${escapeHtml(cadenceLabel)}
+        <div style="padding:10px 12px;border-radius:0;background:#f5f5f5;border:1px solid #e5e5e5;font-size:12px;color:#525252;">
+          <strong style="color:#000000;text-transform:uppercase;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;">${escapeHtml(copy.followingLabel)}:</strong> ${escapeHtml(followsSummary)}
+          &nbsp;·&nbsp; <strong style="color:#000000;text-transform:uppercase;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;">${escapeHtml(copy.cadenceLabel)}:</strong> ${escapeHtml(cadenceLabel)}
           &nbsp;·&nbsp; Min -${Number(subscriber.minDiscountPct || 0)}% · ${escapeHtml(market.currency)}
         </div>
       </div>
 
       <!-- Detailed Drop Cards -->
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
-        ${dealRowsHtml || `<tr><td style="padding:22px;color:#9ca3af;">Visit Best Clothing Deals to explore live markdowns.</td></tr>`}
+        ${dealRowsHtml || `<tr><td style="padding:22px;color:#525252;">Visit Best Clothing Deals to explore live markdowns.</td></tr>`}
       </table>
 
       <!-- Explore More Bar -->
-      <div style="padding:18px 24px;background:#0b0d13;border-top:1px solid rgba(255,255,255,0.08);text-align:center;">
-        <a href="${escapeHtml(todaysDropsUrl)}" style="display:inline-block;padding:10px 16px;border-radius:8px;background:#f0c44d;color:#08090d;font-weight:800;font-size:13px;text-decoration:none;margin:4px;">
+      <div style="padding:22px 24px;background:#f7f7f7;border-top:1px solid #000000;text-align:center;">
+        <a href="${escapeHtml(todaysDropsUrl)}" style="display:inline-block;padding:11px 18px;border-radius:0;background:#000000;color:#ffffff;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;font-size:12px;letter-spacing:0.07em;text-transform:uppercase;text-decoration:none;margin:4px;">
           ${escapeHtml(copy.browseDropsCta)}
         </a>
-        <a href="${escapeHtml(allDealsUrl)}" style="display:inline-block;padding:10px 16px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);color:#f4f5f7;font-weight:700;font-size:13px;text-decoration:none;margin:4px;">
+        <a href="${escapeHtml(allDealsUrl)}" style="display:inline-block;padding:10px 18px;border-radius:0;background:#ffffff;border:1px solid #000000;color:#000000;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;font-size:12px;letter-spacing:0.07em;text-transform:uppercase;text-decoration:none;margin:4px;">
           ${escapeHtml(copy.browseAllCta)}
         </a>
-        <div style="font-size:12px;color:#9ca3af;margin-top:10px;">${escapeHtml(copy.openBrowseNote)}</div>
+        <div style="font-size:12px;color:#525252;margin-top:12px;">${escapeHtml(copy.openBrowseNote)}</div>
       </div>
 
       <!-- Footer -->
-      <div style="padding:18px 24px;background:#050609;border-top:1px solid rgba(255,255,255,0.08);font-size:12.5px;color:#9ca3af;">
+      <div style="padding:18px 24px;background:#ffffff;border-top:1px solid #e5e5e5;font-size:12px;color:#525252;">
         <div style="margin-bottom:8px;">
-          <a href="${escapeHtml(manageUrl)}" style="color:#f0c44d;font-weight:700;text-decoration:none;margin-right:16px;">${escapeHtml(copy.manageCta)}</a>
-          <a href="${escapeHtml(unsubscribeUrl)}" style="color:#9ca3af;text-decoration:underline;">${escapeHtml(copy.unsubCta)}</a>
+          <a href="${escapeHtml(manageUrl)}" style="color:#000000;font-weight:700;text-decoration:underline;margin-right:16px;">${escapeHtml(copy.manageCta)}</a>
+          <a href="${escapeHtml(unsubscribeUrl)}" style="color:#525252;text-decoration:underline;">${escapeHtml(copy.unsubCta)}</a>
         </div>
-        <div>${escapeHtml(copy.footerTagline)}</div>
+        <div>${escapeHtml(copy.footerTagline)} &nbsp;·&nbsp; info@bestclothingdeals.ca</div>
       </div>
     </div>
   </body>
@@ -987,7 +1007,7 @@ export function buildDailyNewsletterEmail({
         lines.push(`   ${copy.colorsLabel}: ${d.colors.join(', ')}`);
       }
       if (d.summary) {
-        lines.push(`   Details: ${d.summary.slice(0, 150)}`);
+        lines.push(`   Details: ${truncateClean(d.summary, 150)}`);
       }
       lines.push(`   Compare: ${cleanOrigin}/${market.locale}/product/${d.slug}`);
       if (d.bestOfferUrl) {
@@ -1024,7 +1044,7 @@ export const buildWeeklyDigestEmail = buildDailyNewsletterEmail;
 
 export async function sendSubscriberDigestEmail({
   subscriber,
-  origin = 'https://bestclothingdeals.com',
+  origin = 'https://bestclothingdeals.ca',
   isWelcome = false,
 }) {
   const frequency = normalizeNewsletterFrequency(subscriber?.frequency, 'daily');
@@ -1035,7 +1055,10 @@ export async function sendSubscriberDigestEmail({
     : frequency === 'weekly'
       ? 'weekly_digest'
       : 'daily_newsletter';
-  const idempotencyKey = `${kind}-${subscriber.id}-${new Date().toISOString().slice(0, 10)}`;
+  const idempotencyStamp = isWelcome
+    ? new Date().toISOString().slice(0, 16)
+    : new Date().toISOString().slice(0, 10);
+  const idempotencyKey = `${kind}-${subscriber.id}-${idempotencyStamp}`;
 
   let mailResult;
   try {
@@ -1110,7 +1133,7 @@ export async function sendSubscriberDigestEmail({
  * (or a single test recipient when `testRecipient` is specified).
  */
 export async function runDailyNewsletterBatch({
-  origin = 'https://bestclothingdeals.com',
+  origin = 'https://bestclothingdeals.ca',
   triggeredBy = 'daily-schedule',
   testRecipient = null,
   force = false,

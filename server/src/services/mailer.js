@@ -622,7 +622,7 @@ export async function sendAuthEmail({
   const ctaBlock =
     actionUrl && copy.cta
       ? `<div style="margin:0 0 20px;text-align:center;">
-        <a href="${escapeHtml(actionUrl)}" style="display:inline-block;padding:13px 26px;border-radius:12px;background:#f0c44d;color:#08090d;font-weight:700;font-size:15px;text-decoration:none;">
+        <a href="${escapeHtml(actionUrl)}" style="display:inline-block;padding:13px 26px;border-radius:0;background:#000000;color:#ffffff;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;font-size:13px;letter-spacing:0.08em;text-transform:uppercase;text-decoration:none;">
           ${escapeHtml(copy.cta)}
         </a>
       </div>`
@@ -630,19 +630,21 @@ export async function sendAuthEmail({
 
   const html = `<!DOCTYPE html>
 <html lang="${safeLang}">
-  <body style="margin:0;padding:24px;background:#08090d;color:#f4f5f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
-    <div style="max-width:520px;margin:0 auto;background:#10121a;border:1px solid rgba(240,196,77,0.38);border-radius:18px;padding:28px;">
-      <div style="font-size:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#f0c44d;margin-bottom:8px;">
-        BEST CLOTHING DEALS
+  <body style="margin:0;padding:24px 14px;background:#f5f5f5;color:#000000;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;">
+    <div style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #000000;border-radius:0;overflow:hidden;">
+      <div style="padding:12px 24px;background:#000000;color:#ffffff;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;">
+        <span style="display:inline-block;background:#ffffff;color:#000000;padding:2px 6px;font-weight:800;margin-right:8px;">B</span>BEST CLOTHING DEALS <span style="color:#c80000;">■</span>
       </div>
-      <h1 style="margin:0 0 12px;font-size:24px;line-height:1.2;color:#f4f5f7;">${escapeHtml(copy.heading)}</h1>
-      <p style="margin:0 0 20px;font-size:15px;line-height:1.55;color:#9ca3af;">${escapeHtml(copy.intro)}</p>
-      <div style="margin:0 0 20px;padding:16px;border-radius:12px;background:#050609;border:1px solid rgba(255,255,255,0.12);text-align:center;">
-        <div style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#9ca3af;margin-bottom:6px;">ONE-TIME CODE</div>
-        <div style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:32px;font-weight:800;letter-spacing:0.24em;color:#f0c44d;">${escapeHtml(code)}</div>
+      <div style="padding:28px 24px;">
+        <h1 style="margin:0 0 12px;font-size:24px;font-weight:800;letter-spacing:-0.02em;line-height:1.2;color:#000000;">${escapeHtml(copy.heading)}</h1>
+        <p style="margin:0 0 20px;font-size:15px;line-height:1.55;color:#525252;">${escapeHtml(copy.intro)}</p>
+        <div style="margin:0 0 20px;padding:18px 16px;border-radius:0;background:#f7f7f7;border:1px solid #000000;text-align:center;">
+          <div style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#525252;margin-bottom:6px;">ONE-TIME CODE</div>
+          <div style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:32px;font-weight:800;letter-spacing:0.24em;color:#000000;">${escapeHtml(code)}</div>
+        </div>
+        ${ctaBlock}
+        <p style="margin:0;font-size:12.5px;line-height:1.5;color:#525252;">${escapeHtml(copy.expire)}</p>
       </div>
-      ${ctaBlock}
-      <p style="margin:0;font-size:12.5px;line-height:1.5;color:#9ca3af;">${escapeHtml(copy.expire)}</p>
     </div>
   </body>
 </html>`;

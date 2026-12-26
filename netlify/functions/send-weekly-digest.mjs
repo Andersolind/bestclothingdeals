@@ -32,7 +32,7 @@ export default async function handler() {
     }
 
     const origin =
-      String(process.env.SITE_ORIGIN || process.env.URL || 'https://bestclothingdeals.com')
+      String(process.env.SITE_ORIGIN || process.env.URL || 'https://bestclothingdeals.ca')
         .trim()
         .replace(/\/+$/, '');
 
