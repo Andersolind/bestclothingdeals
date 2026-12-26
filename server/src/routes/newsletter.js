@@ -26,8 +26,8 @@ function isTestPreviewEnabled() {
   return (
     process.env.BCD_ENABLE_TEST_PREVIEW === '1' &&
     process.env.CONTEXT !== 'production' &&
-    process.env.NODE_ENV !== 'production' &&
-    !process.env.NETLIFY
+    !process.env.NETLIFY &&
+    !process.env.RESEND_API_KEY
   );
 }
 

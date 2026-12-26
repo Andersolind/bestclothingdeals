@@ -1436,4 +1436,4 @@ class Store {
   }
 }
 
-export const store = new Store();
+export const store = globalThis.__bcdStore || (globalThis.__bcdStore = new Store());

@@ -17,14 +17,14 @@ import {
   getMarket,
   getNativeLocalesForCountries,
   convertFromCad,
-} from '../client/src/config/markets.js';
-import { MESSAGES, formatCAD } from '../client/src/i18n/messages.js';
-import { FAQ_ITEMS } from '../client/src/config/faq.js';
+} from '../src/config/markets.js';
+import { MESSAGES, formatCAD } from '../src/i18n/messages.js';
+import { FAQ_ITEMS } from '../src/config/faq.js';
 import {
   getCategorySeoTopic,
   getBrandSeoTopic,
   getFeaturedTopicHubs,
-} from '../client/src/config/seoTopicCopy.js';
+} from '../src/config/seoTopicCopy.js';
 import {
   SITE_ORIGIN,
   SITE_NAME,
@@ -40,7 +40,7 @@ import {
   buildAboutJsonLd,
   buildFaqJsonLd,
   buildWebApplicationJsonLd,
-} from '../client/src/utils/seo.js';
+} from '../src/utils/seo.js';
 
 export const ASCII_SLUG_RE = /^[a-z0-9-]+$/;
 

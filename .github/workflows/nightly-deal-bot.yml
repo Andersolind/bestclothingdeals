@@ -60,7 +60,7 @@ jobs:
         run: |
           git config user.name "BestClothingDeals Bot"
           git config user.email "bot@bestclothingdeals.com"
-          git add server/src/db/liveCatalogData.js server/data/live-catalog-meta.json server/data/price-history.json server/data/daily-drops-report.json client/public/sitemap.xml
+          git add server/src/db/liveCatalogData.js server/data/live-catalog-meta.json server/data/price-history.json server/data/daily-drops-report.json public/sitemap.xml
           if git diff --cached --quiet; then
             echo "No catalog changes detected tonight."
             exit 0

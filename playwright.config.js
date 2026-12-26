@@ -30,7 +30,7 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   webServer: {
-    command: 'node server/src/index.js',
+    command: `node node_modules/next/dist/bin/next start -H 127.0.0.1 -p ${PORT}`,
     url: `${BASE_URL}/api/health`,
     env: {
       ...process.env,
@@ -43,6 +43,6 @@ export default defineConfig({
         process.env.RESEND_WEBHOOK_SECRET || 'whsec_dGVzdC1yZXNlbmQtd2ViaG9vay1zZWNyZXQtMzJieXRl',
     },
     reuseExistingServer: process.env.PW_REUSE_SERVER === '1',
-    timeout: 15_000,
+    timeout: 30_000,
   },
 });

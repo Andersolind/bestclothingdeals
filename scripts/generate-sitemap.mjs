@@ -1,14 +1,13 @@
 #!/usr/bin/env node
 /**
  * Generates a compliant multi-locale XML sitemap with hreflang alternates
- * at client/public/sitemap.xml from the shared SEO catalog manifest.
- * Every URL emitted here matches a build-time prerendered static HTML page.
+ * at public/sitemap.xml from the shared SEO catalog manifest.
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SITE_ORIGIN } from '../client/src/utils/seo.js';
+import { SITE_ORIGIN } from '../src/utils/seo.js';
 import {
   SITEMAP_LOCALES,
   loadSeoCatalog,
@@ -16,7 +15,7 @@ import {
 } from './seo-catalog.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const OUTPUT_PATH = path.resolve(__dirname, '../client/public/sitemap.xml');
+const OUTPUT_PATH = path.resolve(__dirname, '../public/sitemap.xml');
 const TODAY = new Date().toISOString().slice(0, 10);
 
 function escapeXml(str) {
