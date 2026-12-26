@@ -1,283 +1,634 @@
 {
-  "date": "2026-12-25",
+  "date": "2026-12-26",
   "totalTracked": 2600,
-  "freshDropsCount": 0,
-  "newRecordLowsCount": 532,
-  "topFreshDrops": [],
+  "freshDropsCount": 110,
+  "newRecordLowsCount": 111,
+  "topFreshDrops": [
+    {
+      "slug": "262836-our-legacy-quest-boot-black-tensile-cattle-hide-a4257qb",
+      "brandName": "Our Legacy",
+      "name": "Quest Boot Black Tensile Cattle Hide A4257QB",
+      "previousPrice": 812,
+      "bestPrice": 405,
+      "dailyDropDollars": 407,
+      "dailyDropPct": 50,
+      "discountPct": 51,
+      "countries": [
+        "CA"
+      ],
+      "bestShopSlug": "nomad"
+    },
+    {
+      "slug": "676885-our-legacy-men-s-sneak-in-loafer-sombre-satin-bone-a2257sss",
+      "brandName": "Our Legacy",
+      "name": "Men's Sneak In Loafer Sombre Satin Bone A2257SSS",
+      "previousPrice": 511,
+      "bestPrice": 255,
+      "dailyDropDollars": 256,
+      "dailyDropPct": 50,
+      "discountPct": 51,
+      "countries": [
+        "CA"
+      ],
+      "bestShopSlug": "nomad"
+    },
+    {
+      "slug": "283146-percival-loafer-dress-ribbed-socks-100-cotton-sage",
+      "brandName": "Percival",
+      "name": "Loafer Dress Ribbed Socks | 100% Cotton | Sage",
+      "previousPrice": 40.48,
+      "bestPrice": 21.12,
+      "dailyDropDollars": 19.36,
+      "dailyDropPct": 48,
+      "discountPct": 50,
+      "countries": [
+        "GB"
+      ],
+      "bestShopSlug": "percival"
+    },
+    {
+      "slug": "255101-percival-fleece-jacket-wool-burgundy",
+      "brandName": "Percival",
+      "name": "Fleece Jacket | Wool | Burgundy",
+      "previousPrice": 536.8,
+      "bestPrice": 308,
+      "dailyDropDollars": 228.8,
+      "dailyDropPct": 43,
+      "discountPct": 45,
+      "countries": [
+        "GB"
+      ],
+      "bestShopSlug": "percival"
+    },
+    {
+      "slug": "771514-percival-bomber-jacket-nylon-brown",
+      "brandName": "Percival",
+      "name": "Bomber Jacket | Nylon | Brown",
+      "previousPrice": 616,
+      "bestPrice": 360.8,
+      "dailyDropDollars": 255.2,
+      "dailyDropPct": 41,
+      "discountPct": 44,
+      "countries": [
+        "GB"
+      ],
+      "bestShopSlug": "percival"
+    },
+    {
+      "slug": "516025-percival-conrad-funnel-neck-1-4-zip-sweatshirt-cotton-navy",
+      "brandName": "Percival",
+      "name": "Conrad Funnel Neck 1/4 Zip Sweatshirt  | Cotton | Navy",
+      "previousPrice": 299.2,
+      "bestPrice": 184.8,
+      "dailyDropDollars": 114.4,
+      "dailyDropPct": 38,
+      "discountPct": 40,
+      "countries": [
+        "GB"
+      ],
+      "bestShopSlug": "percival"
+    },
+    {
+      "slug": "535198-percival-conrad-funnel-neck-1-4-zip-sweatshirt-cotton-burgundy",
+      "brandName": "Percival",
+      "name": "Conrad Funnel Neck 1/4 Zip Sweatshirt  | Cotton | Burgundy",
+      "previousPrice": 299.2,
+      "bestPrice": 184.8,
+      "dailyDropDollars": 114.4,
+      "dailyDropPct": 38,
+      "discountPct": 40,
+      "countries": [
+        "GB"
+      ],
+      "bestShopSlug": "percival"
+    },
+    {
+      "slug": "578127-duer-women-s-performance-denim-high-rise-relaxed-short-medium-",
+      "brandName": "Duer Women's",
+      "name": "Performance Denim+ High Rise Relaxed Short - Medium Indigo",
+      "previousPrice": 49,
+      "bestPrice": 32,
+      "dailyDropDollars": 17,
+      "dailyDropPct": 35,
+      "discountPct": 59,
+      "countries": [
+        "CA"
+      ],
+      "bestShopSlug": "duer"
+    },
+    {
+      "slug": "346213-duer-live-lite-traveller-pant-stone",
+      "brandName": "DUER",
+      "name": "Live Lite Traveller Pant - Stone",
+      "previousPrice": 79,
+      "bestPrice": 52,
+      "dailyDropDollars": 27,
+      "dailyDropPct": 34,
+      "discountPct": 60,
+      "countries": [
+        "CA"
+      ],
+      "bestShopSlug": "duer"
+    },
+    {
+      "slug": "522657-duer-women-s-no-sweat-denim-high-rise-slim-straight-london-fog",
+      "brandName": "Duer Women's",
+      "name": "No Sweat Denim High Rise Slim Straight - London Fog",
+      "previousPrice": 79,
+      "bestPrice": 52,
+      "dailyDropDollars": 27,
+      "dailyDropPct": 34,
+      "discountPct": 60,
+      "countries": [
+        "CA"
+      ],
+      "bestShopSlug": "duer"
+    },
+    {
+      "slug": "395210-duer-women-s-performance-denim-high-rise-skinny-dark-stone",
+      "brandName": "Duer Women's",
+      "name": "Performance Denim High Rise Skinny - Dark Stone",
+      "previousPrice": 79,
+      "bestPrice": 52,
+      "dailyDropDollars": 27,
+      "dailyDropPct": 34,
+      "discountPct": 60,
+      "countries": [
+        "CA"
+      ],
+      "bestShopSlug": "duer"
+    },
+    {
+      "slug": "669281-duer-women-s-performance-denim-mid-rise-slim-straight-dark-sto",
+      "brandName": "Duer Women's",
+      "name": "Performance Denim Mid Rise Slim Straight - Dark Stone",
+      "previousPrice": 79,
+      "bestPrice": 52,
+      "dailyDropDollars": 27,
+      "dailyDropPct": 34,
+      "discountPct": 60,
+      "countries": [
+        "CA"
+      ],
+      "bestShopSlug": "duer"
+    },
+    {
+      "slug": "735047-duer-live-lite-athletic-taper-chino-mist",
+      "brandName": "DUER",
+      "name": "Live Lite Athletic Taper Chino - Mist",
+      "previousPrice": 79,
+      "bestPrice": 52,
+      "dailyDropDollars": 27,
+      "dailyDropPct": 34,
+      "discountPct": 60,
+      "countries": [
+        "CA"
+      ],
+      "bestShopSlug": "duer"
+    },
+    {
+      "slug": "868321-duer-women-s-performance-denim-high-rise-wide-leg-crop-quartz-",
+      "brandName": "Duer Women's",
+      "name": "Performance Denim+ High Rise Wide Leg Crop - Quartz Fade",
+      "previousPrice": 79,
+      "bestPrice": 52,
+      "dailyDropDollars": 27,
+      "dailyDropPct": 34,
+      "discountPct": 60,
+      "countries": [
+        "CA"
+      ],
+      "bestShopSlug": "duer"
+    },
+    {
+      "slug": "273142-allbirds-women-s-tree-glider-natural-white-beige-blizzard-sole",
+      "brandName": "Allbirds",
+      "name": "Women's Tree Glider - Natural White/Beige (Blizzard Sole)",
+      "previousPrice": 169.74,
+      "bestPrice": 115.92,
+      "dailyDropDollars": 53.82,
+      "dailyDropPct": 32,
+      "discountPct": 40,
+      "countries": [
+        "US"
+      ],
+      "bestShopSlug": "allbirds"
+    },
+    {
+      "slug": "389947-allbirds-men-s-cruiser-terry-warm-white-warm-white-sole",
+      "brandName": "Allbirds",
+      "name": "Men's Cruiser Terry - Warm White (Warm White Sole)",
+      "previousPrice": 139.38,
+      "bestPrice": 95.22,
+      "dailyDropDollars": 44.16,
+      "dailyDropPct": 32,
+      "discountPct": 40,
+      "countries": [
+        "US"
+      ],
+      "bestShopSlug": "allbirds"
+    },
+    {
+      "slug": "272298-allbirds-women-s-tree-runner-jet-black-black-sole",
+      "brandName": "Allbirds",
+      "name": "Women's Tree Runner - Jet Black (Black Sole)",
+      "previousPrice": 121.44,
+      "bestPrice": 82.8,
+      "dailyDropDollars": 38.64,
+      "dailyDropPct": 32,
+      "discountPct": 40,
+      "countries": [
+        "US"
+      ],
+      "bestShopSlug": "allbirds"
+    },
+    {
+      "slug": "887176-allbirds-women-s-cruiser-canvas-blizzard-blizzard-sole",
+      "brandName": "Allbirds",
+      "name": "Women's Cruiser Canvas - Blizzard (Blizzard Sole)",
+      "previousPrice": 91.08,
+      "bestPrice": 62.1,
+      "dailyDropDollars": 28.98,
+      "dailyDropPct": 32,
+      "discountPct": 40,
+      "countries": [
+        "US"
+      ],
+      "bestShopSlug": "allbirds"
+    },
+    {
+      "slug": "562787-duer-flextwill-relaxed-pull-on-pant-thyme",
+      "brandName": "DUER",
+      "name": "FlexTwill Relaxed Pull On Pant - Thyme",
+      "previousPrice": 59,
+      "bestPrice": 40,
+      "dailyDropDollars": 19,
+      "dailyDropPct": 32,
+      "discountPct": 60,
+      "countries": [
+        "CA"
+      ],
+      "bestShopSlug": "duer"
+    },
+    {
+      "slug": "734454-duer-flextwill-relaxed-pull-on-pant-canteen",
+      "brandName": "DUER",
+      "name": "FlexTwill Relaxed Pull On Pant - Canteen",
+      "previousPrice": 59,
+      "bestPrice": 40,
+      "dailyDropDollars": 19,
+      "dailyDropPct": 32,
+      "discountPct": 60,
+      "countries": [
+        "CA"
+      ],
+      "bestShopSlug": "duer"
+    },
+    {
+      "slug": "876535-duer-flextwill-relaxed-pull-on-pant-black",
+      "brandName": "DUER",
+      "name": "FlexTwill Relaxed Pull On Pant - Black",
+      "previousPrice": 59,
+      "bestPrice": 40,
+      "dailyDropDollars": 19,
+      "dailyDropPct": 32,
+      "discountPct": 60,
+      "countries": [
+        "CA"
+      ],
+      "bestShopSlug": "duer"
+    },
+    {
+      "slug": "397852-allbirds-women-s-wool-runner-nz-mid-waterproof-natural-black-n",
+      "brandName": "Allbirds",
+      "name": "Women's Wool Runner NZ Mid Waterproof - Natural Black (Natural Black Sole)",
+      "previousPrice": 193.2,
+      "bestPrice": 132.48,
+      "dailyDropDollars": 60.72,
+      "dailyDropPct": 31,
+      "discountPct": 40,
+      "countries": [
+        "US"
+      ],
+      "bestShopSlug": "allbirds"
+    },
+    {
+      "slug": "359583-allbirds-women-s-wool-runner-nz-waterproof-dark-grey-light-gre",
+      "brandName": "Allbirds",
+      "name": "Women's Wool Runner NZ Waterproof - Dark Grey (Light Grey Sole)",
+      "previousPrice": 180.78,
+      "bestPrice": 124.2,
+      "dailyDropDollars": 56.58,
+      "dailyDropPct": 31,
+      "discountPct": 40,
+      "countries": [
+        "US"
+      ],
+      "bestShopSlug": "allbirds"
+    },
+    {
+      "slug": "351336-allbirds-women-s-wool-runner-nz-waterproof-natural-black-natur",
+      "brandName": "Allbirds",
+      "name": "Women's Wool Runner NZ Waterproof - Natural Black (Natural Black Sole)",
+      "previousPrice": 180.78,
+      "bestPrice": 124.2,
+      "dailyDropDollars": 56.58,
+      "dailyDropPct": 31,
+      "discountPct": 40,
+      "countries": [
+        "US"
+      ],
+      "bestShopSlug": "allbirds"
+    },
+    {
+      "slug": "570164-allbirds-women-s-cruiser-jersey-weathered-white-blizzard-sole",
+      "brandName": "Allbirds",
+      "name": "Women's Cruiser Jersey - Weathered White (Blizzard Sole)",
+      "previousPrice": 144.9,
+      "bestPrice": 99.36,
+      "dailyDropDollars": 45.54,
+      "dailyDropPct": 31,
+      "discountPct": 40,
+      "countries": [
+        "US"
+      ],
+      "bestShopSlug": "allbirds"
+    }
+  ],
   "topRecordLows": [
     {
-      "slug": "570250-stussy-stussy-surplus-cargo-ripstop-olive",
-      "brandName": "Stüssy",
-      "name": "Stüssy Surplus Cargo Ripstop Olive",
-      "previousLow": 48.3,
-      "bestPrice": 35,
-      "discountPct": 79,
-      "countries": [
-        "CA"
-      ]
-    },
-    {
-      "slug": "525616-trove-s-e-a-legs-straight-outerworn",
+      "slug": "656972-trove-s-e-a-legs-slim-rugged-outerworn",
       "brandName": "Trove",
-      "name": "S.E.A. Legs Straight - Outerworn",
-      "previousLow": 74.52,
-      "bestPrice": 41.75,
-      "discountPct": 76,
+      "name": "S.E.A. Legs Slim Rugged - Outerworn",
+      "previousLow": 57.15,
+      "bestPrice": 52.81,
+      "discountPct": 68,
       "countries": [
         "US"
       ]
     },
     {
-      "slug": "616061-faherty-coastline-knit-shirt-autumn-storm-plaid",
-      "brandName": "Faherty",
-      "name": "Coastline Knit Shirt - Autumn Storm Plaid",
-      "previousLow": 104.88,
-      "bestPrice": 60.72,
-      "discountPct": 75,
-      "countries": [
-        "US"
-      ]
-    },
-    {
-      "slug": "706526-anian-past-season-quilted-wool-vest-m",
-      "brandName": "Anian",
-      "name": "Past Season Quilted Wool Vest (M)",
-      "previousLow": 92,
-      "bestPrice": 73,
-      "discountPct": 72,
-      "countries": [
-        "CA"
-      ]
-    },
-    {
-      "slug": "635517-trove-bonfire-cardigan-outerworn",
-      "brandName": "Trove",
-      "name": "Bonfire Cardigan - Outerworn",
-      "previousLow": 269.1,
-      "bestPrice": 151.8,
-      "discountPct": 72,
-      "countries": [
-        "US"
-      ]
-    },
-    {
-      "slug": "349541-trove-summerland-trouser-outerworn",
-      "brandName": "Trove",
-      "name": "Summerland Trouser - Outerworn",
-      "previousLow": 117.3,
-      "bestPrice": 66.24,
-      "discountPct": 71,
-      "countries": [
-        "US"
-      ]
-    },
-    {
-      "slug": "436351-trove-ambassador-slim-fit-outerworn",
-      "brandName": "Trove",
-      "name": "Ambassador Slim Fit - Outerworn",
-      "previousLow": 103.5,
-      "bestPrice": 58.61,
-      "discountPct": 71,
-      "countries": [
-        "US"
-      ]
-    },
-    {
-      "slug": "482061-folk-lightweight-liner-jacket-black",
-      "brandName": "Folk",
-      "name": "Lightweight Liner Jacket - Black",
-      "previousLow": 230.56,
-      "bestPrice": 161.92,
-      "discountPct": 71,
+      "slug": "474092-oliver-spencer-witley-jacket-tillman-cream",
+      "brandName": "Oliver Spencer",
+      "name": "Witley Jacket Tillman Cream",
+      "previousLow": 246.4,
+      "bestPrice": 237.6,
+      "discountPct": 66,
       "countries": [
         "GB"
       ]
     },
     {
-      "slug": "575211-new-balance-new-balance-204l-silver-metallic-garter-snake",
-      "brandName": "New Balance",
-      "name": "New Balance 204L - Silver Metallic / Garter Snake",
-      "previousLow": 67.62,
-      "bestPrice": 45.54,
-      "discountPct": 70,
+      "slug": "562787-duer-flextwill-relaxed-pull-on-pant-thyme",
+      "brandName": "DUER",
+      "name": "FlexTwill Relaxed Pull On Pant - Thyme",
+      "previousLow": 59,
+      "bestPrice": 40,
+      "discountPct": 60,
       "countries": [
-        "US"
+        "CA"
       ]
     },
     {
-      "slug": "547050-fear-of-god-essentials-barn-jacket-black",
-      "brandName": "Fear of God ESSENTIALS",
-      "name": "Barn Jacket - Black",
-      "previousLow": 139.38,
-      "bestPrice": 95.22,
-      "discountPct": 70,
+      "slug": "734454-duer-flextwill-relaxed-pull-on-pant-canteen",
+      "brandName": "DUER",
+      "name": "FlexTwill Relaxed Pull On Pant - Canteen",
+      "previousLow": 59,
+      "bestPrice": 40,
+      "discountPct": 60,
       "countries": [
-        "US"
+        "CA"
       ]
     },
     {
-      "slug": "410043-fear-of-god-essentials-women-s-relaxed-trouser-sand",
-      "brandName": "Fear of God ESSENTIALS",
-      "name": "Women's Relaxed Trouser - Sand",
-      "previousLow": 86.94,
-      "bestPrice": 59.34,
-      "discountPct": 70,
+      "slug": "876535-duer-flextwill-relaxed-pull-on-pant-black",
+      "brandName": "DUER",
+      "name": "FlexTwill Relaxed Pull On Pant - Black",
+      "previousLow": 59,
+      "bestPrice": 40,
+      "discountPct": 60,
       "countries": [
-        "US"
+        "CA"
       ]
     },
     {
-      "slug": "857381-fear-of-god-essentials-women-s-resort-pant-off-black",
-      "brandName": "Fear of God ESSENTIALS",
-      "name": "Women's Resort Pant - Off Black",
-      "previousLow": 86.94,
-      "bestPrice": 59.34,
-      "discountPct": 70,
+      "slug": "543761-duer-women-s-nustretch-high-rise-trouser-black",
+      "brandName": "Duer Women's",
+      "name": "NuStretch High Rise Trouser - Black",
+      "previousLow": 79,
+      "bestPrice": 56,
+      "discountPct": 60,
       "countries": [
-        "US"
+        "CA"
       ]
     },
     {
-      "slug": "697219-fear-of-god-essentials-women-s-relaxed-trouser-plum",
-      "brandName": "Fear of God ESSENTIALS",
-      "name": "Women's Relaxed Trouser - Plum",
-      "previousLow": 86.94,
-      "bestPrice": 59.34,
-      "discountPct": 70,
+      "slug": "346213-duer-live-lite-traveller-pant-stone",
+      "brandName": "DUER",
+      "name": "Live Lite Traveller Pant - Stone",
+      "previousLow": 79,
+      "bestPrice": 52,
+      "discountPct": 60,
       "countries": [
-        "US"
+        "CA"
       ]
     },
     {
-      "slug": "271871-fear-of-god-essentials-corduroy-shirt-jacket-seal",
-      "brandName": "Fear of God ESSENTIALS",
-      "name": "Corduroy Shirt Jacket - Seal",
-      "previousLow": 139.38,
-      "bestPrice": 95.22,
-      "discountPct": 70,
+      "slug": "522657-duer-women-s-no-sweat-denim-high-rise-slim-straight-london-fog",
+      "brandName": "Duer Women's",
+      "name": "No Sweat Denim High Rise Slim Straight - London Fog",
+      "previousLow": 79,
+      "bestPrice": 52,
+      "discountPct": 60,
       "countries": [
-        "US"
+        "CA"
       ]
     },
     {
-      "slug": "224854-fear-of-god-essentials-nylon-filled-shirt-jacket-plum",
-      "brandName": "Fear of God ESSENTIALS",
-      "name": "Nylon Filled Shirt Jacket - Plum",
-      "previousLow": 139.38,
-      "bestPrice": 95.22,
-      "discountPct": 70,
+      "slug": "395210-duer-women-s-performance-denim-high-rise-skinny-dark-stone",
+      "brandName": "Duer Women's",
+      "name": "Performance Denim High Rise Skinny - Dark Stone",
+      "previousLow": 79,
+      "bestPrice": 52,
+      "discountPct": 60,
       "countries": [
-        "US"
+        "CA"
       ]
     },
     {
-      "slug": "727195-fear-of-god-essentials-nylon-filled-shirt-jacket-off-black",
-      "brandName": "Fear of God ESSENTIALS",
-      "name": "Nylon Filled Shirt Jacket - Off Black",
-      "previousLow": 139.38,
-      "bestPrice": 95.22,
-      "discountPct": 70,
+      "slug": "669281-duer-women-s-performance-denim-mid-rise-slim-straight-dark-sto",
+      "brandName": "Duer Women's",
+      "name": "Performance Denim Mid Rise Slim Straight - Dark Stone",
+      "previousLow": 79,
+      "bestPrice": 52,
+      "discountPct": 60,
       "countries": [
-        "US"
+        "CA"
       ]
     },
     {
-      "slug": "259896-fear-of-god-essentials-essentials-kid-s-relaxed-trouser-desert",
-      "brandName": "Fear of God ESSENTIALS",
-      "name": "Essentials Kid's Relaxed Trouser - Desert Taupe",
-      "previousLow": 42.78,
-      "bestPrice": 28.98,
-      "discountPct": 70,
+      "slug": "735047-duer-live-lite-athletic-taper-chino-mist",
+      "brandName": "DUER",
+      "name": "Live Lite Athletic Taper Chino - Mist",
+      "previousLow": 79,
+      "bestPrice": 52,
+      "discountPct": 60,
       "countries": [
-        "US"
+        "CA"
       ]
     },
     {
-      "slug": "544843-fear-of-god-essentials-essentials-women-s-3-4-sleeve-mockneck-",
-      "brandName": "Fear of God ESSENTIALS",
-      "name": "Essentials Women's 3/4 Sleeve Mockneck - Iron",
+      "slug": "868321-duer-women-s-performance-denim-high-rise-wide-leg-crop-quartz-",
+      "brandName": "Duer Women's",
+      "name": "Performance Denim+ High Rise Wide Leg Crop - Quartz Fade",
+      "previousLow": 79,
+      "bestPrice": 52,
+      "discountPct": 60,
+      "countries": [
+        "CA"
+      ]
+    },
+    {
+      "slug": "526026-duer-women-s-performance-denim-lite-high-rise-straight-light-s",
+      "brandName": "Duer Women's",
+      "name": "Performance Denim Lite High Rise Straight - Light Stone",
       "previousLow": 69,
-      "bestPrice": 46.92,
-      "discountPct": 70,
+      "bestPrice": 48,
+      "discountPct": 60,
       "countries": [
-        "US"
+        "CA"
       ]
     },
     {
-      "slug": "416965-ok-mens-the-parking-lot-jacket-final-sale",
-      "brandName": "OK Mens",
-      "name": "The Parking Lot Jacket - FINAL SALE",
-      "previousLow": 122.82,
-      "bestPrice": 69.55,
-      "discountPct": 70,
+      "slug": "269191-duer-women-s-performance-denim-lite-high-rise-straight-breeze-",
+      "brandName": "Duer Women's",
+      "name": "Performance Denim Lite High Rise Straight - Breeze Blue",
+      "previousLow": 69,
+      "bestPrice": 48,
+      "discountPct": 60,
       "countries": [
-        "US"
+        "CA"
       ]
     },
     {
-      "slug": "588256-ok-womens-bonfire-cardigan-final-sale",
-      "brandName": "OK Womens",
-      "name": "Bonfire Cardigan - FINAL SALE",
-      "previousLow": 296.7,
-      "bestPrice": 164.77,
-      "discountPct": 70,
+      "slug": "578127-duer-women-s-performance-denim-high-rise-relaxed-short-medium-",
+      "brandName": "Duer Women's",
+      "name": "Performance Denim+ High Rise Relaxed Short - Medium Indigo",
+      "previousLow": 49,
+      "bestPrice": 32,
+      "discountPct": 59,
       "countries": [
-        "US"
+        "CA"
       ]
     },
     {
-      "slug": "828927-ok-womens-saltwater-slub-henley-final-sale",
-      "brandName": "OK Womens",
-      "name": "Saltwater Slub Henley - FINAL SALE",
-      "previousLow": 57.96,
-      "bestPrice": 32.29,
-      "discountPct": 70,
+      "slug": "676885-our-legacy-men-s-sneak-in-loafer-sombre-satin-bone-a2257sss",
+      "brandName": "Our Legacy",
+      "name": "Men's Sneak In Loafer Sombre Satin Bone A2257SSS",
+      "previousLow": 511,
+      "bestPrice": 255,
+      "discountPct": 51,
       "countries": [
-        "US"
+        "CA"
       ]
     },
     {
-      "slug": "547383-ok-womens-summerland-shorts-final-sale",
-      "brandName": "OK Womens",
-      "name": "Summerland Shorts - FINAL SALE",
-      "previousLow": 85.56,
-      "bestPrice": 48.3,
-      "discountPct": 70,
+      "slug": "262836-our-legacy-quest-boot-black-tensile-cattle-hide-a4257qb",
+      "brandName": "Our Legacy",
+      "name": "Quest Boot Black Tensile Cattle Hide A4257QB",
+      "previousLow": 812,
+      "bestPrice": 405,
+      "discountPct": 51,
       "countries": [
-        "US"
+        "CA"
       ]
     },
     {
-      "slug": "493121-ok-womens-the-wanderer-pant-final-sale",
-      "brandName": "OK Womens",
-      "name": "The Wanderer Pant - FINAL SALE",
-      "previousLow": 102.12,
-      "bestPrice": 57.13,
-      "discountPct": 70,
+      "slug": "369841-carhartt-work-in-progress-men-s-alton-jacket-alton-check-cypre",
+      "brandName": "Carhartt Work In Progress",
+      "name": "Men's Alton Jacket Alton Check Cypress I037132",
+      "previousLow": 161,
+      "bestPrice": 134,
+      "discountPct": 50,
       "countries": [
-        "US"
+        "CA"
       ]
     },
     {
-      "slug": "772661-ok-womens-smith-cord-pant-final-sale",
-      "brandName": "OK Womens",
-      "name": "Smith Cord Pant - FINAL SALE",
-      "previousLow": 122.82,
-      "bestPrice": 69.55,
-      "discountPct": 70,
+      "slug": "696564-carhartt-work-in-progress-men-s-hooded-wip-sweat-jacket-black-",
+      "brandName": "Carhartt Work In Progress",
+      "name": "Men's Hooded WIP Sweat Jacket Black I034691",
+      "previousLow": 115,
+      "bestPrice": 96,
+      "discountPct": 50,
       "countries": [
-        "US"
+        "CA"
       ]
     },
     {
-      "slug": "846207-ok-womens-the-big-heavy-muscle-tee-dress-final-sale",
-      "brandName": "OK Womens",
-      "name": "The Big Heavy Muscle Tee Dress - FINAL SALE",
-      "previousLow": 102.12,
-      "bestPrice": 57.13,
-      "discountPct": 70,
+      "slug": "334355-wales-bonner-men-s-kamala-leather-jacket-rooibos-ua26le05-le01",
+      "brandName": "Wales Bonner",
+      "name": "Men's Kamala Leather Jacket Rooibos UA26LE05-LE01-330",
+      "previousLow": 1264,
+      "bestPrice": 1053,
+      "discountPct": 50,
       "countries": [
-        "US"
+        "CA"
+      ]
+    },
+    {
+      "slug": "440604-rick-owens-drkshdw-men-s-stefan-cargo-gravel-du02f6368",
+      "brandName": "Rick Owens DRKSHDW",
+      "name": "Men's Stefan Cargo Gravel DU02F6368",
+      "previousLow": 589,
+      "bestPrice": 491,
+      "discountPct": 50,
+      "countries": [
+        "CA"
+      ]
+    },
+    {
+      "slug": "794914-carhartt-work-in-progress-men-s-arizona-jacket-black-i036997",
+      "brandName": "Carhartt Work In Progress",
+      "name": "Men's Arizona Jacket Black I036997",
+      "previousLow": 231,
+      "bestPrice": 192,
+      "discountPct": 50,
+      "countries": [
+        "CA"
+      ]
+    },
+    {
+      "slug": "234939-oliver-spencer-norton-jacket-deakin-cord-midnight",
+      "brandName": "Oliver Spencer",
+      "name": "Norton Jacket Deakin Cord Midnight",
+      "previousLow": 484,
+      "bestPrice": 475.2,
+      "discountPct": 50,
+      "countries": [
+        "GB"
+      ]
+    },
+    {
+      "slug": "600736-oliver-spencer-norton-jacket-deakin-cord-grey",
+      "brandName": "Oliver Spencer",
+      "name": "Norton Jacket Deakin Cord Grey",
+      "previousLow": 484,
+      "bestPrice": 475.2,
+      "discountPct": 50,
+      "countries": [
+        "GB"
+      ]
+    },
+    {
+      "slug": "607052-oliver-spencer-lambeth-jacket-mosedale-tawny-brown",
+      "brandName": "Oliver Spencer",
+      "name": "Lambeth Jacket Mosedale Tawny Brown",
+      "previousLow": 484,
+      "bestPrice": 475.2,
+      "discountPct": 50,
+      "countries": [
+        "GB"
       ]
     }
   ]
