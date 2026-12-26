@@ -10,11 +10,11 @@
     <section class="vd-section bb-mailing-section" data-mailing-list-page>
       <!-- One-Click Unsubscribe Confirmation Banner -->
       <div v-if="unsubscribedDone" class="vd-panel bb-mailing-unsub" data-mailing-unsubscribed>
-        <span class="vd-eyebrow">MAILING LIST UPDATED</span>
+        <span class="vd-eyebrow">NEWSLETTER UPDATED</span>
         <h1 class="vd-display-l" style="margin:0">You have been unsubscribed</h1>
         <p class="vd-muted" style="font-size:15px;max-width:600px">
-          <strong class="vd-mono">{{ email }}</strong> will no longer receive weekly deals &amp; drops emails.
-          Changed your mind? You can re-activate your customized digest anytime below.
+          <strong class="vd-mono">{{ email }}</strong> will no longer receive Daily Drops Newsletter emails.
+          You can still browse every page on Best Clothing Deals freely — or re-activate your daily drops email anytime below.
         </p>
         <div class="vd-row" style="gap:10px;flex-wrap:wrap">
           <button
@@ -24,31 +24,34 @@
             data-mailing-resubscribe
             @click="handleResubscribe"
           >
-            Re-subscribe to Weekly Deals
+            Re-subscribe to Daily Drops
           </button>
+          <RouterLink :to="`/${app.locale}/todays-drops`" class="vd-btn vd-btn--secondary">
+            Browse Today’s Drops
+          </RouterLink>
           <RouterLink :to="`/${app.locale}/deals`" class="vd-btn vd-btn--secondary">
-            Browse Deals
+            Browse All Deals
           </RouterLink>
         </div>
       </div>
 
       <div v-else class="bb-mailing-grid">
-        <!-- Left Column: Follow & Digest Preferences -->
+        <!-- Left Column: Daily Drops Newsletter Signup & Follow Preferences -->
         <form class="vd-panel bb-mailing-card" @submit.prevent="handleSave">
           <div class="vd-stack" style="gap:6px">
             <div class="vd-row" style="justify-content:space-between;gap:8px;flex-wrap:wrap">
-              <span class="vd-eyebrow">WEEKLY DEALS &amp; DROPS MAILING LIST · RESEND</span>
+              <span class="vd-eyebrow">DAILY DROPS NEWSLETTER · OPTIONAL SIGN-UP</span>
               <span
                 class="vd-badge"
                 :class="subscribed ? 'vd-badge--top' : 'vd-badge--cyan'"
                 data-mailing-status-badge
               >
-                {{ subscribed ? '✓ Subscribed' : 'Not subscribed yet' }}
+                {{ subscribed ? '✓ Subscribed' : 'Free daily email' }}
               </span>
             </div>
-            <h1 class="vd-display-l" style="margin:0">Follow What Matters to You</h1>
+            <h1 class="vd-display-l" style="margin:0">Daily Drops &amp; Deal Details in Your Inbox</h1>
             <p class="vd-muted" style="font-size:14.5px;margin:0">
-              Choose the clothing categories, brands, boutiques, and discount floor you want tracked. Every Monday we send a personalized digest via Resend with only the drops that match.
+              Every page on Best Clothing Deals is completely open to browse without signing up. Join here only if you want our daily email showing verified price drops, exact dollar savings, 180-day record lows, sizes in stock, and boutique shipping details.
             </p>
           </div>
 
@@ -59,7 +62,7 @@
             {{ errorMsg }}
           </div>
 
-          <!-- Email & Delivery Cadence -->
+          <!-- Email & Market -->
           <div class="vd-form__row">
             <div class="vd-form__field">
               <label for="ml-email">Delivery email</label>
@@ -85,12 +88,14 @@
             </div>
           </div>
 
+          <!-- Cadence & Discount Threshold -->
           <div class="vd-form__row">
             <div class="vd-form__field">
-              <label for="ml-frequency">Email cadence</label>
-              <select id="ml-frequency" v-model="frequency" @change="refreshPreview">
-                <option value="weekly">Weekly Deals &amp; Drops Digest (Mondays)</option>
-                <option value="drops_only">Fresh Price Drops &amp; Record Lows Only</option>
+              <label for="ml-frequency">Newsletter cadence</label>
+              <select id="ml-frequency" v-model="frequency" data-ml-frequency @change="refreshPreview">
+                <option value="daily">Daily Drops Newsletter (Every morning)</option>
+                <option value="drops_only">Daily Fresh Drops &amp; 180d Record Lows Only</option>
+                <option value="weekly">Weekly Roundup (Mondays)</option>
               </select>
             </div>
             <div class="vd-form__field">
@@ -112,7 +117,7 @@
               type="checkbox"
               @change="refreshPreview"
             />
-            <span>Always highlight 180-day record lows matching my follows</span>
+            <span>Always include 180-day record lows matching my follows</span>
           </label>
 
           <!-- 1. Categories Picker -->
@@ -229,7 +234,7 @@
               :disabled="saving"
               data-mailing-save
             >
-              {{ saving ? 'Saving…' : subscribed ? 'Save Mailing Preferences' : 'Join Weekly Deals Mailing List' }}
+              {{ saving ? 'Saving…' : subscribed ? 'Save Daily Newsletter Preferences' : 'Join Daily Drops Newsletter' }}
             </button>
             <button
               v-if="subscribed"
@@ -245,39 +250,110 @@
           </div>
         </form>
 
-        <!-- Right Column: Live Personalized Digest Preview -->
+        <!-- Right Column: Live Detailed Daily Email Preview -->
         <aside class="vd-panel bb-mailing-preview" data-mailing-preview>
-          <div class="vd-stack" style="gap:4px">
-            <span class="vd-eyebrow">LIVE WEEKLY DIGEST PREVIEW</span>
-            <h2 class="vd-heading" style="margin:0">What Your Next Email Looks Like</h2>
+          <div class="vd-stack" style="gap:8px">
+            <div class="vd-row" style="justify-content:space-between;gap:8px;flex-wrap:wrap">
+              <span class="vd-eyebrow">LIVE DAILY EMAIL PREVIEW</span>
+              <div class="vd-toggle" role="group" aria-label="Email preview mode">
+                <button
+                  type="button"
+                  :aria-pressed="previewView === 'details'"
+                  data-preview-mode="details"
+                  @click="previewView = 'details'"
+                >
+                  Drop Details
+                </button>
+                <button
+                  type="button"
+                  :aria-pressed="previewView === 'email'"
+                  data-preview-mode="email"
+                  @click="previewView = 'email'"
+                >
+                  Exact Email
+                </button>
+              </div>
+            </div>
+
+            <h2 class="vd-heading" style="margin:0">What Shows Up in Your Email</h2>
+
+            <!-- Email Subject & Edition Metadata Bar -->
+            <div v-if="emailPreview?.subject" class="bb-email-meta" data-email-preview-meta>
+              <div class="bb-email-meta__row">
+                <span class="bb-email-meta__label">Subject:</span>
+                <strong data-email-preview-subject>{{ emailPreview.subject }}</strong>
+              </div>
+              <div v-if="emailPreview.editionDateFormatted" class="bb-email-meta__row">
+                <span class="bb-email-meta__label">Edition:</span>
+                <span class="vd-mono">{{ emailPreview.editionDateFormatted }} · {{ preview?.currency || 'CAD' }}</span>
+              </div>
+            </div>
+
+            <!-- Live Market Briefing Telemetry -->
+            <div v-if="preview?.marketBriefing" class="bb-briefing-grid" data-email-briefing>
+              <div class="bb-briefing-stat">
+                <strong>{{ preview.marketBriefing.freshDropsCount }}</strong>
+                <span>Today’s drops</span>
+              </div>
+              <div class="bb-briefing-stat">
+                <strong>{{ preview.marketBriefing.recordLowsCount }}</strong>
+                <span>180d lows</span>
+              </div>
+              <div class="bb-briefing-stat">
+                <strong>−{{ preview.marketBriefing.avgDiscountPct }}%</strong>
+                <span>Avg off</span>
+              </div>
+              <div class="bb-briefing-stat">
+                <strong>{{ preview.marketBriefing.trackedShopsCount }}</strong>
+                <span>Boutiques</span>
+              </div>
+            </div>
+
             <p class="vd-muted" style="font-size:13.5px;margin:0">
               <template v-if="preview?.hasExplicitFollows && !preview?.usedMarketFallback">
-                Showing <strong>{{ preview.deals.length }}</strong> live deals matched directly to your selected follows ({{ preview.strictMatchCount }} total in stock).
+                Showing <strong>{{ preview.deals.length }}</strong> detailed drops matched directly to your follows ({{ preview.strictMatchCount }} total in stock).
               </template>
               <template v-else-if="preview?.usedMarketFallback">
-                No deals match every filter right now — your digest will include top market drops until your followed items drop below -{{ minDiscountPct }}%.
+                No deals match every filter right now — your daily email will feature top market drops until your follows drop below -{{ minDiscountPct }}%.
               </template>
               <template v-else>
-                Following all categories — showing top-scored deals &amp; record lows in {{ preview?.currency || 'CAD' }}.
+                Following all categories — showing top-scored daily drops &amp; 180-day record lows in {{ preview?.currency || 'CAD' }}.
               </template>
             </p>
           </div>
 
-          <div v-if="preview?.deals?.length" class="bb-mailing-preview__list">
+          <!-- Exact HTML Email Iframe Preview -->
+          <div v-if="previewView === 'email' && emailPreview?.html" class="bb-email-frame-wrap" data-email-html-preview>
+            <iframe
+              :srcdoc="emailPreview.html"
+              title="Exact Daily Drops Newsletter HTML email preview"
+              class="bb-email-iframe"
+              sandbox=""
+            />
+          </div>
+
+          <!-- Structured Detailed Drop Cards Preview -->
+          <div v-else-if="preview?.deals?.length" class="bb-mailing-preview__list">
             <RouterLink
               v-for="deal in preview.deals"
               :key="deal.slug"
               :to="`/${app.locale}/product/${deal.slug}`"
-              class="bb-mailing-deal"
+              class="bb-mailing-deal bb-mailing-deal--detailed"
               data-mailing-preview-item
             >
-              <div class="vd-stack" style="gap:4px;min-width:0;flex:1">
-                <div class="vd-row" style="gap:6px;flex-wrap:wrap">
+              <div class="vd-stack" style="gap:6px;min-width:0;flex:1">
+                <div class="vd-row" style="gap:5px;flex-wrap:wrap">
                   <span v-if="deal.discountPct > 0" class="bb-status-pill bb-status-pill--warn">
                     -{{ deal.discountPct }}%
                   </span>
+                  <span v-if="deal.dailyDropDollars > 0" class="bb-status-pill bb-status-pill--ok">
+                    Dropped -{{ deal.formattedDailyDrop }} today
+                  </span>
                   <span v-if="deal.isRecordLow" class="bb-status-pill bb-status-pill--ok">
-                    Record low
+                    180d Record Low
+                  </span>
+                  <span class="bb-status-pill bb-status-pill--muted">
+                    Score {{ deal.dealScore }}/100
                   </span>
                   <span
                     v-for="r in (deal.matchReasons || []).slice(0, 1)"
@@ -287,21 +363,50 @@
                     {{ r }}
                   </span>
                 </div>
-                <strong style="font-size:14.5px;color:var(--ink)">
-                  {{ deal.brandName }} — {{ app.locText(deal.name) }}
-                </strong>
-                <span class="vd-mono vd-muted" style="font-size:12.5px">
-                  <strong style="color:var(--brand)">{{ deal.formattedPrice }}</strong>
+
+                <div class="vd-stack" style="gap:2px">
+                  <span class="vd-mono vd-muted" style="font-size:11px;text-transform:uppercase">
+                    {{ deal.brandName }}<template v-if="deal.categoryName"> · {{ deal.categoryName }}</template>
+                  </span>
+                  <strong style="font-size:14.5px;color:var(--ink)">
+                    {{ app.locText(deal.name) }}
+                  </strong>
+                  <span v-if="deal.summary" class="vd-muted" style="font-size:12.5px;line-height:1.4">
+                    {{ deal.summary.slice(0, 110) }}
+                  </span>
+                </div>
+
+                <!-- Price, Savings & 180-Day Range -->
+                <div class="bb-mailing-deal__price vd-mono">
+                  <strong style="color:var(--brand);font-size:15px">{{ deal.formattedPrice }}</strong>
                   <template v-if="deal.regularPrice > deal.bestPrice">
-                    · <s>{{ deal.formattedRegularPrice }}</s>
+                    <span class="vd-muted"> · <s>{{ deal.formattedRegularPrice }}</s></span>
+                    <span class="bb-mailing-deal__save"> · Save {{ deal.formattedSavings }}</span>
                   </template>
-                  · {{ deal.bestShopName }}
-                </span>
+                </div>
+
+                <div class="bb-mailing-deal__specs">
+                  <span>
+                    <strong>180d range:</strong> {{ deal.formattedAllTimeLow }}–{{ deal.formattedAllTimeHigh }}
+                  </span>
+                  <span>
+                    <strong>Boutique:</strong> {{ deal.bestShopName }}<template v-if="deal.bestShopCity"> ({{ deal.bestShopCity }})</template> · {{ deal.inStockShopCount }} in stock
+                  </span>
+                  <span>
+                    <strong>Shipping:</strong> {{ deal.bestShopShippingNote || `Free over ${deal.formattedFreeShipMin}` }}
+                  </span>
+                  <span v-if="deal.availableSizes?.length">
+                    <strong>Sizes:</strong> {{ deal.availableSizes.join(', ') }}
+                  </span>
+                  <span v-if="deal.colors?.length">
+                    <strong>Colors:</strong> {{ deal.colors.join(', ') }}
+                  </span>
+                </div>
               </div>
             </RouterLink>
           </div>
           <p v-else class="vd-muted" style="font-size:13.5px">
-            Lower the minimum discount or select more categories/brands to see matching deals.
+            Lower the minimum discount or select more categories/brands to see matching drops.
           </p>
         </aside>
       </div>
@@ -321,7 +426,7 @@ const route = useRoute();
 
 const email = ref('');
 const prefLocale = ref('en-ca');
-const frequency = ref('weekly');
+const frequency = ref('daily');
 const minDiscountPct = ref(20);
 const includeRecordLows = ref(true);
 const followedCategories = ref([]);
@@ -333,6 +438,8 @@ const unsubscribedDone = ref(false);
 const options = ref({ categories: [], brands: [], shops: [] });
 const userFollowedBrands = ref([]);
 const preview = ref(null);
+const emailPreview = ref(null);
+const previewView = ref('details'); // details | email
 const brandQuery = ref('');
 
 const saving = ref(false);
@@ -365,6 +472,7 @@ function syncFollowedBrands() {
 async function refreshPreview() {
   try {
     const res = await api.previewNewsletterMatches({
+      email: email.value,
       locale: prefLocale.value,
       frequency: frequency.value,
       minDiscountPct: minDiscountPct.value,
@@ -374,6 +482,7 @@ async function refreshPreview() {
       followedShops: followedShops.value,
     });
     preview.value = res.matchedDealsPreview;
+    emailPreview.value = res.emailPreview || emailPreview.value;
   } catch {}
 }
 
@@ -395,7 +504,7 @@ async function loadPreferences() {
     const sub = res.subscriber || {};
     email.value = sub.email || app.user?.email || '';
     prefLocale.value = sub.locale || app.locale || 'en-ca';
-    frequency.value = sub.frequency || 'weekly';
+    frequency.value = sub.frequency || 'daily';
     minDiscountPct.value = sub.minDiscountPct ?? 20;
     includeRecordLows.value = sub.includeRecordLows !== false;
     followedCategories.value = [...(sub.followedCategories || [])];
@@ -405,6 +514,7 @@ async function loadPreferences() {
     options.value = res.options || options.value;
     userFollowedBrands.value = res.userFollowedBrands || [];
     preview.value = res.matchedDealsPreview || null;
+    emailPreview.value = res.emailPreview || null;
   } catch (err) {
     errorMsg.value = err.message;
   }
@@ -434,9 +544,10 @@ async function handleSave() {
     subscribed.value = true;
     unsubscribedDone.value = false;
     preview.value = res.matchedDealsPreview || preview.value;
+    emailPreview.value = res.emailPreview || emailPreview.value;
     statusMsg.value = res.alreadySubscribed
-      ? 'Your weekly deals & drops preferences have been saved!'
-      : 'Subscribed! Check your inbox for your personalized weekly drops welcome email.';
+      ? 'Your Daily Drops Newsletter preferences have been saved!'
+      : 'Subscribed! Check your inbox for today’s detailed Daily Drops welcome email.';
     trackEvent('newsletter_signup', {
       locale: prefLocale.value,
       frequency: frequency.value,
@@ -444,7 +555,7 @@ async function handleSave() {
       followed_brands: followedBrands.value.length,
       followed_shops: followedShops.value.length,
     });
-    app.showToast('Mailing list preferences saved!');
+    app.showToast('Daily Drops Newsletter saved!');
   } catch (err) {
     errorMsg.value = err.message;
   } finally {
@@ -459,7 +570,7 @@ async function handleUnsubscribe() {
     await api.unsubscribeNewsletter(manageToken.value ? { token: manageToken.value } : {});
     subscribed.value = false;
     unsubscribedDone.value = true;
-    app.showToast('Unsubscribed from weekly emails.');
+    app.showToast('Unsubscribed from Daily Drops Newsletter.');
   } catch (err) {
     errorMsg.value = err.message;
   } finally {

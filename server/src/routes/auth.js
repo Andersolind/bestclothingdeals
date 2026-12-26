@@ -479,6 +479,7 @@ export async function registerUser({ body = {}, headers = {} } = {}) {
   const twoFactorEnabled = body?.twoFactorEnabled === undefined ? true : Boolean(body.twoFactorEnabled);
   const requestedChannel = String(body?.twoFactorChannel || 'email').toLowerCase() === 'sms' ? 'sms' : 'email';
   const signupSource = String(body?.signupSource || '').trim().slice(0, 120);
+  const wantsDailyNewsletter = Boolean(body?.subscribeDailyNewsletter);
 
   if (name.length < 2) {
     return { status: 400, data: { error: 'Please enter your name (at least 2 characters).' } };
@@ -520,6 +521,7 @@ export async function registerUser({ body = {}, headers = {} } = {}) {
     twoFactorChannel: requestedChannel,
     signupMethod: twoFactorEnabled ? 'password_2fa' : 'password_verified',
     signupSource,
+    wantsDailyNewsletter,
   });
 
   // Enforce 2-way email/SMS confirmation on EVERY new signup before issuing any session cookie
@@ -673,6 +675,19 @@ export function verifyTwoFactorLogin({ body = {}, headers = {} } = {}) {
         phoneVerified: channel === 'sms',
       }) || user;
 
+    if (wasUnverified && updated.wantsDailyNewsletter && updated.email) {
+      try {
+        store.upsertNewsletterSubscription({
+          email: updated.email,
+          name: updated.name,
+          userId: updated.id,
+          locale: updated.locale || 'en-ca',
+          frequency: 'daily',
+          status: 'active',
+        });
+      } catch {}
+    }
+
     if (nonce) {
       store.updateEmailLogEvent({
         challengeNonce: nonce,
@@ -743,6 +758,19 @@ export function verifyTwoFactorLogin({ body = {}, headers = {} } = {}) {
       emailVerified: channel === 'email',
       phoneVerified: channel === 'sms',
     }) || user;
+
+  if (wasUnverified && updated.wantsDailyNewsletter && updated.email) {
+    try {
+      store.upsertNewsletterSubscription({
+        email: updated.email,
+        name: updated.name,
+        userId: updated.id,
+        locale: updated.locale || 'en-ca',
+        frequency: 'daily',
+        status: 'active',
+      });
+    } catch {}
+  }
 
   const activeNonce = consumed.nonce || tokenNonce || '';
   if (activeNonce) {

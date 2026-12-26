@@ -513,9 +513,11 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
     const guestDarkAxe = await new AxeBuilder({ page }).withTags(WCAG22_TAGS).analyze();
     expect(guestDarkAxe.violations, 'WCAG violations on /signin guest [dark]').toEqual([]);
 
-    // Switch to Create account tab — 2-way authentication (Resend Email) is enabled by default!
+    // Switch to Create account tab — 2-way authentication (Resend Email) & optional Daily Drops Newsletter opt-in are visible
     await page.locator('[data-auth-tab="register"]').click();
     await expect(page.locator('[data-reg-2fa-toggle]')).toBeChecked();
+    await expect(page.locator('[data-reg-daily-newsletter-toggle]')).toBeChecked();
+    await expect(page.locator('[data-auth-direct-newsletter]')).toBeVisible();
     await page.locator('#auth-reg-name').fill('Alex Tremblay');
     await page.locator('#auth-reg-email').fill(uniqueEmail);
     await page.locator('#auth-reg-password').fill('CashmereCoat2026!');
@@ -537,9 +539,15 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
     const approveUrl = new URL(regJson.devPreview.actionUrl);
     await page.goto(`${approveUrl.pathname}${approveUrl.search}`);
 
-    // Signed-in member dashboard renders with Verified + 2FA Email badges
+    // Signed-in member dashboard renders with Verified + 2FA Email badges, and Daily Drops opt-in was activated
     await expect(page.locator('[data-auth-dashboard]')).toBeVisible();
     await expect(page.locator('[data-auth-user-email]')).toHaveText(uniqueEmail);
+    const prefsAfterReg = await page.evaluate(async () => {
+      const r = await fetch('/api/newsletter/preferences?locale=en-ca', { credentials: 'same-origin' });
+      return r.json();
+    });
+    expect(prefsAfterReg.subscribed).toBe(true);
+    expect(prefsAfterReg.subscriber?.frequency).toBe('daily');
     await expect(page.locator('[data-header-signin]')).toHaveClass(/bb-act-icon--authed/);
     await expect(page.locator('[data-auth-verified-badge]')).toContainText('Verified');
     await expect(page.locator('[data-auth-2fa-badge]')).toContainText('Protected: Email');
@@ -617,105 +625,54 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
     expect(errors).toEqual([]);
   });
 
-  test('Strict navigation guard blocks all routes until logged in, restores target after sign-in, and blocks navigation again on sign-out', async ({ page }) => {
+  test('Any signed-out visitor can navigate to every page unrestricted without logging in, and Ctrl+K search works for guests', async ({ page, request }) => {
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    const email = `gate-shopper-${Date.now()}@example.ca`;
 
-    // 1. Visiting protected routes while signed out is strictly blocked and redirects to /en-ca/signin?redirect=...
-    for (const blockedPath of ['/en-ca/shops', '/en-ca/brands', '/en-ca/builder', '/en-ca/admin', '/en-ca/deals']) {
-      await page.goto(blockedPath);
-      await expect.poll(() => {
-        const u = new URL(page.url());
-        return `${u.pathname}?redirect=${u.searchParams.get('redirect') || ''}`;
-      }).toBe(`/en-ca/signin?redirect=${blockedPath}`);
+    const homeData = await (await request.get('/api/home?locale=en-ca')).json();
+    const sampleSlug = homeData.dealOfTheMoment?.slug;
+    expect(sampleSlug).toBeTruthy();
+
+    const unrestrictedRoutes = [
+      '/en-ca',
+      '/en-ca/deals',
+      '/en-ca/todays-drops',
+      `/en-ca/product/${sampleSlug}`,
+      '/en-ca/brands',
+      '/en-ca/shops',
+      '/en-ca/builder',
+      '/en-ca/compare',
+      '/en-ca/saved',
+      '/en-ca/alerts',
+      '/en-ca/mailing-list',
+      '/en-ca/daily-newsletter',
+      '/en-ca/about',
+      '/en-ca/faq',
+      '/en-ca/signin',
+    ];
+
+    for (const targetPath of unrestrictedRoutes) {
+      await page.goto(targetPath);
+      await page.locator('main h1').first().waitFor({ state: 'visible' });
+      expect(new URL(page.url()).pathname, `Unrestricted route should not redirect: ${targetPath}`).toBe(targetPath);
+      await expect(page.locator('[data-auth-gate]')).toHaveCount(0);
+      const backdrop = page.locator('[data-gate-backdrop]');
+      await expect(backdrop).not.toHaveAttribute('aria-hidden', 'true');
+      await expect(backdrop).not.toHaveAttribute('inert', '');
     }
 
-    const gate = page.locator('[data-auth-gate]');
-    const backdrop = page.locator('[data-gate-backdrop]');
-    await expect(gate).toBeVisible();
-    await expect(backdrop).toHaveAttribute('aria-hidden', 'true');
-    await expect(backdrop).toHaveAttribute('inert', '');
-
-    // Auth gate BrandLogo is non-interactive (cannot navigate away while signed out)
-    await expect(gate.locator('.bb-auth-gate__bar a.bb-logo')).toHaveCount(0);
-    await expect(gate.locator('.bb-auth-gate__bar span.bb-logo')).toBeVisible();
-
-    // Switching locale on the Auth Gate keeps the user locked on /{locale}/signin
-    await gate.locator('.bb-locale-toggle button', { hasText: 'FR' }).click();
-    await expect.poll(() => {
-      const u = new URL(page.url());
-      return `${u.pathname}?redirect=${u.searchParams.get('redirect') || ''}`;
-    }).toBe('/fr-ca/signin?redirect=/fr-ca/deals');
-    await gate.locator('.bb-locale-toggle button', { hasText: 'EN' }).click();
-    await expect.poll(() => {
-      const u = new URL(page.url());
-      return `${u.pathname}?redirect=${u.searchParams.get('redirect') || ''}`;
-    }).toBe('/en-ca/signin?redirect=/en-ca/deals');
-
-    const backdropStyles = await backdrop.evaluate((el) => {
-      const cs = getComputedStyle(el);
-      return {
-        opacity: Number(parseFloat(cs.opacity).toFixed(2)),
-        pointerEvents: cs.pointerEvents,
-        overflow: cs.overflow,
-      };
-    });
-    expect(backdropStyles.opacity).toBeCloseTo(0.2, 2);
-    expect(backdropStyles.pointerEvents).toBe('none');
-
-    // Ctrl+K cannot open Command Palette while signed out
+    // Command Palette (Ctrl+K) works unrestricted for signed-out guests
+    await page.goto('/en-ca');
+    await page.locator('main h1').first().waitFor({ state: 'visible' });
     await page.keyboard.press('Control+k');
+    await expect(page.locator('.bb-cmdk-layer')).toBeVisible();
+    await page.keyboard.press('Escape');
     await expect(page.locator('.bb-cmdk-layer')).toHaveCount(0);
 
-    // WCAG 2.2 AA compliance on Auth Gate in both Dark and Light themes
-    const gateDarkAxe = await new AxeBuilder({ page }).withTags(WCAG22_TAGS).analyze();
-    expect(gateDarkAxe.violations, 'WCAG violations on Auth Gate [dark]').toEqual([]);
-
-    await gate.locator('.bb-auth-gate__bar .bb-act-icon[aria-label*="light" i]').click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-    await page.waitForTimeout(250);
-    const gateLightAxe = await new AxeBuilder({ page }).withTags(WCAG22_TAGS).analyze();
-    expect(gateLightAxe.violations, 'WCAG violations on Auth Gate [light]').toEqual([]);
-
-    // 2. Register with default 2-way auth directly inside the Auth Gate
-    await gate.locator('[data-auth-tab="register"]').click();
-    await gate.locator('#auth-reg-name').fill('Gate Tester');
-    await gate.locator('#auth-reg-email').fill(email);
-    await gate.locator('#auth-reg-password').fill('GateSecret2026!');
-    const [gateRegRes] = await Promise.all([
-      page.waitForResponse((r) => r.url().includes('/api/auth/register') && r.request().method() === 'POST'),
-      gate.locator('[data-auth-submit="register"]').click(),
-    ]);
-
-    await expect(gate.locator('[data-auth-2fa-challenge]')).toBeVisible();
-    await expect(gate.locator('[data-auth-dev-preview]')).toHaveCount(0);
-    const code = (await gateRegRes.json()).devPreview?.code || '';
-    expect(code).toMatch(/^\d{6}$/);
-    await gate.locator('#auth-2fa-code').fill(code);
-    await gate.locator('[data-auth-submit="2fa-verify"]').click();
-
-    // 3. Gate dissolves cleanly and automatically redirects to the originally requested /en-ca/deals at 100% opacity
-    await expect(gate).toHaveCount(0);
-    await expect(backdrop).not.toHaveAttribute('aria-hidden', 'true');
-    const unlockedOpacity = await backdrop.evaluate((el) => Number(parseFloat(getComputedStyle(el).opacity).toFixed(2)));
-    expect(unlockedOpacity).toBe(1);
-    await expect(page).toHaveURL(/\/en-ca\/deals$/);
-    await expect(page.locator('.vd-card').first()).toBeVisible();
-
-    // 4. Signing out immediately re-locks navigation and blocks returning to /en-ca/deals
-    await page.goto('/en-ca/signin');
-    await expect(page.locator('[data-auth-dashboard]')).toBeVisible();
-    await page.locator('[data-auth-logout]').click();
-    await expect(page.locator('[data-auth-gate]')).toBeVisible();
-    await expect(backdrop).toHaveAttribute('aria-hidden', 'true');
-
-    await page.goto('/en-ca/deals');
-    await expect.poll(() => {
-      const u = new URL(page.url());
-      return `${u.pathname}?redirect=${u.searchParams.get('redirect') || ''}`;
-    }).toBe('/en-ca/signin?redirect=/en-ca/deals');
-    await expect(page.locator('[data-auth-gate]')).toBeVisible();
+    // Admin route renders restricted message cleanly without redirecting or exposing admin data
+    await page.goto('/en-ca/admin');
+    await expect(page.locator('[data-admin-restricted]')).toBeVisible();
+    await expect(page.locator('[data-admin-dashboard]')).toHaveCount(0);
 
     expect(errors).toEqual([]);
   });
@@ -882,7 +839,7 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
     });
 
     await page.goto('/en-ca/signin');
-    await expect(page.locator('[data-auth-gate]')).toBeVisible();
+    await expect(page.locator('[data-auth-portal]')).toBeVisible();
     await page.locator('#auth-login-email').fill(adminEmail);
     await page.locator('#auth-login-password').fill(adminPassword);
     const [adminLoginRes] = await Promise.all([
@@ -958,18 +915,17 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
     expect(errors).toEqual([]);
   });
 
-  test('Personalized Weekly Deals & Drops Mailing List supports category/brand/shop follows, live preview, Admin dispatch, one-click unsubscribe, and WCAG 2.2 AA', async ({ request, page }) => {
+  test('Daily Drops Newsletter delivers detailed drop emails, supports guest signup & live HTML preview, Today’s Drops banner, daily batch dispatch, one-click unsubscribe, and WCAG 2.2 AA', async ({ request, page }) => {
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
 
-    // 1. Subscribe via API with specific follows (outerwear + footwear, min 10% off) -> returns matched preview & welcome email links
-    const subEmail = `digest-${Date.now()}@example.ca`;
+    // 1. Subscribe via API with default daily cadence -> verify rich detailed email content (prices, savings, 180d range, Deal Score, boutique, shipping)
+    const subEmail = `daily-drops-${Date.now()}@example.ca`;
     const subRes = await request.post('/api/newsletter', {
       data: {
         email: subEmail,
-        name: 'Digest Follower',
+        name: 'Daily Drop Follower',
         locale: 'en-ca',
-        frequency: 'weekly',
         minDiscountPct: 10,
         followedCategories: ['outerwear', 'footwear'],
         followedBrands: ['nike', 'asics'],
@@ -978,37 +934,87 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
     expect(subRes.status()).toBe(201);
     const subData = await subRes.json();
     expect(subData.ok).toBe(true);
+    expect(subData.subscriber.frequency).toBe('daily');
     expect(subData.subscriber.followedCategories).toEqual(['outerwear', 'footwear']);
     expect(subData.subscriber.followedBrands).toEqual(['nike', 'asics']);
     expect(subData.matchedDealsPreview.deals.length).toBeGreaterThan(0);
+    expect(subData.matchedDealsPreview.marketBriefing.trackedShopsCount).toBeGreaterThan(0);
+    const firstDeal = subData.matchedDealsPreview.deals[0];
+    expect(firstDeal.formattedPrice).toBeTruthy();
+    expect(firstDeal.formattedAllTimeLow).toBeTruthy();
+    expect(firstDeal.formattedAllTimeHigh).toBeTruthy();
+    expect(firstDeal.dealScore).toBeGreaterThan(0);
+    expect(firstDeal.bestShopName).toBeTruthy();
+
+    // Verify rich email HTML & plain-text payload details
+    expect(subData.emailPreview?.subject).toContain('Daily Drops');
+    expect(subData.emailPreview?.html).toContain('DAILY DROPS NEWSLETTER');
+    expect(subData.emailPreview?.html).toContain('180-Day Range');
+    expect(subData.emailPreview?.html).toContain('Deal Score');
+    expect(subData.emailPreview?.html).toContain('Best Boutique');
+    expect(subData.emailPreview?.html).toContain('Shipping');
+    expect(subData.emailPreview?.html).toContain('Compare Prices &amp; 180d Chart');
+    expect(subData.emailPreview?.html).toContain('No login required');
+    expect(subData.emailPreview?.text).toContain('MARKET BRIEFING:');
+    expect(subData.emailPreview?.text).toContain('180-Day Range:');
     expect(subData.devPreview?.manageUrl).toContain('/en-ca/mailing-list?token=');
     expect(subData.devPreview?.unsubscribeUrl).toContain('/en-ca/mailing-list?unsubscribe=');
 
-    // 2. Guest opens Manage Preferences link directly from email (bypasses Auth Gate cleanly!)
-    const managePath = new URL(subData.devPreview.manageUrl).pathname + new URL(subData.devPreview.manageUrl).search;
-    await page.goto(managePath);
+    // 2. Signed-out guest visits /en-ca/daily-newsletter directly (no login required), previews drop details & exact email HTML, and subscribes
+    const guestEmail = `guest-daily-${Date.now()}@example.ca`;
+    await page.goto('/en-ca/daily-newsletter');
     await expect(page.locator('[data-auth-gate]')).toHaveCount(0);
     await expect(page.locator('[data-mailing-list-page]')).toBeVisible();
-    await expect(page.locator('[data-mailing-status-badge]')).toContainText('Subscribed');
-    await expect(page.locator('[data-ml-cat="outerwear"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('[data-mailing-preview-item]').first()).toBeVisible();
+    await expect(page.locator('[data-ml-frequency]')).toHaveValue('daily');
+    await expect(page.locator('[data-email-preview-subject]')).toContainText('Daily Drops');
+    await expect(page.locator('[data-email-briefing]')).toBeVisible();
+    await expect(page.locator('[data-mailing-preview-item]').first()).toContainText('180d range:');
+    await expect(page.locator('[data-mailing-preview-item]').first()).toContainText('Boutique:');
+    await expect(page.locator('[data-mailing-preview-item]').first()).toContainText('Shipping:');
 
-    // WCAG 2.2 AA on Mailing List page in Dark & Light themes
+    // Switch preview to Exact Email HTML iframe and back
+    await page.locator('[data-preview-mode="email"]').click();
+    await expect(page.locator('[data-email-html-preview] iframe')).toBeVisible();
+    await page.locator('[data-preview-mode="details"]').click();
+    await page.waitForTimeout(200);
+
+    // WCAG 2.2 AA on Daily Newsletter page in Dark & Light themes
     const mlDarkAxe = await new AxeBuilder({ page }).withTags(WCAG22_TAGS).analyze();
-    expect(mlDarkAxe.violations, 'WCAG violations on /mailing-list [dark]').toEqual([]);
+    expect(mlDarkAxe.violations, 'WCAG violations on /daily-newsletter [dark]').toEqual([]);
 
     await page.locator('header .bb-act-icon[aria-label*="light" i]').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     await page.waitForTimeout(250);
     const mlLightAxe = await new AxeBuilder({ page }).withTags(WCAG22_TAGS).analyze();
-    expect(mlLightAxe.violations, 'WCAG violations on /mailing-list [light]').toEqual([]);
+    expect(mlLightAxe.violations, 'WCAG violations on /daily-newsletter [light]').toEqual([]);
 
-    // Update followed categories & save via UI
+    // Guest fills email directly and joins Daily Drops Newsletter without an account
+    await page.locator('#ml-email').fill(guestEmail);
+    await page.locator('[data-ml-cat="outerwear"]').click();
+    await page.locator('[data-mailing-save]').click();
+    await expect(page.locator('[data-mailing-status-msg]')).toBeVisible();
+    await expect(page.locator('[data-mailing-status-badge]')).toContainText('Subscribed');
+
+    // 3. Today's Drops page is open to guests and displays inline Daily Drops Newsletter signup banner (WCAG 2.2 AA)
+    const dropsBannerEmail = `todays-drops-${Date.now()}@example.ca`;
+    await page.goto('/en-ca/todays-drops');
+    await expect(page.locator('[data-todays-drops-newsletter]')).toBeVisible();
+    const dropsAxe = await new AxeBuilder({ page }).withTags(WCAG22_TAGS).analyze();
+    expect(dropsAxe.violations, 'WCAG violations on /todays-drops with newsletter banner').toEqual([]);
+    await page.locator('#drops-nl-email').fill(dropsBannerEmail);
+    await page.locator('[data-drops-newsletter-submit]').click();
+    await expect(page.locator('[data-drops-newsletter-done]')).toBeVisible();
+
+    // 4. Guest opens Manage Preferences link directly from email -> updates followed categories
+    const managePath = new URL(subData.devPreview.manageUrl).pathname + new URL(subData.devPreview.manageUrl).search;
+    await page.goto(managePath);
+    await expect(page.locator('[data-mailing-status-badge]')).toContainText('Subscribed');
+    await expect(page.locator('[data-ml-cat="outerwear"]')).toHaveAttribute('aria-pressed', 'true');
     await page.locator('[data-ml-cat="streetwear"]').click();
     await page.locator('[data-mailing-save]').click();
     await expect(page.locator('[data-mailing-status-msg]')).toBeVisible();
 
-    // 3. Admin signs in, inspects Weekly Mailing List tab, sends Weekly Digest Now, and exports CSV
+    // 5. Admin triggers daily newsletter batch dispatch (and verifies daily cooldown + CSV export)
     const adminEmail = 'admin@bestclothingdeals.com';
     const adminPassword = 'AdminPassword2026!';
     const loginRes = await request.post('/api/auth/login', {
@@ -1026,15 +1032,25 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
     }
     expect(adminToken).toBeTruthy();
 
-    // Trigger batch weekly digest via Admin API
     const batchRes = await request.post('/api/admin/mailing-list/send-digest', {
       headers: { Authorization: `Bearer ${adminToken}` },
-      data: { testOnly: false, force: true },
+      data: { testOnly: false, cadence: 'daily', force: true },
     });
     expect(batchRes.status()).toBe(200);
     const batchData = await batchRes.json();
-    expect(batchData.run.sentCount).toBeGreaterThanOrEqual(1);
+    expect(batchData.run.sentCount).toBeGreaterThanOrEqual(3);
     expect(batchData.results.some((r) => r.email === subEmail && r.ok)).toBe(true);
+    expect(batchData.results.some((r) => r.email === guestEmail && r.ok)).toBe(true);
+    expect(batchData.results.some((r) => r.email === dropsBannerEmail && r.ok)).toBe(true);
+
+    // Immediate non-forced daily batch respects 20h cooldown and skips already-sent daily subscribers
+    const cooldownRes = await request.post('/api/admin/mailing-list/send-digest', {
+      headers: { Authorization: `Bearer ${adminToken}` },
+      data: { testOnly: false, cadence: 'daily', force: false },
+    });
+    expect(cooldownRes.status()).toBe(200);
+    const cooldownData = await cooldownRes.json();
+    expect(cooldownData.results.some((r) => r.email === subEmail && r.skipped)).toBe(true);
 
     // Export Mailing List CSV via Admin API
     const mlCsvRes = await request.get('/api/admin/mailing-list/export', {
@@ -1045,9 +1061,10 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
     const mlCsvText = await mlCsvRes.text();
     expect(mlCsvText).toContain('"Followed Categories","Followed Brands","Followed Shops"');
     expect(mlCsvText).toContain(subEmail);
+    expect(mlCsvText).toContain(guestEmail);
     expect(mlCsvText).toContain('streetwear');
 
-    // 4. Guest clicks One-Click Unsubscribe link from email -> immediately unsubscribes without needing login
+    // 6. Guest clicks One-Click Unsubscribe link from email -> immediately unsubscribes without needing login
     const unsubPath = new URL(subData.devPreview.unsubscribeUrl).pathname + new URL(subData.devPreview.unsubscribeUrl).search;
     await page.goto(unsubPath);
     await expect(page.locator('[data-mailing-unsubscribed]')).toBeVisible();

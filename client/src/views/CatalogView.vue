@@ -60,6 +60,51 @@
       </div>
     </div>
 
+    <!-- Optional Daily Drops Newsletter Callout on Today's Drops page -->
+    <div v-if="mode === 'todays-drops'" style="max-width:1440px;margin:0 auto;padding:0 var(--gutter) 24px">
+      <div class="vd-panel bb-drops-newsletter-bar" data-todays-drops-newsletter>
+        <div class="vd-stack" style="gap:4px;flex:1;min-width:240px">
+          <span class="vd-eyebrow">{{ app.t('dailyDropsBannerEyebrow') }}</span>
+          <strong style="font-size:17px;color:var(--ink)">{{ app.t('dailyDropsBannerTitle') }}</strong>
+          <p class="vd-muted" style="font-size:13.5px;margin:0">{{ app.t('dailyDropsBannerSub') }}</p>
+        </div>
+
+        <div v-if="dropsNewsletterDone" class="vd-row" style="gap:10px;flex-wrap:wrap" data-drops-newsletter-done>
+          <span class="bb-status-pill bb-status-pill--ok">✓ {{ app.t('newsletterDoneTitle') }}</span>
+          <RouterLink :to="`/${app.locale}/mailing-list`" rel="nofollow" class="vd-btn vd-btn--secondary vd-btn--sm">
+            {{ app.t('mailingCustomizeBtn') }} →
+          </RouterLink>
+        </div>
+
+        <form v-else class="bb-drops-newsletter-form" @submit.prevent="submitDropsNewsletter">
+          <label class="vd-sr" for="drops-nl-email">{{ app.t('emailLabel') }}</label>
+          <input
+            id="drops-nl-email"
+            v-model="dropsNewsletterEmail"
+            type="email"
+            required
+            class="vd-facet-search"
+            style="margin:0;min-width:220px;flex:1"
+            :placeholder="app.t('newsletterPlaceholder')"
+          />
+          <button
+            type="submit"
+            class="vd-btn vd-btn--primary vd-btn--sm"
+            :disabled="dropsNewsletterBusy"
+            data-drops-newsletter-submit
+          >
+            {{ dropsNewsletterBusy ? '…' : app.t('newsletterBtn') }}
+          </button>
+          <RouterLink :to="`/${app.locale}/mailing-list`" rel="nofollow" class="vd-btn vd-btn--secondary vd-btn--sm">
+            {{ app.t('mailingCustomizeBtn') }} →
+          </RouterLink>
+          <span v-if="dropsNewsletterError" style="color:var(--stop);font-size:12.5px;font-weight:700;flex-basis:100%">
+            {{ dropsNewsletterError }}
+          </span>
+        </form>
+      </div>
+    </div>
+
     <!-- Listing Header -->
     <div class="vd-list-head">
       <div class="vd-stack" style="gap:6px;max-width:780px">
@@ -706,6 +751,36 @@ const catalog = ref({
   localShops: [],
   facets: { brands: [], shops: [], countries: [], regions: [], genders: [], sizes: [], categories: [] },
 });
+const dropsNewsletterEmail = ref(app.user?.email || '');
+const dropsNewsletterBusy = ref(false);
+const dropsNewsletterDone = ref(false);
+const dropsNewsletterError = ref('');
+
+watch(
+  () => app.user?.email,
+  (next) => {
+    if (next && !dropsNewsletterEmail.value) dropsNewsletterEmail.value = next;
+  }
+);
+
+async function submitDropsNewsletter() {
+  dropsNewsletterError.value = '';
+  dropsNewsletterBusy.value = true;
+  try {
+    await api.subscribeNewsletter({
+      email: dropsNewsletterEmail.value,
+      locale: app.locale,
+      frequency: 'daily',
+      followedBrands: app.followedBrands || [],
+    });
+    dropsNewsletterDone.value = true;
+    app.showToast(app.t('newsletterDoneTitle'));
+  } catch (err) {
+    dropsNewsletterError.value = err.message;
+  } finally {
+    dropsNewsletterBusy.value = false;
+  }
+}
 const brandInfo = ref(null);
 const shopInfo = ref(null);
 const hasLoaded = ref(false);

@@ -1,23 +1,19 @@
 /**
- * Netlify Scheduled Function: sends personalized Weekly Clothing Deals & Drops
- * digest emails every Monday at 13:00 UTC (8:00 AM EST / 9:00 AM EDT) via Resend.
- *
- * Reads subscribers & live catalog from Netlify Blobs (`best-clothing-deals`),
- * matches deals to each subscriber's followed categories, brands, shops, discount
- * threshold, and locale/currency, and persists updated delivery logs & run stats
- * back to Netlify Blobs.
+ * Netlify Scheduled Function: sends the Weekly Clothing Drops Roundup every
+ * Monday at 13:30 UTC (staggered 30 min after the Daily Drops Newsletter to
+ * avoid concurrent Netlify Blobs writes) for subscribers who chose `weekly`.
  */
 
 import { getStore } from '@netlify/blobs';
 import { store } from '../../server/src/db/store.js';
-import { runWeeklyDigestBatch } from '../../server/src/services/weeklyDigest.js';
+import { runDailyNewsletterBatch } from '../../server/src/services/dailyNewsletter.js';
 
 const BLOB_STORE_NAME = 'best-clothing-deals';
 const BLOB_STATE_KEY = 'state';
 const BLOB_CATALOG_KEY = 'live-catalog';
 
 export const config = {
-  schedule: '0 13 * * 1',
+  schedule: '30 13 * * 1',
 };
 
 export default async function handler() {
@@ -40,9 +36,10 @@ export default async function handler() {
         .trim()
         .replace(/\/+$/, '');
 
-    const result = await runWeeklyDigestBatch({
+    const result = await runDailyNewsletterBatch({
       origin,
-      triggeredBy: 'netlify-schedule',
+      triggeredBy: 'netlify-weekly-schedule',
+      cadences: ['weekly'],
       force: false,
     });
 

@@ -33,7 +33,12 @@ const routes = [
       { path: 'saved', name: 'saved', component: SavedView },
       { path: 'signin', name: 'signin', alias: 'login', component: AuthView },
       { path: 'admin', name: 'admin', component: AdminView },
-      { path: 'mailing-list', name: 'mailing-list', component: MailingListView },
+      {
+        path: 'mailing-list',
+        name: 'mailing-list',
+        alias: ['newsletter', 'daily-newsletter'],
+        component: MailingListView,
+      },
       { path: 'builder', name: 'builder', component: BuilderView },
       { path: 'about', name: 'about', component: InfoView, props: { page: 'about' } },
       { path: 'faq', name: 'faq', component: InfoView, props: { page: 'faq' } },

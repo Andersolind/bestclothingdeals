@@ -190,7 +190,7 @@
             data-admin-tab="newsletter"
             @click="activeTab = 'newsletter'"
           >
-            Weekly Mailing List <span>{{ dashboard.summary.newsletterCount }}</span>
+            Daily Newsletter <span>{{ dashboard.summary.newsletterCount }}</span>
           </button>
         </div>
 
@@ -567,15 +567,22 @@
           </div>
         </div>
 
-        <!-- TAB 4: WEEKLY DEALS & DROPS MAILING LIST -->
+        <!-- TAB 4: DAILY DROPS & WEEKLY NEWSLETTER -->
         <div v-else-if="activeTab === 'newsletter'" class="vd-stack" style="gap:20px" data-admin-newsletter-panel>
           <div class="vd-panel bb-admin-panel">
             <div class="vd-row" style="justify-content:space-between;gap:12px;flex-wrap:wrap">
               <div class="vd-stack" style="gap:4px">
-                <span class="vd-eyebrow">NETLIFY SCHEDULED FUNCTION · MONDAYS 13:00 UTC</span>
-                <h2 class="vd-heading" style="margin:0">Weekly Deals &amp; Drops Digest Controls</h2>
+                <span class="vd-eyebrow">NETLIFY SCHEDULED FUNCTIONS · DAILY 13:00 UTC (+ MONDAYS 13:30 UTC WEEKLY)</span>
+                <h2 class="vd-heading" style="margin:0">Daily Drops Newsletter Controls</h2>
                 <p class="vd-muted" style="font-size:13.5px;margin:0">
-                  Each active subscriber automatically receives a personalized Resend email matched to their followed categories, brands, boutiques, and discount threshold.
+                  Active subscribers receive a personalized detailed Resend email showing today’s drops, exact dollar savings, 180-day record lows, sizes, and boutique shipping info.
+                  <template v-if="dashboard.summary.newsletterCadenceCounts">
+                    <span class="vd-mono">
+                      ({{ dashboard.summary.newsletterCadenceCounts.daily }} daily ·
+                      {{ dashboard.summary.newsletterCadenceCounts.dropsOnly }} drops-only ·
+                      {{ dashboard.summary.newsletterCadenceCounts.weekly }} weekly)
+                    </span>
+                  </template>
                 </p>
               </div>
               <div class="vd-row" style="gap:8px;flex-wrap:wrap">
@@ -586,7 +593,7 @@
                   data-admin-send-digest-test
                   @click="handleSendWeeklyDigest(true)"
                 >
-                  {{ digestBusy ? 'Sending…' : 'Send Test Digest to Me' }}
+                  {{ digestBusy ? 'Sending…' : 'Send Test Daily Newsletter to Me' }}
                 </button>
                 <button
                   type="button"
@@ -595,7 +602,7 @@
                   data-admin-send-digest-all
                   @click="handleSendWeeklyDigest(false)"
                 >
-                  Send Weekly Digest Now
+                  Send Daily Newsletter Now
                 </button>
                 <button
                   type="button"
@@ -603,7 +610,7 @@
                   data-admin-export-mailing-csv
                   @click="handleExportMailingCsv"
                 >
-                  Export Mailing List CSV ↓
+                  Export Subscribers CSV ↓
                 </button>
               </div>
             </div>
@@ -643,7 +650,7 @@
                       </span>
                     </td>
                     <td class="vd-mono" style="font-size:12px">
-                      <div>{{ n.frequency === 'drops_only' ? 'Drops only' : 'Weekly' }}</div>
+                      <div>{{ n.frequency === 'drops_only' ? 'Daily (Drops)' : n.frequency === 'weekly' ? 'Weekly' : 'Daily' }}</div>
                       <div class="vd-muted">Min -{{ n.minDiscountPct ?? 20 }}%</div>
                     </td>
                     <td>
@@ -694,7 +701,7 @@
           </div>
 
           <div v-if="dashboard.digestRuns?.length" class="vd-panel bb-admin-panel">
-            <span class="vd-eyebrow">WEEKLY DIGEST DISPATCH HISTORY</span>
+            <span class="vd-eyebrow">DAILY NEWSLETTER DISPATCH HISTORY</span>
             <div class="bb-admin-table-wrap">
               <table class="bb-admin-table">
                 <thead>
@@ -970,9 +977,9 @@ async function handleSendWeeklyDigest(testOnly) {
     const skipped = res.run?.skippedCount ?? 0;
     const failed = res.run?.failedCount ?? 0;
     statusMsg.value = testOnly
-      ? `Test weekly digest sent to ${app.user?.email} (${res.results?.[0]?.dealsCount || 0} personalized deals).`
-      : `Weekly digest batch complete: ${sent} sent, ${skipped} skipped, ${failed} failed.`;
-    app.showToast(testOnly ? 'Test digest sent!' : `Digest sent to ${sent} subscriber(s)!`);
+      ? `Test daily newsletter sent to ${app.user?.email} (${res.results?.[0]?.dealsCount || 0} detailed drops).`
+      : `Daily newsletter batch complete: ${sent} sent, ${skipped} skipped, ${failed} failed.`;
+    app.showToast(testOnly ? 'Test newsletter sent!' : `Newsletter sent to ${sent} subscriber(s)!`);
     await loadDashboard();
   } catch (err) {
     errorMsg.value = err.message;

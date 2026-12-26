@@ -1,5 +1,5 @@
 <template>
-  <section class="vd-news" aria-labelledby="news-title">
+  <section class="vd-news" aria-labelledby="news-title" data-newsletter-band>
     <div class="vd-news__inner">
       <span class="vd-news__icon" aria-hidden="true">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -7,8 +7,15 @@
           <path d="M13.73 21a2 2 0 0 1-3.46 0" />
         </svg>
       </span>
+      <span class="vd-eyebrow" style="margin-bottom:4px">DAILY DROPS NEWSLETTER · OPTIONAL SIGN-UP</span>
       <h2 id="news-title" class="vd-news__title">{{ app.t('newsletterTitle') }}</h2>
       <p class="vd-news__text">{{ app.t('newsletterText') }}</p>
+
+      <ul class="bb-news-highlights" aria-label="Included in every daily email">
+        <li>Verified prices &amp; dollar savings</li>
+        <li>180-day low/high &amp; Deal Score</li>
+        <li>In-stock sizes &amp; boutique shipping</li>
+      </ul>
 
       <div v-if="done" class="vd-news__done" data-newsletter-done>
         <strong>{{ app.t('newsletterDoneTitle') }}</strong>
@@ -54,7 +61,7 @@
           </button>
         </div>
 
-        <div style="margin-top:10px">
+        <div style="margin-top:12px">
           <RouterLink
             :to="`/${app.locale}/mailing-list`"
             rel="nofollow"
@@ -109,11 +116,13 @@ async function submit() {
     await api.subscribeNewsletter({
       email: email.value,
       locale: app.locale,
+      frequency: 'daily',
       followedCategories: selectedCategories.value,
       followedBrands: app.followedBrands || [],
     });
     trackEvent('newsletter_signup', {
       locale: app.locale,
+      frequency: 'daily',
       followed_categories: selectedCategories.value.length,
     });
     done.value = true;

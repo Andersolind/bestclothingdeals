@@ -43,16 +43,16 @@ export const FAQ_ITEMS = [
   },
   {
     q: {
-      en: 'Do I need an account to browse or create price alerts?',
-      fr: 'Dois-je créer un compte pour naviguer ou créer une alerte ?',
-      pt: 'Preciso de criar conta para pesquisar ou definir alertas?',
-      it: 'Serve un account per navigare o creare avvisi prezzo?',
+      en: 'Do I need to sign up to browse deals or only for the Daily Drops Newsletter?',
+      fr: 'Dois-je m’inscrire pour naviguer ou uniquement pour l’infolettre quotidienne ?',
+      pt: 'Preciso de criar conta para navegar ou apenas para a Newsletter Diária?',
+      it: 'Serve registrarsi per navigare o solo per la Newsletter Giornaliera?',
     },
     a: {
-      en: 'No account required! You can browse all deals, filter by gender and size, compare boutiques, inspect 180-day price charts, and set target price alerts right away — or sign in for synced alerts with optional 2FA.',
-      fr: 'Aucun compte requis ! Parcourez tous les rabais, filtrez par genre et taille, comparez les boutiques et créez des alertes prix immédiatement.',
-      pt: 'Não precisa de conta! Pode explorar todas as promoções, filtrar por género e tamanho, comparar lojas e criar alertas gratuitos de imediato.',
-      it: 'Nessun account richiesto! Puoi esplorare tutte le offerte, filtrare per genere e taglia, confrontare i negozi e creare avvisi prezzo gratuiti subito.',
+      en: 'Every page on Best Clothing Deals is 100% open and unrestricted — no sign-up required! You only need to sign up if you want to receive our Daily Drops Newsletter emails with detailed daily markdowns, 180-day record lows, sizes in stock, and boutique shipping info.',
+      fr: 'Toutes les pages de Best Clothing Deals sont 100 % ouvertes sans inscription ! Inscrivez-vous uniquement si vous souhaitez recevoir notre infolettre quotidienne des baisses par courriel avec tous les détails (prix, économies, tailles et livraison).',
+      pt: 'Todas as páginas do Best Clothing Deals são 100% livres sem registo! Só precisa de subscrever se quiser receber a nossa Newsletter Diária com os detalhes completos das descidas de preço, tamanhos e envio.',
+      it: 'Ogni pagina di Best Clothing Deals è aperta e senza restrizioni! Registrati solo se desideri ricevere la nostra Newsletter Giornaliera via email con i dettagli completi di ribassi, minimi a 180 giorni, taglie e spedizione.',
     },
   },
   {

@@ -1,45 +1,20 @@
 <template>
   <a class="vd-skip" href="#contenu">{{ app.t('skipToContent') }}</a>
 
-  <!-- Full store behind the auth gate (20% translucent & non-interactive while signed out) -->
-  <div
-    class="bb-gate-backdrop"
-    :class="{ 'is-locked': showAuthGateOverlay }"
-    :inert="showAuthGateOverlay ? '' : undefined"
-    :aria-hidden="showAuthGateOverlay ? 'true' : undefined"
-    data-gate-backdrop
-  >
+  <div class="bb-gate-backdrop" data-gate-backdrop>
     <LiveTicker />
     <SiteHeader />
 
-    <component
-      :is="showAuthGateOverlay ? 'div' : 'main'"
-      :id="showAuthGateOverlay ? undefined : 'contenu'"
-      :tabindex="showAuthGateOverlay ? undefined : -1"
-      :aria-busy="!showAuthGateOverlay && app.pageLoading ? 'true' : undefined"
-    >
-      <HomeView v-if="!app.user && !isMailingTokenBypass" :background-preview="true" />
-      <RouterView v-else />
-    </component>
-
-    <SiteFooter />
-    <CompareDock v-if="!showAuthGateOverlay" />
-  </div>
-
-  <!-- Full-viewport Login Gate overlay shown whenever the user is not signed in -->
-  <div
-    v-if="showAuthGateOverlay"
-    class="bb-auth-gate"
-    data-auth-gate
-  >
     <main
       id="contenu"
       tabindex="-1"
-      class="bb-auth-gate__shell"
       :aria-busy="app.pageLoading ? 'true' : undefined"
     >
-      <AuthView :gated="true" />
+      <RouterView />
     </main>
+
+    <SiteFooter />
+    <CompareDock />
   </div>
 
   <CommandPalette />
@@ -51,8 +26,8 @@
 </template>
 
 <script setup>
-import { computed, watch, onMounted, onBeforeUnmount } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { watch, onMounted } from 'vue';
+import { useRoute } from 'vue-router';
 import { useAppStore } from './stores/app.js';
 import { isSupportedLocale, getMarket } from './config/markets.js';
 import {
@@ -71,44 +46,9 @@ import SiteFooter from './components/SiteFooter.vue';
 import CompareDock from './components/CompareDock.vue';
 import CommandPalette from './components/CommandPalette.vue';
 import PageLoader from './components/PageLoader.vue';
-import AuthView from './views/AuthView.vue';
-import HomeView from './views/HomeView.vue';
 
 const route = useRoute();
-const router = useRouter();
 const app = useAppStore();
-
-const isMailingTokenBypass = computed(
-  () =>
-    route.name === 'mailing-list' &&
-    Boolean(String(route.query.unsubscribe || route.query.token || '').trim())
-);
-const showAuthGateOverlay = computed(
-  () => app.authLoaded && !app.user && !isMailingTokenBypass.value
-);
-
-watch(
-  showAuthGateOverlay,
-  (locked) => {
-    if (typeof document !== 'undefined') {
-      document.documentElement.classList.toggle('is-auth-gated', locked);
-    }
-    if (locked) {
-      app.commandOpen = false;
-      if (route.name && route.name !== 'signin' && !isMailingTokenBypass.value) {
-        const loc = String(route.params.locale || app.locale || 'en-ca').toLowerCase();
-        router.replace(`/${loc}/signin`);
-      }
-    }
-  },
-  { immediate: true }
-);
-
-onBeforeUnmount(() => {
-  if (typeof document !== 'undefined') {
-    document.documentElement.classList.remove('is-auth-gated');
-  }
-});
 
 const NOINDEX_ROUTES = new Set(['search', 'saved', 'alerts', 'signin', 'admin', 'mailing-list']);
 

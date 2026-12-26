@@ -207,8 +207,8 @@
               class="bb-auth-tile"
               data-auth-mailing-link
             >
-              <span class="vd-eyebrow">WEEKLY DROPS</span>
-              <strong>Mailing List →</strong>
+              <span class="vd-eyebrow">DAILY DROPS</span>
+              <strong>Newsletter →</strong>
             </RouterLink>
             <RouterLink
               v-if="app.user.isAdmin"
@@ -635,6 +635,16 @@
                 />
                 <span>{{ app.t('authReg2faLabel') }}</span>
               </label>
+
+              <label class="bb-auth-check" for="auth-reg-daily-newsletter">
+                <input
+                  id="auth-reg-daily-newsletter"
+                  v-model="regDailyNewsletter"
+                  type="checkbox"
+                  data-reg-daily-newsletter-toggle
+                />
+                <span>{{ app.t('authDailyNewsletterOptIn') }}</span>
+              </label>
             </div>
 
             <button type="submit" class="vd-btn vd-btn--primary vd-btn--block" :disabled="busy" data-auth-submit="register">
@@ -792,6 +802,17 @@
             <li>{{ app.t('authBenefit2') }}</li>
             <li>{{ app.t('authBenefit3') }}</li>
           </ul>
+          <div class="bb-auth-guest-nl" style="margin-top:auto;padding-top:14px;border-top:1px solid var(--line)">
+            <p class="vd-muted" style="font-size:13px;margin:0 0 8px">{{ app.t('authGuestNewsletterPrompt') }}</p>
+            <RouterLink
+              :to="`/${app.locale}/mailing-list`"
+              rel="nofollow"
+              class="vd-btn vd-btn--secondary vd-btn--sm"
+              data-auth-direct-newsletter
+            >
+              {{ app.t('authGuestNewsletterLink') }} →
+            </RouterLink>
+          </div>
         </aside>
       </div>
     </section>
@@ -856,6 +877,7 @@ const otpChannel = ref('email'); // email | sms
 const otpSentDestination = ref('');
 const regTwoFactor = ref(true);
 const regTwoFactorChannel = ref('email');
+const regDailyNewsletter = ref(true);
 
 // 2FA login challenge state (Factor 2)
 const pending2fa = ref(null);
@@ -1127,6 +1149,7 @@ async function submitRegister() {
       locale: app.locale,
       twoFactorEnabled: regTwoFactor.value,
       twoFactorChannel: regTwoFactorChannel.value,
+      subscribeDailyNewsletter: regDailyNewsletter.value,
       signupSource: getSignupAttribution(),
     });
     password.value = '';

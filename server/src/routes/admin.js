@@ -31,8 +31,8 @@ import {
 } from '../services/mailer.js';
 import {
   matchDealsForSubscriber,
-  runWeeklyDigestBatch,
-} from '../services/weeklyDigest.js';
+  runDailyNewsletterBatch,
+} from '../services/dailyNewsletter.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -216,7 +216,13 @@ export function getAdminSignups({ query = {}, headers = {} } = {}) {
   const allEvents = Array.isArray(store.state.signupEvents) ? store.state.signupEvents : [];
   const allEmailLogs = Array.isArray(store.state.emailLogs) ? store.state.emailLogs : [];
   const newsletter = Array.isArray(store.state.newsletter) ? [...store.state.newsletter].reverse() : [];
-  const activeNewsletterCount = newsletter.filter((n) => n.status !== 'unsubscribed').length;
+  const activeNewsletter = newsletter.filter((n) => n.status !== 'unsubscribed');
+  const activeNewsletterCount = activeNewsletter.length;
+  const newsletterCadenceCounts = {
+    daily: activeNewsletter.filter((n) => !n.frequency || n.frequency === 'daily').length,
+    dropsOnly: activeNewsletter.filter((n) => n.frequency === 'drops_only').length,
+    weekly: activeNewsletter.filter((n) => n.frequency === 'weekly').length,
+  };
   const digestRuns = Array.isArray(store.state.digestRuns) ? store.state.digestRuns.slice(0, 20) : [];
 
   const nowMs = Date.now();
@@ -265,6 +271,7 @@ export function getAdminSignups({ query = {}, headers = {} } = {}) {
         signups30d,
         newsletterCount: activeNewsletterCount,
         newsletterTotalCount: newsletter.length,
+        newsletterCadenceCounts,
         emailCounts,
       },
       dailySeries: buildDailySeries(allUsers, allEvents, 14),
@@ -611,7 +618,7 @@ export function previewAdminWeeklyDigest({ query = {}, headers = {} } = {}) {
   const sub = store.getNewsletterSubscriber(email) || {
     email,
     locale: guard.user.locale || 'en-ca',
-    frequency: 'weekly',
+    frequency: 'daily',
     minDiscountPct: 20,
     includeTodaysDrops: true,
     includeRecordLows: true,
@@ -636,6 +643,13 @@ export async function sendAdminWeeklyDigest({ body = {}, headers = {} } = {}) {
 
   const testOnly = Boolean(body?.testOnly);
   const force = Boolean(body?.force);
+  const cadenceParam = String(body?.cadence || 'all').trim().toLowerCase();
+  const cadences =
+    cadenceParam === 'daily'
+      ? ['daily', 'drops_only']
+      : cadenceParam === 'weekly'
+        ? ['weekly']
+        : null;
   const origin = resolvePublicOrigin(headers);
 
   if (testOnly) {
@@ -644,7 +658,7 @@ export async function sendAdminWeeklyDigest({ body = {}, headers = {} } = {}) {
       return { status: 400, data: { error: 'Please provide a valid test email address.' } };
     }
     try {
-      const result = await runWeeklyDigestBatch({
+      const result = await runDailyNewsletterBatch({
         origin,
         triggeredBy: `admin:${guard.user.email}`,
         testRecipient: {
@@ -652,23 +666,25 @@ export async function sendAdminWeeklyDigest({ body = {}, headers = {} } = {}) {
           name: guard.user.name,
           userId: guard.user.id,
           locale: guard.user.locale || 'en-ca',
+          frequency: cadenceParam === 'weekly' ? 'weekly' : 'daily',
         },
       });
       return { status: 200, data: result };
     } catch (err) {
-      return { status: 502, data: { error: `Failed to send test weekly digest: ${err.message}` } };
+      return { status: 502, data: { error: `Failed to send test daily newsletter: ${err.message}` } };
     }
   }
 
   try {
-    const result = await runWeeklyDigestBatch({
+    const result = await runDailyNewsletterBatch({
       origin,
       triggeredBy: `admin:${guard.user.email}`,
+      cadences,
       force,
     });
     return { status: 200, data: result };
   } catch (err) {
-    return { status: 502, data: { error: `Weekly digest batch failed: ${err.message}` } };
+    return { status: 502, data: { error: `Daily newsletter batch failed: ${err.message}` } };
   }
 }
 

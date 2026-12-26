@@ -1,10 +1,11 @@
 /**
- * Personalized Weekly Deals & Drops Mailing List API routes.
+ * Personalized Daily Drops & Deal Intelligence Newsletter API routes.
  *
  * Supports:
- * - Subscribing with custom followed categories, brands, boutiques, discount threshold & frequency
+ * - Direct email signup (no account required) with daily (default), drops-only, or weekly cadence
+ * - Custom followed categories, brands, boutiques & discount floor
+ * - Live preview of both matched drop details AND the exact rendered HTML/plain-text email
  * - Loading & updating preferences (via signed-in JWT session OR signed email manage token)
- * - Live preview of personalized deals matching selected follows
  * - One-click unsubscribe & resubscribe (RFC 8058 compatible)
  */
 
@@ -13,9 +14,11 @@ import { getMarket } from '../config/markets.js';
 import { verifyJwt } from '../services/jwtAuth.js';
 import { getAuthenticatedUserFromHeaders, resolvePublicOrigin } from './auth.js';
 import {
+  normalizeNewsletterFrequency,
   matchDealsForSubscriber,
+  buildDailyNewsletterEmail,
   sendSubscriberDigestEmail,
-} from '../services/weeklyDigest.js';
+} from '../services/dailyNewsletter.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -110,7 +113,7 @@ export async function subscribeNewsletter({ body = {}, headers = {} } = {}) {
       name: body?.name ?? authUser?.name,
       userId: authUser?.id || '',
       locale,
-      frequency: body?.frequency,
+      frequency: normalizeNewsletterFrequency(body?.frequency, 'daily'),
       minDiscountPct: body?.minDiscountPct,
       includeTodaysDrops: body?.includeTodaysDrops,
       includeRecordLows: body?.includeRecordLows,
@@ -121,14 +124,20 @@ export async function subscribeNewsletter({ body = {}, headers = {} } = {}) {
     });
 
     const origin = resolvePublicOrigin(headers);
-    const matched = matchDealsForSubscriber(result.subscriber, { maxDeals: 6 });
+    const matched = matchDealsForSubscriber(result.subscriber, { maxDeals: 8 });
+    const emailDraft = buildDailyNewsletterEmail({
+      subscriber: result.subscriber,
+      matched,
+      origin,
+      isWelcome: false,
+    });
 
     let emailSent = false;
     let deliveryProvider = null;
     let messageId = null;
     let devPreview;
 
-    // Send instant welcome/confirmation email for fresh signups (or when explicitly requested)
+    // Send instant welcome/confirmation email with today's detailed drops for fresh signups
     if (!result.alreadySubscribed || body?.sendWelcomeEmail === true) {
       try {
         const sent = await sendSubscriberDigestEmail({
@@ -144,6 +153,7 @@ export async function subscribeNewsletter({ body = {}, headers = {} } = {}) {
             manageUrl: sent.manageUrl,
             unsubscribeUrl: sent.unsubscribeUrl,
             dealsCount: sent.dealsCount,
+            subject: sent.subject,
           };
         }
       } catch {
@@ -159,6 +169,15 @@ export async function subscribeNewsletter({ body = {}, headers = {} } = {}) {
         alreadySubscribed: result.alreadySubscribed,
         subscriber: result.subscriber,
         matchedDealsPreview: matched,
+        emailPreview: {
+          subject: emailDraft.subject,
+          preheader: emailDraft.preheader,
+          editionDate: emailDraft.editionDate,
+          editionDateFormatted: emailDraft.editionDateFormatted,
+          frequency: emailDraft.frequency,
+          html: emailDraft.html,
+          text: emailDraft.text,
+        },
         emailSent,
         deliveryProvider,
         messageId,
@@ -185,7 +204,7 @@ export function getNewsletterPreferences({ query = {}, headers = {} } = {}) {
     name: target.user?.name || '',
     status: 'not_subscribed',
     locale: market.locale,
-    frequency: 'weekly',
+    frequency: 'daily',
     minDiscountPct: 20,
     includeTodaysDrops: true,
     includeRecordLows: true,
@@ -196,7 +215,14 @@ export function getNewsletterPreferences({ query = {}, headers = {} } = {}) {
     digestsSentCount: 0,
   };
 
+  const origin = resolvePublicOrigin(headers);
   const preview = matchDealsForSubscriber(subscriber, { maxDeals: 8 });
+  const emailDraft = buildDailyNewsletterEmail({
+    subscriber,
+    matched: preview,
+    origin,
+    isWelcome: false,
+  });
   const options = buildOptionsCatalog(subscriber.locale || market.locale);
 
   return {
@@ -206,6 +232,15 @@ export function getNewsletterPreferences({ query = {}, headers = {} } = {}) {
       subscribed: Boolean(existing && existing.status === 'active'),
       subscriber,
       matchedDealsPreview: preview,
+      emailPreview: {
+        subject: emailDraft.subject,
+        preheader: emailDraft.preheader,
+        editionDate: emailDraft.editionDate,
+        editionDateFormatted: emailDraft.editionDateFormatted,
+        frequency: emailDraft.frequency,
+        html: emailDraft.html,
+        text: emailDraft.text,
+      },
       options,
       userFollowedBrands: store.state.followedBrands || [],
     },
@@ -247,7 +282,14 @@ export function updateNewsletterPreferences({ body = {}, headers = {} } = {}) {
     status: body?.status === 'unsubscribed' ? 'unsubscribed' : 'active',
   });
 
+  const origin = resolvePublicOrigin(headers);
   const matched = matchDealsForSubscriber(result.subscriber, { maxDeals: 8 });
+  const emailDraft = buildDailyNewsletterEmail({
+    subscriber: result.subscriber,
+    matched,
+    origin,
+    isWelcome: false,
+  });
 
   return {
     status: 200,
@@ -256,6 +298,15 @@ export function updateNewsletterPreferences({ body = {}, headers = {} } = {}) {
       subscribed: result.subscriber.status === 'active',
       subscriber: result.subscriber,
       matchedDealsPreview: matched,
+      emailPreview: {
+        subject: emailDraft.subject,
+        preheader: emailDraft.preheader,
+        editionDate: emailDraft.editionDate,
+        editionDateFormatted: emailDraft.editionDateFormatted,
+        frequency: emailDraft.frequency,
+        html: emailDraft.html,
+        text: emailDraft.text,
+      },
     },
   };
 }
@@ -264,8 +315,9 @@ export function previewNewsletterMatches({ body = {}, headers = {} } = {}) {
   const authUser = getAuthenticatedUserFromHeaders(headers);
   const locale = getMarket(body?.locale || authUser?.locale || 'en-ca').locale;
   const draft = {
+    email: String(body?.email || authUser?.email || 'preview@bestclothingdeals.com').trim().toLowerCase(),
     locale,
-    frequency: body?.frequency === 'drops_only' ? 'drops_only' : 'weekly',
+    frequency: normalizeNewsletterFrequency(body?.frequency, 'daily'),
     minDiscountPct: Number.isFinite(Number(body?.minDiscountPct)) ? Number(body.minDiscountPct) : 20,
     includeTodaysDrops: body?.includeTodaysDrops !== false,
     includeRecordLows: body?.includeRecordLows !== false,
@@ -273,11 +325,28 @@ export function previewNewsletterMatches({ body = {}, headers = {} } = {}) {
     followedBrands: Array.isArray(body?.followedBrands) ? body.followedBrands : [],
     followedShops: Array.isArray(body?.followedShops) ? body.followedShops : [],
   };
+  const origin = resolvePublicOrigin(headers);
+  const matched = matchDealsForSubscriber(draft, { maxDeals: 8 });
+  const emailDraft = buildDailyNewsletterEmail({
+    subscriber: draft,
+    matched,
+    origin,
+    isWelcome: false,
+  });
   return {
     status: 200,
     data: {
       ok: true,
-      matchedDealsPreview: matchDealsForSubscriber(draft, { maxDeals: 8 }),
+      matchedDealsPreview: matched,
+      emailPreview: {
+        subject: emailDraft.subject,
+        preheader: emailDraft.preheader,
+        editionDate: emailDraft.editionDate,
+        editionDateFormatted: emailDraft.editionDateFormatted,
+        frequency: emailDraft.frequency,
+        html: emailDraft.html,
+        text: emailDraft.text,
+      },
     },
   };
 }

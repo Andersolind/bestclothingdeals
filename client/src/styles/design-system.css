@@ -2612,11 +2612,11 @@ img { max-width: 100%; }
 
 /* Standard Laptop Desktop (1200px - 1359px, e.g. 1280x800) */
 @media (max-width: 1359px) {
-  .bb-header { gap: 10px; }
-  .bb-logo__main { font-size: 19px; }
-  .bb-logo__sub { font-size: 9px; letter-spacing: 0.1em; }
-  .bb-nav { margin-left: 2px; gap: 2px; }
-  .bb-nav__link { padding: 8px 8px; font-size: 13px; }
+  .bb-header { gap: 8px; padding: 0 20px; }
+  .bb-logo__main { font-size: 18px; }
+  .bb-logo__sub { font-size: 8.5px; letter-spacing: 0.08em; }
+  .bb-nav { margin-left: 2px; gap: 1px; }
+  .bb-nav__link { padding: 7px 6px; font-size: 12.5px; }
   .bb-cmd-trigger kbd { display: none; }
   .bb-cmd-trigger__label {
     clip: rect(0 0 0 0);
@@ -2627,13 +2627,13 @@ img { max-width: 100%; }
     overflow: hidden;
   }
   .bb-cmd-trigger {
-    flex: 0 0 40px;
-    width: 40px;
+    flex: 0 0 38px;
+    width: 38px;
     justify-content: center;
     padding: 0;
     position: relative;
   }
-  .bb-actions { gap: 6px; }
+  .bb-actions { gap: 5px; }
 }
 
 /* Tablet Landscape & Portrait (768px - 1199px, e.g. 1024x768 & 768x1024) */
@@ -4175,6 +4175,14 @@ html.is-auth-gated body {
   top: calc(var(--header-h) + 20px);
 }
 
+.bb-mailing-preview .vd-toggle button {
+  color: var(--ink);
+}
+
+.bb-mailing-preview .vd-toggle button[aria-pressed='true'] {
+  color: var(--on-brand);
+}
+
 .bb-follow-group {
   display: flex;
   flex-direction: column;
@@ -4248,11 +4256,161 @@ html.is-auth-gated body {
   transform: translateY(-1px);
 }
 
+.bb-mailing-deal--detailed {
+  padding: 14px 16px;
+}
+
+.bb-mailing-deal__price {
+  font-size: 13px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.bb-mailing-deal__save {
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+.bb-mailing-deal__specs {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-muted);
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+}
+
+.bb-mailing-deal__specs strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.bb-email-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--surface-sunk);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+}
+
+.bb-email-meta__row {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.bb-email-meta__label {
+  font: 700 11px/1 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.bb-briefing-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bb-briefing-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  padding: 10px 6px;
+  border-radius: var(--radius-md);
+  background: var(--surface-sunk);
+  border: 1px solid var(--line);
+}
+
+.bb-briefing-stat strong {
+  font: 800 17px/1.1 var(--font-mono);
+  color: var(--brand);
+}
+
+.bb-briefing-stat span {
+  font: 700 10.5px/1.2 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+
+.bb-email-frame-wrap {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  background: #08090d;
+}
+
+.bb-email-iframe {
+  display: block;
+  width: 100%;
+  height: 540px;
+  border: 0;
+  background: #08090d;
+}
+
+.bb-news-highlights {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.bb-news-highlights li {
+  font: 600 12.5px/1.2 var(--font-sans);
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunk);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+}
+
+.bb-drops-newsletter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 18px 22px;
+  border-color: var(--brand-border);
+}
+
+.bb-drops-newsletter-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex: 1 1 340px;
+  justify-content: flex-end;
+}
+
 @media (max-width: 960px) {
   .bb-mailing-grid {
     grid-template-columns: 1fr;
   }
   .bb-mailing-preview {
     position: static;
+  }
+}
+
+@media (max-width: 560px) {
+  .bb-briefing-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bb-drops-newsletter-form {
+    justify-content: stretch;
   }
 }

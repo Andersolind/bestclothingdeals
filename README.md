@@ -45,7 +45,7 @@ npm run test:e2e
 
 ### Deploying to Netlify & Enabling Resend 2-Way Authentication
 
-The repository is pre-configured with `netlify.toml`, a Netlify Function (`netlify/functions/api.mjs`) backed by **Netlify Blobs**, a scheduled catalog sync function (`netlify/functions/sync-catalog.mjs`), a scheduled **Weekly Deals & Drops Mailing List** function (`netlify/functions/send-weekly-digest.mjs`, running every Monday at `13:00 UTC`), and an Edge Function (`netlify/edge-functions/anti-scrape.js`).
+The repository is pre-configured with `netlify.toml`, a Netlify Function (`netlify/functions/api.mjs`) backed by **Netlify Blobs**, a scheduled catalog sync function (`netlify/functions/sync-catalog.mjs`), a scheduled **Daily Clothing Drops Newsletter** function (`netlify/functions/send-daily-newsletter.mjs`, running every day at `13:00 UTC`) plus a Monday weekly roundup function (`netlify/functions/send-weekly-digest.mjs`, running Mondays at `13:30 UTC`), and an Edge Function (`netlify/edge-functions/anti-scrape.js`). Every page on the site is completely open and unrestricted to browse — sign-up is optional and only needed when a user wants to subscribe to the Daily Drops Newsletter or member account features.
 
 To activate live **2-way authentication emails with Resend** on Netlify:
 

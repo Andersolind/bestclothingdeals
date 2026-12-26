@@ -1,6 +1,6 @@
 <template>
   <div
-    v-if="app.commandOpen && app.user"
+    v-if="app.commandOpen"
     class="bb-cmdk-layer"
     role="dialog"
     aria-modal="true"
@@ -161,6 +161,11 @@
           <strong>{{ app.t('alertsPageTitle') }}</strong>
           <span class="vd-mono vd-muted" style="margin-left:auto">{{ app.alertsCount }}</span>
         </button>
+        <button type="button" class="bb-cmdk__item" @click="go(`/${app.locale}/mailing-list`)">
+          <span class="vd-badge vd-badge--top">DAILY</span>
+          <strong>{{ app.t('mailingListNavLabel') }}</strong>
+          <span class="vd-mono vd-muted" style="margin-left:auto">{{ app.t('dailyNewsletterBadge') }}</span>
+        </button>
         <button type="button" class="bb-cmdk__item" @click="app.toggleTheme(); close()">
           <span class="vd-badge vd-badge--top">UI</span>
           <strong>{{ app.theme === 'dark' ? app.t('switchToLight') : app.t('switchToDark') }}</strong>
@@ -250,7 +255,6 @@ function submitSearch() {
 }
 
 function onGlobalKeydown(e) {
-  if (!app.user) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault();
     app.commandOpen = !app.commandOpen;

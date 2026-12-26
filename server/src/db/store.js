@@ -123,7 +123,10 @@ function normalizeNewsletterEntry(entry) {
     userId: String(entry.userId || ''),
     status: entry.status === 'unsubscribed' ? 'unsubscribed' : 'active',
     locale: String(entry.locale || 'en-ca').toLowerCase(),
-    frequency: entry.frequency === 'drops_only' ? 'drops_only' : 'weekly',
+    frequency:
+      entry.frequency === 'drops_only' || entry.frequency === 'weekly' || entry.frequency === 'daily'
+        ? entry.frequency
+        : 'daily',
     minDiscountPct: Number.isFinite(minDisc) && minDisc >= 0 && minDisc <= 90 ? Math.round(minDisc) : 20,
     includeTodaysDrops: entry.includeTodaysDrops !== false,
     includeRecordLows: entry.includeRecordLows !== false,
@@ -809,9 +812,9 @@ class Store {
       status: status === 'unsubscribed' ? 'unsubscribed' : 'active',
       locale: String(locale || existing?.locale || linkedUser?.locale || 'en-ca').toLowerCase(),
       frequency:
-        frequency === 'drops_only' || frequency === 'weekly'
+        frequency === 'daily' || frequency === 'drops_only' || frequency === 'weekly'
           ? frequency
-          : existing?.frequency || 'weekly',
+          : existing?.frequency || 'daily',
       minDiscountPct:
         parsedMinDisc !== null && Number.isFinite(parsedMinDisc)
           ? Math.max(0, Math.min(80, Math.round(parsedMinDisc)))
@@ -903,6 +906,7 @@ class Store {
     const entry = {
       id: `dig-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
       triggeredBy: String(run.triggeredBy || 'manual'),
+      cadence: String(run.cadence || 'daily'),
       testOnly: Boolean(run.testOnly),
       totalSubscribers: Number(run.totalSubscribers || 0),
       sentCount: Number(run.sentCount || 0),
@@ -991,6 +995,7 @@ class Store {
     twoFactorChannel = 'email',
     signupMethod = 'password_2fa',
     signupSource = '',
+    wantsDailyNewsletter = false,
   }) {
     const cleanEmail = String(email || '').trim().toLowerCase();
     const cleanPhone = normalizePhoneNumber(phone);
@@ -1011,6 +1016,7 @@ class Store {
       locale,
       signupMethod: String(signupMethod || 'password_2fa').slice(0, 40),
       signupSource: String(signupSource || '').trim().slice(0, 120),
+      wantsDailyNewsletter: Boolean(wantsDailyNewsletter),
       lastEmailStatus: null,
       lastEmailMessageId: null,
       createdAt: now,

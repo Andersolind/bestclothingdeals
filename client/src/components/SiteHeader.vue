@@ -31,6 +31,10 @@
       <RouterLink class="bb-nav__link" :to="`/${app.locale}/shops`" @click="megaOpen = false">
         {{ app.t('navShops') }}
       </RouterLink>
+
+      <RouterLink class="bb-nav__link" :to="`/${app.locale}/mailing-list`" rel="nofollow" data-nav-newsletter @click="megaOpen = false">
+        {{ app.t('navNewsletter') }}
+      </RouterLink>
     </nav>
 
     <!-- Command Palette Search Trigger -->
@@ -198,6 +202,7 @@
     <RouterLink class="bb-nav__link" :to="`/${app.locale}/compare`">{{ app.t('navCompare') }}</RouterLink>
     <RouterLink class="bb-nav__link" :to="`/${app.locale}/brands`">{{ app.t('navBrands') }}</RouterLink>
     <RouterLink class="bb-nav__link" :to="`/${app.locale}/shops`">{{ app.t('navShops') }}</RouterLink>
+    <RouterLink class="bb-nav__link" :to="`/${app.locale}/mailing-list`" rel="nofollow">{{ app.t('navNewsletter') }}</RouterLink>
   </nav>
 </template>
 
