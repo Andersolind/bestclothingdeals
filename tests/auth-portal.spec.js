@@ -103,7 +103,7 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
       expect(statusDefault.usingResendSandboxSender).toBe(true);
 
       // 2. Custom RESEND_FROM_EMAIL + exact Resend API v1 request body & headers
-      process.env.RESEND_FROM_EMAIL = 'auth@bestclothingdeals.com';
+      process.env.RESEND_FROM_EMAIL = 'info@bestclothingdeals.ca';
       const captured = [];
       globalThis.fetch = async (url, init) => {
         captured.push({ url: String(url), init, body: JSON.parse(init.body) });
@@ -118,7 +118,7 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
         to: 'buyer@example.ca',
         toName: 'Buyer',
         code: '654321',
-        actionUrl: 'https://bestclothingdeals.com/en-ca/signin?mode=2fa&token=abc.def.ghi',
+        actionUrl: 'https://bestclothingdeals.ca/en-ca/signin?mode=2fa&token=abc.def.ghi',
         lang: 'en',
         idempotencyKey: '2fa-unit-nonce',
       });
@@ -129,7 +129,7 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
       expect(captured[0].url).toBe('https://api.resend.com/emails');
       expect(captured[0].init.headers.Authorization).toBe('Bearer re_test_123456789');
       expect(captured[0].init.headers['Idempotency-Key']).toBe('2fa-unit-nonce');
-      expect(captured[0].body.from).toBe('Best Clothing Deals <auth@bestclothingdeals.com>');
+      expect(captured[0].body.from).toBe('Best Clothing Deals <info@bestclothingdeals.ca>');
       expect(captured[0].body.to).toEqual(['buyer@example.ca']);
       expect(captured[0].body.html).toContain('654321');
       expect(captured[0].body.html).toContain('Approve sign-in');
@@ -153,7 +153,7 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
       const nfScript = `
         import netlifyApiHandler from './netlify/functions/api.mjs';
         process.env.RESEND_API_KEY = 're_test_nf_987654';
-        process.env.RESEND_FROM_EMAIL = 'auth@bestclothingdeals.com';
+        process.env.RESEND_FROM_EMAIL = 'info@bestclothingdeals.ca';
         process.env.JWT_SECRET = 'netlify-function-test-jwt-secret-32-chars-min';
         let lastResendBody = null;
         let failNextSend = false;
@@ -736,7 +736,7 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
       created_at: new Date().toISOString(),
       data: {
         email_id: regData.messageId,
-        from: 'auth@bestclothingdeals.com',
+        from: 'info@bestclothingdeals.ca',
         to: [trackedEmail],
         subject: 'Your 2-way sign-in code — Best Clothing Deals',
       },
@@ -790,7 +790,7 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
       data: {
         email_id: `re_inbound_${Date.now()}`,
         from: trackedEmail,
-        to: ['replies@bestclothingdeals.com'],
+        to: ['info@bestclothingdeals.ca'],
         subject: 'Re: 2-Way Email Delivery Test',
       },
     });
@@ -810,8 +810,8 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
     });
     expect(nonAdminRes.status()).toBe(403);
 
-    // 4. Sign in as configured ADMIN_EMAILS user (`admin@bestclothingdeals.com`) via UI + verify analytics events (no PII)
-    const adminEmail = 'admin@bestclothingdeals.com';
+    // 4. Sign in as configured ADMIN_EMAILS user (`info@bestclothingdeals.ca`) via UI + verify analytics events (no PII)
+    const adminEmail = 'info@bestclothingdeals.ca';
     const adminPassword = 'AdminPassword2026!';
     // Ensure admin user exists or sign in freshly via UI
     const preReg = await request.post('/api/auth/register', {
@@ -1015,7 +1015,7 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
     await expect(page.locator('[data-mailing-status-msg]')).toBeVisible();
 
     // 5. Admin triggers daily newsletter batch dispatch (and verifies daily cooldown + CSV export)
-    const adminEmail = 'admin@bestclothingdeals.com';
+    const adminEmail = 'info@bestclothingdeals.ca';
     const adminPassword = 'AdminPassword2026!';
     const loginRes = await request.post('/api/auth/login', {
       data: { email: adminEmail, password: adminPassword },

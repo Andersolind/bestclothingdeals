@@ -6,7 +6,7 @@
 
 import { slugify } from './catalogClassifier.js';
 
-const USER_AGENT = 'BestClothingDeals/1.0 (+https://bestclothingdeals.com)';
+const USER_AGENT = 'BestClothingDeals/1.0 (+https://bestclothingdeals.ca)';
 
 const OVERPASS_ENDPOINTS = [
   'https://maps.mail.ru/osm/tools/overpass/api/interpreter',

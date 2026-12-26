@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const META_PATH = path.resolve(__dirname, '../server/data/live-catalog-meta.json');
 const DROPS_PATH = path.resolve(__dirname, '../server/data/daily-drops-report.json');
-const SITE_ORIGIN = 'https://bestclothingdeals.com';
+const SITE_ORIGIN = 'https://bestclothingdeals.ca';
 
 const meta = fs.existsSync(META_PATH) ? JSON.parse(fs.readFileSync(META_PATH, 'utf8')) : null;
 const report = fs.existsSync(DROPS_PATH) ? JSON.parse(fs.readFileSync(DROPS_PATH, 'utf8')) : null;

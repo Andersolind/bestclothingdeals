@@ -67,7 +67,7 @@ test.describe('Deep links & vendor validation flow', () => {
           status: 'fallback',
           httpStatus: 200,
           shopName: 'Test Boutique',
-          url: 'https://bestclothingdeals.com/en-ca/deals',
+          url: 'https://bestclothingdeals.ca/en-ca/deals',
           fallbackUsed: true,
           originalReason: 'Vendor page moved',
           checkedAt: new Date().toISOString(),

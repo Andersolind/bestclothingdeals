@@ -59,7 +59,7 @@ jobs:
       - name: Commit and push fresh deals to main (triggers Netlify deploy)
         run: |
           git config user.name "BestClothingDeals Bot"
-          git config user.email "bot@bestclothingdeals.com"
+          git config user.email "info@bestclothingdeals.ca"
           git add server/src/db/liveCatalogData.js server/data/live-catalog-meta.json server/data/price-history.json server/data/daily-drops-report.json public/sitemap.xml
           if git diff --cached --quiet; then
             echo "No catalog changes detected tonight."

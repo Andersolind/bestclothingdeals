@@ -11,7 +11,7 @@
 
 import crypto from 'node:crypto';
 
-const DEFAULT_FROM_EMAIL = 'deals@bestclothingdeals.com';
+const DEFAULT_FROM_EMAIL = 'info@bestclothingdeals.ca';
 const RESEND_SANDBOX_FROM_EMAIL = 'onboarding@resend.dev';
 const DEFAULT_FROM_NAME = 'Best Clothing Deals';
 

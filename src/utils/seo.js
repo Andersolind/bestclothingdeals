@@ -6,7 +6,7 @@
 import { getMarket, SUPPORTED_LOCALES, isSupportedLocale, convertFromCad } from '../config/markets.js';
 import { MESSAGES } from '../i18n/messages.js';
 
-export const SITE_ORIGIN = 'https://bestclothingdeals.com';
+export const SITE_ORIGIN = 'https://bestclothingdeals.ca';
 export const SITE_NAME = 'Best Clothing Deals';
 export const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/logo-512.png`;
 export const INDEX_ROBOTS = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
@@ -155,20 +155,20 @@ export const ORG_JSON_LD = {
   '@graph': [
     {
       '@type': 'ClothingStore',
-      '@id': 'https://bestclothingdeals.com/#organization',
+      '@id': 'https://bestclothingdeals.ca/#organization',
       name: 'Best Clothing Deals',
       alternateName: 'Best Clothing Deals Radar',
-      url: 'https://bestclothingdeals.com/en-ca',
+      url: 'https://bestclothingdeals.ca/en-ca',
       logo: {
         '@type': 'ImageObject',
-        '@id': 'https://bestclothingdeals.com/#logo',
-        url: 'https://bestclothingdeals.com/logo-512.png',
-        contentUrl: 'https://bestclothingdeals.com/logo-512.png',
+        '@id': 'https://bestclothingdeals.ca/#logo',
+        url: 'https://bestclothingdeals.ca/logo-512.png',
+        contentUrl: 'https://bestclothingdeals.ca/logo-512.png',
         width: 512,
         height: 512,
         caption: 'Best Clothing Deals',
       },
-      image: 'https://bestclothingdeals.com/logo-512.png',
+      image: 'https://bestclothingdeals.ca/logo-512.png',
       description:
         'Independent clothing, streetwear, outerwear, and footwear price tracker monitoring 70+ boutiques across Canada, the US, the UK, Portugal, and Italy.',
       priceRange: '$-$$$$',
@@ -209,14 +209,14 @@ export const ORG_JSON_LD = {
     },
     {
       '@type': 'WebSite',
-      '@id': 'https://bestclothingdeals.com/#website',
+      '@id': 'https://bestclothingdeals.ca/#website',
       name: 'Best Clothing Deals',
-      url: 'https://bestclothingdeals.com/en-ca',
+      url: 'https://bestclothingdeals.ca/en-ca',
       inLanguage: ['en-CA', 'fr-CA', 'en-US', 'en-GB', 'pt-PT', 'it-IT'],
-      publisher: { '@id': 'https://bestclothingdeals.com/#organization' },
+      publisher: { '@id': 'https://bestclothingdeals.ca/#organization' },
       potentialAction: {
         '@type': 'SearchAction',
-        target: 'https://bestclothingdeals.com/en-ca/search?q={search_term_string}',
+        target: 'https://bestclothingdeals.ca/en-ca/search?q={search_term_string}',
         'query-input': 'required name=search_term_string',
       },
     },

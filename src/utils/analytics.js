@@ -3,7 +3,7 @@
  *
  * Activated automatically when public env vars are configured:
  *   - NEXT_PUBLIC_GA4_MEASUREMENT_ID   (e.g. G-XXXXXXXXXX)
- *   - NEXT_PUBLIC_PLAUSIBLE_DOMAIN     (e.g. bestclothingdeals.com)
+ *   - NEXT_PUBLIC_PLAUSIBLE_DOMAIN     (e.g. bestclothingdeals.ca)
  *   - NEXT_PUBLIC_PLAUSIBLE_SCRIPT_URL (optional self-hosted Plausible script URL)
  *
  * Never sends raw PII (emails/phone numbers) to third-party analytics providers.

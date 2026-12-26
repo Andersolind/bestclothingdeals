@@ -47,12 +47,12 @@ test.describe('Anti-Scrape, Strict CORS, Rate Limiting & Security Headers', () =
 
     const allowedRes = await request.get('/api/products?limit=4', {
       headers: {
-        Origin: 'https://bestclothingdeals.com',
+        Origin: 'https://bestclothingdeals.ca',
         'X-BCD-Client': 'web',
       },
     });
     expect(allowedRes.status()).toBe(200);
-    expect(allowedRes.headers()['access-control-allow-origin']).toBe('https://bestclothingdeals.com');
+    expect(allowedRes.headers()['access-control-allow-origin']).toBe('https://bestclothingdeals.ca');
     expect(allowedRes.headers()['access-control-allow-origin']).not.toBe('*');
     expect(allowedRes.headers()['vary']).toContain('Origin');
     expect(allowedRes.headers()['x-robots-tag']).toContain('noindex');
@@ -64,8 +64,8 @@ test.describe('Anti-Scrape, Strict CORS, Rate Limiting & Security Headers', () =
   });
 
   test('validates production same-origin rule, preview origin allowlist, and rate limiter thresholds', () => {
-    expect(isAllowedOrigin('https://bestclothingdeals.com')).toBe(true);
-    expect(isAllowedOrigin('https://www.bestclothingdeals.com')).toBe(true);
+    expect(isAllowedOrigin('https://bestclothingdeals.ca')).toBe(true);
+    expect(isAllowedOrigin('https://www.bestclothingdeals.ca')).toBe(true);
     expect(isAllowedOrigin('https://deploy-preview-42--bestclothingdeals.netlify.app')).toBe(true);
     expect(isAllowedOrigin('https://best-clothing-deals.netlify.app')).toBe(true);
     expect(isAllowedOrigin('https://random-other-site.netlify.app')).toBe(false);
@@ -105,7 +105,7 @@ test.describe('Anti-Scrape, Strict CORS, Rate Limiting & Security Headers', () =
       method: 'GET',
       pathname: '/api/products',
       headers: {
-        host: 'bestclothingdeals.com',
+        host: 'bestclothingdeals.ca',
         'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130.0.0.0',
       },
       remoteIp: '203.0.113.10',
@@ -119,7 +119,7 @@ test.describe('Anti-Scrape, Strict CORS, Rate Limiting & Security Headers', () =
       method: 'POST',
       pathname: '/api/webhooks/resend',
       headers: {
-        host: 'bestclothingdeals.com',
+        host: 'bestclothingdeals.ca',
         'user-agent': 'Svix-Webhooks/1.0',
         'svix-id': 'msg_test',
       },
@@ -129,10 +129,10 @@ test.describe('Anti-Scrape, Strict CORS, Rate Limiting & Security Headers', () =
     expect(resendWebhookSec.allowed).toBe(true);
 
     const resendWebhookEdge = evaluateEdgeRequest(
-      new Request('https://bestclothingdeals.com/api/webhooks/resend', {
+      new Request('https://bestclothingdeals.ca/api/webhooks/resend', {
         method: 'POST',
         headers: {
-          host: 'bestclothingdeals.com',
+          host: 'bestclothingdeals.ca',
           'user-agent': 'Svix-Webhooks/1.0',
         },
       }),
@@ -141,7 +141,7 @@ test.describe('Anti-Scrape, Strict CORS, Rate Limiting & Security Headers', () =
     expect(resendWebhookEdge.action).toBe('next');
 
     const okHeaders = {
-      host: 'bestclothingdeals.com',
+      host: 'bestclothingdeals.ca',
       'sec-fetch-site': 'same-origin',
       'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130.0.0.0',
     };
@@ -170,7 +170,7 @@ test.describe('Anti-Scrape, Strict CORS, Rate Limiting & Security Headers', () =
       const w = evaluateApiSecurity({
         method: 'POST',
         pathname: '/api/links/validate',
-        headers: { ...okHeaders, origin: 'https://bestclothingdeals.com' },
+        headers: { ...okHeaders, origin: 'https://bestclothingdeals.ca' },
         remoteIp: '203.0.113.12',
         rateLimiter: testLimiter,
       });
@@ -179,7 +179,7 @@ test.describe('Anti-Scrape, Strict CORS, Rate Limiting & Security Headers', () =
     const writeBlocked = evaluateApiSecurity({
       method: 'POST',
       pathname: '/api/links/validate',
-      headers: { ...okHeaders, origin: 'https://bestclothingdeals.com' },
+      headers: { ...okHeaders, origin: 'https://bestclothingdeals.ca' },
       remoteIp: '203.0.113.12',
       rateLimiter: testLimiter,
     });
@@ -198,8 +198,8 @@ test.describe('Anti-Scrape, Strict CORS, Rate Limiting & Security Headers', () =
       'Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)',
     ];
     for (const ua of allowedBots) {
-      const req = new Request('https://bestclothingdeals.com/en-ca/deals', {
-        headers: { 'user-agent': ua, host: 'bestclothingdeals.com' },
+      const req = new Request('https://bestclothingdeals.ca/en-ca/deals', {
+        headers: { 'user-agent': ua, host: 'bestclothingdeals.ca' },
       });
       expect(evaluateEdgeRequest(req, { ip: '66.249.66.1' }).action).toBe('next');
     }
@@ -217,8 +217,8 @@ test.describe('Anti-Scrape, Strict CORS, Rate Limiting & Security Headers', () =
       '',
     ];
     for (const ua of blockedBots) {
-      const req = new Request('https://bestclothingdeals.com/en-ca/deals', {
-        headers: { 'user-agent': ua, host: 'bestclothingdeals.com' },
+      const req = new Request('https://bestclothingdeals.ca/en-ca/deals', {
+        headers: { 'user-agent': ua, host: 'bestclothingdeals.ca' },
       });
       const verdict = evaluateEdgeRequest(req, { ip: '198.51.100.7' });
       expect(verdict.action).toBe('block');
@@ -226,9 +226,11 @@ test.describe('Anti-Scrape, Strict CORS, Rate Limiting & Security Headers', () =
     }
 
     for (const [rawUrl, host, expectedLoc] of [
-      ['https://www.bestclothingdeals.com/en-ca/deals/', 'www.bestclothingdeals.com', 'https://bestclothingdeals.com/en-ca/deals'],
-      ['https://bestclothingdeals.com/en-ca/', 'bestclothingdeals.com', 'https://bestclothingdeals.com/en-ca'],
-      ['https://bestclothingdeals.com/en-ca/deals.html', 'bestclothingdeals.com', 'https://bestclothingdeals.com/en-ca/deals'],
+      ['https://www.bestclothingdeals.ca/en-ca/deals/', 'www.bestclothingdeals.ca', 'https://bestclothingdeals.ca/en-ca/deals'],
+      ['https://bestclothingdeals.com/en-ca/deals', 'bestclothingdeals.com', 'https://bestclothingdeals.ca/en-ca/deals'],
+      ['https://www.bestclothingdeals.com/en-ca/deals/', 'www.bestclothingdeals.com', 'https://bestclothingdeals.ca/en-ca/deals'],
+      ['https://bestclothingdeals.ca/en-ca/', 'bestclothingdeals.ca', 'https://bestclothingdeals.ca/en-ca'],
+      ['https://bestclothingdeals.ca/en-ca/deals.html', 'bestclothingdeals.ca', 'https://bestclothingdeals.ca/en-ca/deals'],
     ]) {
       const req = new Request(rawUrl, {
         headers: {
@@ -253,7 +255,7 @@ test.describe('Anti-Scrape, Strict CORS, Rate Limiting & Security Headers', () =
       'User-agent: Twitterbot',
       'User-agent: GPTBot',
       'User-agent: ClaudeBot',
-      'Sitemap: https://bestclothingdeals.com/sitemap.xml',
+      'Sitemap: https://bestclothingdeals.ca/sitemap.xml',
     ]) {
       expect(robots).toContain(token);
     }

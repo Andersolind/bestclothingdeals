@@ -32,7 +32,7 @@ async function parseJsonBody(req) {
 }
 
 export default async function handler(req, context) {
-  const url = new URL(req.url, 'https://bestclothingdeals.com');
+  const url = new URL(req.url, 'https://bestclothingdeals.ca');
   const sec = evaluateApiSecurity({
     method: req.method,
     pathname: url.pathname,

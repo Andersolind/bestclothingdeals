@@ -9,8 +9,6 @@
 const PRODUCTION_ORIGINS = new Set([
   'https://bestclothingdeals.ca',
   'https://www.bestclothingdeals.ca',
-  'https://bestclothingdeals.com',
-  'https://www.bestclothingdeals.com',
 ]);
 
 const NETLIFY_PREVIEW_ORIGIN_RE =

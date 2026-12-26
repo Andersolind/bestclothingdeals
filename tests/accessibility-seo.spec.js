@@ -34,13 +34,13 @@ test.describe('Best Clothing Deals — SEO, Prerendering & WCAG 2.2 AA Complianc
     const robotsTxt = await robotsRes.text();
     expect(robotsTxt).toContain('User-agent: *');
     expect(robotsTxt).toContain('Disallow: /api/');
-    expect(robotsTxt).toContain('Sitemap: https://bestclothingdeals.com/sitemap.xml');
+    expect(robotsTxt).toContain('Sitemap: https://bestclothingdeals.ca/sitemap.xml');
 
     const sitemapRes = await request.get('/sitemap.xml');
     expect(sitemapRes.status()).toBe(200);
     const xml = await sitemapRes.text();
-    expect(xml).toContain('<loc>https://bestclothingdeals.com/en-ca</loc>');
-    expect(xml).toContain('<loc>https://bestclothingdeals.com/fr-ca</loc>');
+    expect(xml).toContain('<loc>https://bestclothingdeals.ca/en-ca</loc>');
+    expect(xml).toContain('<loc>https://bestclothingdeals.ca/fr-ca</loc>');
     expect(xml).toContain('hreflang="en-CA"');
     expect(xml).toContain('hreflang="fr-CA"');
     expect(xml).toContain('hreflang="x-default"');
@@ -63,7 +63,7 @@ test.describe('Best Clothing Deals — SEO, Prerendering & WCAG 2.2 AA Complianc
 
     await expect(page.locator('meta[name="geo.region"]')).toHaveAttribute('content', 'CA-ON');
     await expect(page.locator('meta[name="geo.placename"]')).toHaveAttribute('content', 'Toronto, Ontario');
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://bestclothingdeals.com/en-ca');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://bestclothingdeals.ca/en-ca');
     await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'en_CA');
     await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
 
@@ -71,7 +71,7 @@ test.describe('Best Clothing Deals — SEO, Prerendering & WCAG 2.2 AA Complianc
     const storeNode = orgLd['@graph']?.find((n) => n['@type'] === 'ClothingStore');
     const webSite = orgLd['@graph']?.find((n) => n['@type'] === 'WebSite');
     expect(storeNode?.name).toBe('Best Clothing Deals');
-    expect(storeNode?.logo?.url).toBe('https://bestclothingdeals.com/logo-512.png');
+    expect(storeNode?.logo?.url).toBe('https://bestclothingdeals.ca/logo-512.png');
     expect(webSite?.potentialAction?.['@type']).toBe('SearchAction');
 
     const home = await (await request.get('/api/home?locale=en-ca')).json();

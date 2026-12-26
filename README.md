@@ -53,10 +53,10 @@ To activate live **2-way authentication emails with Resend** on Netlify:
 2. In **Netlify → Site configuration → Environment variables**, set:
    - `JWT_SECRET` — a 64-character random hex string (`node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`)
    - `RESEND_API_KEY` — your Resend API key (`re_...`)
-   - `RESEND_FROM_EMAIL` — `onboarding@resend.dev` for sandbox testing, or a verified domain address such as `auth@bestclothingdeals.com`
+   - `RESEND_FROM_EMAIL` — `onboarding@resend.dev` for sandbox testing, or a verified domain address such as `info@bestclothingdeals.ca`
    - `MAILER_REPLY_TO` *(optional)* — reply-to address (e.g. `info@bestclothingdeals.ca`)
-   - `RESEND_WEBHOOK_SECRET` — Resend Webhook signing secret (`whsec_...`) pointing to `https://bestclothingdeals.com/api/webhooks/resend`
+   - `RESEND_WEBHOOK_SECRET` — Resend Webhook signing secret (`whsec_...`) pointing to `https://bestclothingdeals.ca/api/webhooks/resend`
    - `ADMIN_EMAILS` — comma-separated list of admin emails (e.g. `info@bestclothingdeals.ca`)
-   - `SITE_ORIGIN` — your site URL (e.g. `https://bestclothingdeals.com`)
+   - `SITE_ORIGIN` — your site URL (e.g. `https://bestclothingdeals.ca`)
    - `NEXT_PUBLIC_GA4_MEASUREMENT_ID` and/or `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` *(optional)*
 3. Redeploy your site.

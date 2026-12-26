@@ -765,8 +765,8 @@ export default function AdminView() {
                       <div className="vd-form-error" role="alert">
                         Sandbox sender active (<code className="vd-mono">onboarding@resend.dev</code>
                         ): Resend only delivers to your own Resend account email until you verify{' '}
-                        <code className="vd-mono">bestclothingdeals.com</code> and set{' '}
-                        <code className="vd-mono">RESEND_FROM_EMAIL=auth@bestclothingdeals.com</code>
+                        <code className="vd-mono">bestclothingdeals.ca</code> and set{' '}
+                        <code className="vd-mono">RESEND_FROM_EMAIL=info@bestclothingdeals.ca</code>
                         .
                       </div>
                     )}

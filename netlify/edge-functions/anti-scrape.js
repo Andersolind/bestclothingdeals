@@ -5,8 +5,6 @@
 const PRODUCTION_ORIGINS = new Set([
   'https://bestclothingdeals.ca',
   'https://www.bestclothingdeals.ca',
-  'https://bestclothingdeals.com',
-  'https://www.bestclothingdeals.com',
 ]);
 
 const NETLIFY_PREVIEW_ORIGIN_RE =
@@ -24,11 +22,12 @@ const UPPERCASE_LOCALE_PREFIX_RE = /^\/(en-ca|fr-ca|en-us|en-gb|pt-pt|it-it)(\/|
 
 function buildCanonicalRedirect(url, host) {
   const lowerHost = String(host || url.host || '').trim().toLowerCase();
-  const isWwwCom = lowerHost === 'www.bestclothingdeals.com';
-  const isWwwCa = lowerHost === 'www.bestclothingdeals.ca';
-  const isWww = isWwwCom || isWwwCa;
+  const isAliasHost =
+    lowerHost === 'www.bestclothingdeals.ca' ||
+    lowerHost === 'bestclothingdeals.com' ||
+    lowerHost === 'www.bestclothingdeals.com';
   let nextPath = url.pathname || '/';
-  let changed = isWww;
+  let changed = isAliasHost;
 
   if (nextPath !== '/index.html' && nextPath.endsWith('.html')) {
     nextPath = nextPath.slice(0, -5) || '/';
@@ -45,11 +44,7 @@ function buildCanonicalRedirect(url, host) {
   }
 
   if (!changed) return null;
-  const origin = isWwwCa
-    ? 'https://bestclothingdeals.ca'
-    : isWwwCom
-      ? 'https://bestclothingdeals.com'
-      : url.origin;
+  const origin = isAliasHost ? 'https://bestclothingdeals.ca' : url.origin;
   const location = `${origin}${nextPath}${url.search || ''}`;
   return new Response(null, {
     status: 301,

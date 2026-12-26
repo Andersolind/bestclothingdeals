@@ -131,4 +131,4 @@ Allow: /
 Disallow: /api/
 Disallow: /.netlify/
 
-Sitemap: https://bestclothingdeals.com/sitemap.xml
+Sitemap: https://bestclothingdeals.ca/sitemap.xml

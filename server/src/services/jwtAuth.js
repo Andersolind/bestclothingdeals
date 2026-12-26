@@ -9,7 +9,7 @@ export const SESSION_COOKIE_NAME = 'bcd_session';
 export const SESSION_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 days
 export const EMAIL_TOKEN_TTL_SECONDS = 15 * 60; // 15 minutes
 export const TWO_FACTOR_TTL_SECONDS = 10 * 60; // 10 minutes
-const JWT_ISSUER = 'bestclothingdeals.com';
+const JWT_ISSUER = 'bestclothingdeals.ca';
 
 const DEV_FALLBACK_SECRET = crypto
   .createHash('sha256')

@@ -84,7 +84,7 @@ export function resolvePublicOrigin(headers = {}) {
     const proto = isSecureRequest(headers) ? 'https' : 'http';
     return `${proto}://${host}`;
   }
-  return 'https://bestclothingdeals.com';
+  return 'https://bestclothingdeals.ca';
 }
 
 export function serializePublicUser(user) {

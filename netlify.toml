@@ -64,14 +64,26 @@
   force = true
 
 [[redirects]]
+  from = "https://bestclothingdeals.com/*"
+  to = "https://bestclothingdeals.ca/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://bestclothingdeals.com/*"
+  to = "https://bestclothingdeals.ca/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "https://www.bestclothingdeals.com/*"
-  to = "https://bestclothingdeals.com/:splat"
+  to = "https://bestclothingdeals.ca/:splat"
   status = 301
   force = true
 
 [[redirects]]
   from = "http://www.bestclothingdeals.com/*"
-  to = "https://bestclothingdeals.com/:splat"
+  to = "https://bestclothingdeals.ca/:splat"
   status = 301
   force = true
 

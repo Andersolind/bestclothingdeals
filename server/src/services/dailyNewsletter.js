@@ -667,14 +667,14 @@ function verdictLabel(verdict, copy) {
 export function buildDailyNewsletterEmail({
   subscriber = {},
   matched,
-  origin = 'https://bestclothingdeals.com',
+  origin = 'https://bestclothingdeals.ca',
   isWelcome = false,
 }) {
   const market = getMarket(subscriber?.locale || matched?.locale || 'en-ca');
   const lang = ['en', 'fr', 'pt', 'it'].includes(market.lang) ? market.lang : 'en';
   const copy = NEWSLETTER_COPY[lang] || NEWSLETTER_COPY.en;
   const frequency = normalizeNewsletterFrequency(subscriber?.frequency || matched?.frequency, 'daily');
-  const cleanOrigin = String(origin || 'https://bestclothingdeals.com').replace(/\/+$/, '');
+  const cleanOrigin = String(origin || 'https://bestclothingdeals.ca').replace(/\/+$/, '');
   const cleanEmail = String(subscriber?.email || 'info@bestclothingdeals.ca').trim().toLowerCase();
   const { manageToken, unsubscribeToken } = buildMailingTokens(cleanEmail);
 

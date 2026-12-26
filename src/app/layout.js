@@ -30,7 +30,7 @@ export const viewport = {
 };
 
 export const metadata = {
-  metadataBase: new URL('https://bestclothingdeals.com'),
+  metadataBase: new URL('https://bestclothingdeals.ca'),
   icons: {
     icon: '/favicon.svg',
     apple: '/logo-512.png',

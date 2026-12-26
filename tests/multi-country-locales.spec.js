@@ -52,13 +52,13 @@ test.describe('Multi-Country Expansion, Multi-Platform Feeds & Locales (CA / US 
     await page.locator('main h1').waitFor({ state: 'visible' });
     await expect(page.locator('html')).toHaveAttribute('lang', 'en-US');
     await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'en_US');
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://bestclothingdeals.com/en-us');
-    await expect(page.locator('link[rel="alternate"][hreflang="en-CA"]')).toHaveAttribute('href', 'https://bestclothingdeals.com/en-ca');
-    await expect(page.locator('link[rel="alternate"][hreflang="fr-CA"]')).toHaveAttribute('href', 'https://bestclothingdeals.com/fr-ca');
-    await expect(page.locator('link[rel="alternate"][hreflang="en-US"]')).toHaveAttribute('href', 'https://bestclothingdeals.com/en-us');
-    await expect(page.locator('link[rel="alternate"][hreflang="en-GB"]')).toHaveAttribute('href', 'https://bestclothingdeals.com/en-gb');
-    await expect(page.locator('link[rel="alternate"][hreflang="pt-PT"]')).toHaveAttribute('href', 'https://bestclothingdeals.com/pt-pt');
-    await expect(page.locator('link[rel="alternate"][hreflang="it-IT"]')).toHaveAttribute('href', 'https://bestclothingdeals.com/it-it');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://bestclothingdeals.ca/en-us');
+    await expect(page.locator('link[rel="alternate"][hreflang="en-CA"]')).toHaveAttribute('href', 'https://bestclothingdeals.ca/en-ca');
+    await expect(page.locator('link[rel="alternate"][hreflang="fr-CA"]')).toHaveAttribute('href', 'https://bestclothingdeals.ca/fr-ca');
+    await expect(page.locator('link[rel="alternate"][hreflang="en-US"]')).toHaveAttribute('href', 'https://bestclothingdeals.ca/en-us');
+    await expect(page.locator('link[rel="alternate"][hreflang="en-GB"]')).toHaveAttribute('href', 'https://bestclothingdeals.ca/en-gb');
+    await expect(page.locator('link[rel="alternate"][hreflang="pt-PT"]')).toHaveAttribute('href', 'https://bestclothingdeals.ca/pt-pt');
+    await expect(page.locator('link[rel="alternate"][hreflang="it-IT"]')).toHaveAttribute('href', 'https://bestclothingdeals.ca/it-it');
     await expect(page.locator('.bb-header .bb-logo__sub')).toContainText('USD');
 
     const usHomeAudit = await new AxeBuilder({ page }).withTags(WCAG22_TAGS).analyze();
@@ -163,11 +163,11 @@ test.describe('Multi-Country Expansion, Multi-Platform Feeds & Locales (CA / US 
     expect(res.status()).toBe(200);
     const xml = await res.text();
     for (const loc of ['en-ca', 'fr-ca', 'en-us', 'en-gb', 'pt-pt', 'it-it']) {
-      expect(xml).toContain(`<loc>https://bestclothingdeals.com/${loc}</loc>`);
+      expect(xml).toContain(`<loc>https://bestclothingdeals.ca/${loc}</loc>`);
     }
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
     expect(locs.length).toBeGreaterThanOrEqual(500);
-    const badSlugs = locs.filter((u) => !/^https:\/\/bestclothingdeals\.com\/(en-ca|fr-ca|en-us|en-gb|pt-pt|it-it)(\/[a-z0-9-]+)*$/.test(u));
+    const badSlugs = locs.filter((u) => !/^https:\/\/bestclothingdeals\.ca\/(en-ca|fr-ca|en-us|en-gb|pt-pt|it-it)(\/[a-z0-9-]+)*$/.test(u));
     expect(badSlugs).toEqual([]);
   });
 });
