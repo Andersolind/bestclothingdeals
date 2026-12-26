@@ -7,6 +7,8 @@
  */
 
 const PRODUCTION_ORIGINS = new Set([
+  'https://bestclothingdeals.ca',
+  'https://www.bestclothingdeals.ca',
   'https://bestclothingdeals.com',
   'https://www.bestclothingdeals.com',
 ]);
@@ -24,7 +26,7 @@ export const PAGE_SECURITY_HEADERS = {
   'X-Frame-Options': 'DENY',
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
-  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), interest-cohort=()',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
   'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
   'Content-Security-Policy': [
     "default-src 'self'",

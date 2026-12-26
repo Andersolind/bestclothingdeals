@@ -3,6 +3,8 @@
  */
 
 const PRODUCTION_ORIGINS = new Set([
+  'https://bestclothingdeals.ca',
+  'https://www.bestclothingdeals.ca',
   'https://bestclothingdeals.com',
   'https://www.bestclothingdeals.com',
 ]);
@@ -13,7 +15,7 @@ const NETLIFY_PREVIEW_ORIGIN_RE =
 const LOCAL_ORIGIN_RE = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
 
 const STATIC_BYPASS_RE =
-  /^\/(assets\/|images\/|favicon\.svg$|logo-512\.png$|robots\.txt$|sitemap\.xml$)/i;
+  /^\/(_next\/|assets\/|images\/|favicon\.svg$|logo-512\.png$|robots\.txt$|sitemap\.xml$)/i;
 
 const ALLOWED_SEO_AND_SOCIAL_BOT_RE =
   /(googlebot|google-inspectiontool|googleother|google-safety|storebot-google|adsbot-google|bingbot|duckduckbot|slurp|twitterbot|facebookexternalhit|facebot|linkedinbot|slackbot|discordbot|whatsapp|telegrambot|pinterestbot|applebot(?!-extended))/i;
@@ -22,7 +24,9 @@ const UPPERCASE_LOCALE_PREFIX_RE = /^\/(en-ca|fr-ca|en-us|en-gb|pt-pt|it-it)(\/|
 
 function buildCanonicalRedirect(url, host) {
   const lowerHost = String(host || url.host || '').trim().toLowerCase();
-  const isWww = lowerHost === 'www.bestclothingdeals.com';
+  const isWwwCom = lowerHost === 'www.bestclothingdeals.com';
+  const isWwwCa = lowerHost === 'www.bestclothingdeals.ca';
+  const isWww = isWwwCom || isWwwCa;
   let nextPath = url.pathname || '/';
   let changed = isWww;
 
@@ -41,7 +45,11 @@ function buildCanonicalRedirect(url, host) {
   }
 
   if (!changed) return null;
-  const origin = isWww ? 'https://bestclothingdeals.com' : url.origin;
+  const origin = isWwwCa
+    ? 'https://bestclothingdeals.ca'
+    : isWwwCom
+      ? 'https://bestclothingdeals.com'
+      : url.origin;
   const location = `${origin}${nextPath}${url.search || ''}`;
   return new Response(null, {
     status: 301,
@@ -279,5 +287,5 @@ export default async function handler(request, context) {
 
 export const config = {
   path: '/*',
-  excludedPath: ['/assets/*', '/images/*', '/favicon.svg', '/logo-512.png', '/robots.txt', '/sitemap.xml'],
+  excludedPath: ['/_next/*', '/assets/*', '/images/*', '/favicon.svg', '/logo-512.png', '/robots.txt', '/sitemap.xml'],
 };

@@ -9,6 +9,9 @@
 [functions]
   node_bundler = "esbuild"
 
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
 [dev]
   command = "npm run dev"
   targetPort = 3000
@@ -47,6 +50,18 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow, noarchive"
     Cache-Control = "no-store"
+
+[[redirects]]
+  from = "https://www.bestclothingdeals.ca/*"
+  to = "https://bestclothingdeals.ca/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.bestclothingdeals.ca/*"
+  to = "https://bestclothingdeals.ca/:splat"
+  status = 301
+  force = true
 
 [[redirects]]
   from = "https://www.bestclothingdeals.com/*"
