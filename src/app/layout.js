@@ -37,7 +37,7 @@ export const metadata = {
   },
 };
 
-const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('bcd-theme-v1');var theme=t==='dark'?'dark':'light';document.documentElement.dataset.theme=theme;var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content',theme==='dark'?'#0a0a0a':'#ffffff');}catch(e){document.documentElement.dataset.theme='light';}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('bcd-theme-v2');var theme=t==='dark'?'dark':'light';document.documentElement.dataset.theme=theme;var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content',theme==='dark'?'#0a0a0a':'#ffffff');}catch(e){document.documentElement.dataset.theme='light';}})();`;
 
 export default async function RootLayout({ children }) {
   const hdrs = await headers();

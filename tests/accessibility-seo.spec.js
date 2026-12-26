@@ -7,7 +7,7 @@ const WCAG22_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 async function setTheme(page, theme) {
   await page.addInitScript((t) => {
-    window.localStorage.setItem('bcd-theme-v1', t);
+    window.localStorage.setItem('bcd-theme-v2', t);
     window.localStorage.removeItem('bcd-province');
   }, theme);
 }

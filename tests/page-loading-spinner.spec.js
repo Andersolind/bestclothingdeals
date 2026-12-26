@@ -35,7 +35,7 @@ test.describe('SSR Immediate First-Paint & Route Transitions (Next.js App Router
 
     for (const theme of ['dark', 'light']) {
       await page.addInitScript((t) => {
-        window.localStorage.setItem('bcd-theme-v1', t);
+        window.localStorage.setItem('bcd-theme-v2', t);
       }, theme);
 
       await page.goto('/en-ca', { waitUntil: 'domcontentloaded' });

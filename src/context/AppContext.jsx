@@ -127,7 +127,7 @@ export function AppProvider({ locale: initialLocale = 'en-ca', initialBootstrap 
   useEffect(() => {
     initAnalytics();
     try {
-      const savedTheme = localStorage.getItem('bcd-theme-v1') === 'dark' ? 'dark' : 'light';
+      const savedTheme = localStorage.getItem('bcd-theme-v2') === 'dark' ? 'dark' : 'light';
       setThemeState(savedTheme);
       document.documentElement.dataset.theme = savedTheme;
       const metaTheme = document.head.querySelector('meta[name="theme-color"]');
@@ -196,7 +196,7 @@ export function AppProvider({ locale: initialLocale = 'en-ca', initialBootstrap 
         metaTheme.setAttribute('content', resolved === 'dark' ? '#0a0a0a' : '#ffffff');
       }
       try {
-        localStorage.setItem('bcd-theme-v1', resolved);
+        localStorage.setItem('bcd-theme-v2', resolved);
       } catch {}
     }
   }, []);

@@ -88,7 +88,7 @@ test.describe('Live Clothing Catalog & Multilingual Fashion Search', () => {
     await expect(page.locator('.vd-card').first()).toBeVisible();
 
     for (const theme of ['dark', 'light']) {
-      await page.evaluate((t) => localStorage.setItem('bcd-theme-v1', t), theme);
+      await page.evaluate((t) => localStorage.setItem('bcd-theme-v2', t), theme);
       await page.goto('/en-ca/search?q=jacket');
       await page.locator('.vd-card').first().waitFor({ state: 'visible' });
       const searchAudit = await new AxeBuilder({ page }).withTags(WCAG22_TAGS).analyze();
