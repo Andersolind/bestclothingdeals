@@ -53,7 +53,7 @@ export default function SiteHeader() {
             {app.t('navCategories')}
           </button>
 
-          <Link className="bb-nav__link" href={`/${app.locale}/todays-drops`} onClick={() => setMegaOpen(false)}>
+          <Link className="bb-nav__link bb-nav__link--sale" href={`/${app.locale}/todays-drops`} onClick={() => setMegaOpen(false)}>
             {app.t('navTodaysDrops')}
           </Link>
 
@@ -258,7 +258,7 @@ export default function SiteHeader() {
           {app.t('navCategories')}
         </button>
         <Link className="bb-nav__link" href={`/${app.locale}/deals`}>{app.t('navExplore')}</Link>
-        <Link className="bb-nav__link" href={`/${app.locale}/todays-drops`}>{app.t('navTodaysDrops')}</Link>
+        <Link className="bb-nav__link bb-nav__link--sale" href={`/${app.locale}/todays-drops`}>{app.t('navTodaysDrops')}</Link>
         <Link className="bb-nav__link" href={`/${app.locale}/builder`}>{app.t('navBuilder')}</Link>
         <Link className="bb-nav__link" href={`/${app.locale}/compare`}>{app.t('navCompare')}</Link>
         <Link className="bb-nav__link" href={`/${app.locale}/brands`}>{app.t('navBrands')}</Link>

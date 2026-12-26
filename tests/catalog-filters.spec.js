@@ -70,17 +70,17 @@ test.describe('Instant Catalog & Home Filters (onchange + Active Filter Button)'
     await expect(filtersBtn.locator('.bb-nav__pill')).toHaveText('4');
     await expect(page.locator('.vd-list__main')).not.toHaveAttribute('aria-busy', 'true');
 
-    // 5. WCAG 2.2 AA audit in dark & light with active filters
-    await page.evaluate(() => window.scrollTo(0, 0));
-    const darkAudit = await new AxeBuilder({ page }).withTags(WCAG22_TAGS).analyze();
-    expect(darkAudit.violations, 'WCAG violations on /en-ca/deals [dark]').toEqual([]);
-
-    await page.locator('header .bb-act-icon[aria-label*="light" i]').click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-    await page.waitForTimeout(250);
+    // 5. WCAG 2.2 AA audit in light & dark with active filters
     await page.evaluate(() => window.scrollTo(0, 0));
     const lightAudit = await new AxeBuilder({ page }).withTags(WCAG22_TAGS).analyze();
     expect(lightAudit.violations, 'WCAG violations on /en-ca/deals [light]').toEqual([]);
+
+    await page.locator('header .bb-act-icon[aria-label*="dark" i]').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.waitForTimeout(250);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const darkAudit = await new AxeBuilder({ page }).withTags(WCAG22_TAGS).analyze();
+    expect(darkAudit.violations, 'WCAG violations on /en-ca/deals [dark]').toEqual([]);
 
     // 6. Clear all
     await page.locator('.vd-filters__head .vd-filters__clear').click();

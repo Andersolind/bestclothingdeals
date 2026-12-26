@@ -572,12 +572,12 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
     await expect(page.locator('[data-auth-dashboard]')).toBeVisible();
     await expect(page.locator('[data-auth-2fa-badge]')).toContainText('Protected: Text (SMS)');
 
-    // WCAG 2.2 AA on signed-in dashboard with 2FA panel in light mode
-    await page.locator('header .bb-act-icon[aria-label*="light" i]').click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    // WCAG 2.2 AA on signed-in dashboard with 2FA panel in dark mode
+    await page.locator('header .bb-act-icon[aria-label*="dark" i]').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.waitForTimeout(250);
-    const authedLightAxe = await new AxeBuilder({ page }).withTags(WCAG22_TAGS).analyze();
-    expect(authedLightAxe.violations, 'WCAG violations on /signin dashboard [light]').toEqual([]);
+    const authedDarkAxe = await new AxeBuilder({ page }).withTags(WCAG22_TAGS).analyze();
+    expect(authedDarkAxe.violations, 'WCAG violations on /signin dashboard [dark]').toEqual([]);
 
     // Sign out -> Sign back in -> triggers 2-Way Verification Challenge screen!
     await page.locator('[data-auth-logout]').click();
@@ -905,12 +905,12 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
     await page.locator('[data-admin-confirm-test]').click();
     await expect(page.locator('[data-admin-email-logs]')).toContainText('Confirmed');
 
-    // WCAG 2.2 AA on Admin Dashboard Email Tab (light)
-    await page.locator('header .bb-act-icon[aria-label*="light" i]').click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    // WCAG 2.2 AA on Admin Dashboard Email Tab (dark)
+    await page.locator('header .bb-act-icon[aria-label*="dark" i]').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.waitForTimeout(250);
-    const adminLightAxe = await new AxeBuilder({ page }).withTags(WCAG22_TAGS).analyze();
-    expect(adminLightAxe.violations, 'WCAG violations on /admin [light]').toEqual([]);
+    const adminDarkTabAxe = await new AxeBuilder({ page }).withTags(WCAG22_TAGS).analyze();
+    expect(adminDarkTabAxe.violations, 'WCAG violations on /admin [dark]').toEqual([]);
 
     expect(errors).toEqual([]);
   });
@@ -978,15 +978,15 @@ test.describe('JWT Sign-In Portal, 2-Way Auth (Email/SMS), Netlify API & Free Ma
     await page.locator('[data-preview-mode="details"]').click();
     await page.waitForTimeout(200);
 
-    // WCAG 2.2 AA on Daily Newsletter page in Dark & Light themes
-    const mlDarkAxe = await new AxeBuilder({ page }).withTags(WCAG22_TAGS).analyze();
-    expect(mlDarkAxe.violations, 'WCAG violations on /daily-newsletter [dark]').toEqual([]);
-
-    await page.locator('header .bb-act-icon[aria-label*="light" i]').click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-    await page.waitForTimeout(250);
+    // WCAG 2.2 AA on Daily Newsletter page in Light & Dark themes
     const mlLightAxe = await new AxeBuilder({ page }).withTags(WCAG22_TAGS).analyze();
     expect(mlLightAxe.violations, 'WCAG violations on /daily-newsletter [light]').toEqual([]);
+
+    await page.locator('header .bb-act-icon[aria-label*="dark" i]').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.waitForTimeout(250);
+    const mlDarkAxe = await new AxeBuilder({ page }).withTags(WCAG22_TAGS).analyze();
+    expect(mlDarkAxe.violations, 'WCAG violations on /daily-newsletter [dark]').toEqual([]);
 
     // Guest fills email directly and joins Daily Drops Newsletter without an account
     await page.locator('#ml-email').fill(guestEmail);

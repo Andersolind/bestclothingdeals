@@ -1,17 +1,8 @@
 import { headers } from 'next/headers';
-import { Barlow_Condensed, Outfit, JetBrains_Mono } from 'next/font/google';
+import { Outfit, JetBrains_Mono } from 'next/font/google';
 import { getMarket, isSupportedLocale } from '../config/markets.js';
 import { ORG_JSON_LD } from '../utils/seo.js';
 import '../styles/design-system.css';
-
-const barlowCondensed = Barlow_Condensed({
-  subsets: ['latin'],
-  weight: ['700', '800'],
-  style: ['normal', 'italic'],
-  display: 'optional',
-  adjustFontFallback: true,
-  variable: '--font-barlow-condensed',
-});
 
 const outfit = Outfit({
   subsets: ['latin'],
@@ -33,8 +24,8 @@ export const viewport = {
   width: 'device-width',
   initialScale: 1,
   themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#08090d' },
-    { media: '(prefers-color-scheme: light)', color: '#f6f5f1' },
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#0a0a0a' },
   ],
 };
 
@@ -46,7 +37,7 @@ export const metadata = {
   },
 };
 
-const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('bcd-theme-v1');var theme=t==='light'?'light':'dark';document.documentElement.dataset.theme=theme;var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content',theme==='light'?'#f6f5f1':'#08090d');}catch(e){document.documentElement.dataset.theme='dark';}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('bcd-theme-v1');var theme=t==='dark'?'dark':'light';document.documentElement.dataset.theme=theme;var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content',theme==='dark'?'#0a0a0a':'#ffffff');}catch(e){document.documentElement.dataset.theme='light';}})();`;
 
 export default async function RootLayout({ children }) {
   const hdrs = await headers();
@@ -57,12 +48,12 @@ export default async function RootLayout({ children }) {
   return (
     <html
       lang={market.hreflang}
-      data-theme="dark"
+      data-theme="light"
       suppressHydrationWarning
-      className={`${barlowCondensed.variable} ${outfit.variable} ${jetbrainsMono.variable}`}
+      className={`${outfit.variable} ${jetbrainsMono.variable}`}
     >
       <head>
-        <meta name="theme-color" content="#08090d" />
+        <meta name="theme-color" content="#ffffff" />
         <script
           id="bcd-org-ld"
           type="application/ld+json"

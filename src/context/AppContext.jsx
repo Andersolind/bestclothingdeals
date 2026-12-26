@@ -43,7 +43,7 @@ export function AppProvider({ locale: initialLocale = 'en-ca', initialBootstrap 
     : 'en-ca';
 
   const [locale, setLocaleState] = useState(normalizedLocale);
-  const [theme, setThemeState] = useState('dark');
+  const [theme, setThemeState] = useState('light');
   const [province, setProvinceState] = useState(() => getMarket(normalizedLocale).defaultRegion);
 
   const [categories, setCategories] = useState(() => initialBootstrap?.categories || []);
@@ -127,12 +127,12 @@ export function AppProvider({ locale: initialLocale = 'en-ca', initialBootstrap 
   useEffect(() => {
     initAnalytics();
     try {
-      const savedTheme = localStorage.getItem('bcd-theme-v1') === 'light' ? 'light' : 'dark';
+      const savedTheme = localStorage.getItem('bcd-theme-v1') === 'dark' ? 'dark' : 'light';
       setThemeState(savedTheme);
       document.documentElement.dataset.theme = savedTheme;
       const metaTheme = document.head.querySelector('meta[name="theme-color"]');
       if (metaTheme) {
-        metaTheme.setAttribute('content', savedTheme === 'light' ? '#f6f5f1' : '#08090d');
+        metaTheme.setAttribute('content', savedTheme === 'dark' ? '#0a0a0a' : '#ffffff');
       }
 
       const savedProv = localStorage.getItem('bcd-province');
@@ -187,13 +187,13 @@ export function AppProvider({ locale: initialLocale = 'en-ca', initialBootstrap 
   }, []);
 
   const applyTheme = useCallback((next) => {
-    const resolved = next === 'light' ? 'light' : 'dark';
+    const resolved = next === 'dark' ? 'dark' : 'light';
     setThemeState(resolved);
     if (typeof document !== 'undefined') {
       document.documentElement.dataset.theme = resolved;
       const metaTheme = document.head.querySelector('meta[name="theme-color"]');
       if (metaTheme) {
-        metaTheme.setAttribute('content', resolved === 'light' ? '#f6f5f1' : '#08090d');
+        metaTheme.setAttribute('content', resolved === 'dark' ? '#0a0a0a' : '#ffffff');
       }
       try {
         localStorage.setItem('bcd-theme-v1', resolved);
