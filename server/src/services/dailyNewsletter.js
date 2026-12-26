@@ -667,7 +667,7 @@ export function buildDailyNewsletterEmail({
   const copy = NEWSLETTER_COPY[lang] || NEWSLETTER_COPY.en;
   const frequency = normalizeNewsletterFrequency(subscriber?.frequency || matched?.frequency, 'daily');
   const cleanOrigin = String(origin || 'https://bestclothingdeals.com').replace(/\/+$/, '');
-  const cleanEmail = String(subscriber?.email || 'preview@bestclothingdeals.com').trim().toLowerCase();
+  const cleanEmail = String(subscriber?.email || 'info@bestclothingdeals.ca').trim().toLowerCase();
   const { manageToken, unsubscribeToken } = buildMailingTokens(cleanEmail);
 
   const manageUrl = `${cleanOrigin}/${market.locale}/mailing-list?token=${encodeURIComponent(manageToken)}`;

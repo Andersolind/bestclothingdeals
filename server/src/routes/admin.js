@@ -62,7 +62,7 @@ function requireAdmin(headers = {}) {
         data: {
           error: configured
             ? 'Admin access restricted. Your account email is not listed in ADMIN_EMAILS.'
-            : 'ADMIN_EMAILS is not configured yet. Add ADMIN_EMAILS=your@email.com in Netlify environment variables.',
+            : 'ADMIN_EMAILS is not configured yet. Add ADMIN_EMAILS=info@bestclothingdeals.ca in Netlify environment variables.',
           adminConfigured: configured,
           yourEmail: user.email || '',
         },

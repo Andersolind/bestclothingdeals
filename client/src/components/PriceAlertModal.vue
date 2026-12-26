@@ -69,7 +69,7 @@
               v-model="email"
               type="email"
               required
-              placeholder="shopper@example.com"
+              placeholder="info@bestclothingdeals.ca"
             />
           </div>
         </div>
@@ -101,7 +101,7 @@ const app = useAppStore();
 
 const targetInputEl = ref(null);
 const targetPrice = ref(Math.max(1, Math.round(props.product.bestPrice * 0.9)));
-const email = ref(app.user?.email || 'shopper@bestclothingdeals.com');
+const email = ref(app.user?.email || 'info@bestclothingdeals.ca');
 const saving = ref(false);
 const error = ref('');
 

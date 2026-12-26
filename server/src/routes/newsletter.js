@@ -315,7 +315,7 @@ export function previewNewsletterMatches({ body = {}, headers = {} } = {}) {
   const authUser = getAuthenticatedUserFromHeaders(headers);
   const locale = getMarket(body?.locale || authUser?.locale || 'en-ca').locale;
   const draft = {
-    email: String(body?.email || authUser?.email || 'preview@bestclothingdeals.com').trim().toLowerCase(),
+    email: String(body?.email || authUser?.email || 'info@bestclothingdeals.ca').trim().toLowerCase(),
     locale,
     frequency: normalizeNewsletterFrequency(body?.frequency, 'daily'),
     minDiscountPct: Number.isFinite(Number(body?.minDiscountPct)) ? Number(body.minDiscountPct) : 20,

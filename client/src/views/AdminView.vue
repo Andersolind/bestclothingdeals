@@ -17,7 +17,7 @@
           <strong>How to unlock this dashboard on Netlify or locally:</strong>
           <ol class="bb-auth-list" style="margin-top:8px">
             <li>
-              Add <code class="vd-mono">ADMIN_EMAILS={{ app.user?.email || 'you@example.com' }}</code>
+              Add <code class="vd-mono">ADMIN_EMAILS={{ app.user?.email || 'info@bestclothingdeals.ca' }}</code>
               in <strong>Netlify → Site configuration → Environment variables</strong> (or your local <code class="vd-mono">.env</code>).
             </li>
             <li>Redeploy (or restart the local server) and sign in with your verified 2-way account.</li>
@@ -357,7 +357,7 @@
                     v-model="testEmailTo"
                     type="email"
                     required
-                    placeholder="you@bestclothingdeals.com"
+                    placeholder="info@bestclothingdeals.ca"
                   />
                 </div>
                 <button

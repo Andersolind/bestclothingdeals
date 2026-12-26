@@ -72,7 +72,7 @@
                 type="email"
                 required
                 :readonly="Boolean(app.user?.email || manageToken)"
-                placeholder="shopper@example.com"
+                placeholder="info@bestclothingdeals.ca"
               />
             </div>
             <div class="vd-form__field">

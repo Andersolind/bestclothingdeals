@@ -84,7 +84,7 @@ export function createInitialState(seedCatalog = []) {
             i === 0
               ? Math.round((p.bestPrice + 15) * 100) / 100
               : Math.max(10, Math.round(p.bestPrice * 0.85 * 100) / 100),
-          email: 'shopper@bestclothingdeals.com',
+          email: 'info@bestclothingdeals.ca',
           status: i === 0 ? 'triggered' : i === 1 ? 'armed' : 'paused',
           paused: i === 2,
           createdAt: '2026-12-20T15:00:00Z',

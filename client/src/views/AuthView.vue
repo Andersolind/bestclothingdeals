@@ -475,7 +475,7 @@
                 required
                 :aria-invalid="Boolean(errorMsg) || undefined"
                 :aria-describedby="errorMsg ? 'auth-form-error' : undefined"
-                placeholder="you@example.com"
+                placeholder="info@bestclothingdeals.ca"
               />
             </div>
             <div class="vd-form__field">
@@ -549,7 +549,7 @@
                 type="email"
                 autocomplete="email"
                 required
-                placeholder="you@example.com"
+                placeholder="info@bestclothingdeals.ca"
               />
             </div>
             <div class="vd-form__field">
@@ -684,7 +684,7 @@
                   type="email"
                   autocomplete="email"
                   required
-                  placeholder="shopper@example.com"
+                  placeholder="info@bestclothingdeals.ca"
                 />
               </div>
               <div v-else class="vd-form__field">
@@ -737,7 +737,7 @@
                   type="email"
                   autocomplete="email"
                   required
-                  placeholder="shopper@example.com"
+                  placeholder="info@bestclothingdeals.ca"
                 />
               </div>
               <button type="submit" class="vd-btn vd-btn--primary vd-btn--block" :disabled="busy" data-auth-submit="forgot">
