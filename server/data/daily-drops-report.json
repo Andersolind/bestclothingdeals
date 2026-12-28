@@ -1,148 +1,643 @@
 {
-  "date": "2026-12-27",
+  "date": "2026-12-28",
   "totalTracked": 2600,
-  "freshDropsCount": 6,
-  "newRecordLowsCount": 5,
+  "freshDropsCount": 866,
+  "newRecordLowsCount": 111,
   "topFreshDrops": [
     {
-      "slug": "331608-oak-and-fort-diagonal-zip-cardigan",
-      "brandName": "Oak + Fort",
-      "name": "DIAGONAL ZIP CARDIGAN",
-      "previousPrice": 82.6,
-      "bestPrice": 58,
-      "dailyDropDollars": 24.6,
-      "dailyDropPct": 30,
-      "discountPct": 51,
-      "countries": [
-        "CA"
-      ],
-      "bestShopSlug": "oak-and-fort"
-    },
-    {
-      "slug": "866334-oak-and-fort-draped-wrap-long-sleeve-top",
-      "brandName": "Oak + Fort",
-      "name": "DRAPED WRAP LONG SLEEVE TOP",
-      "previousPrice": 47.6,
-      "bestPrice": 34,
-      "dailyDropDollars": 13.6,
-      "dailyDropPct": 29,
-      "discountPct": 50,
-      "countries": [
-        "CA"
-      ],
-      "bestShopSlug": "oak-and-fort"
-    },
-    {
-      "slug": "733826-oak-and-fort-wide-neck-sweater",
-      "brandName": "Oak + Fort",
-      "name": "WIDE NECK SWEATER",
-      "previousPrice": 47.6,
-      "bestPrice": 34,
-      "dailyDropDollars": 13.6,
-      "dailyDropPct": 29,
-      "discountPct": 50,
-      "countries": [
-        "CA"
-      ],
-      "bestShopSlug": "oak-and-fort"
-    },
-    {
-      "slug": "299181-carhartt-work-in-progress-men-s-landon-pant-smith-denim-blue-d",
-      "brandName": "Carhartt Work In Progress",
-      "name": "Men's Landon Pant Smith Denim Blue Destroy Wash I034733",
-      "previousPrice": 166.8,
-      "bestPrice": 139,
-      "dailyDropDollars": 27.8,
-      "dailyDropPct": 17,
-      "discountPct": 50,
-      "countries": [
-        "CA"
-      ],
-      "bestShopSlug": "nomad"
-    },
-    {
-      "slug": "301659-homme-plisse-issey-miyake-cover-and-fold-jacket-black-hp66-jc2",
-      "brandName": "Homme Plisse Issey Miyake",
-      "name": "Cover And Fold Jacket Black HP66-JC201-15",
-      "previousPrice": 924,
-      "bestPrice": 792,
-      "dailyDropDollars": 132,
-      "dailyDropPct": 14,
+      "slug": "358939-wax-london-porto-ecru-and-blue-square-crochet-knitted-shirt",
+      "brandName": "Wax London",
+      "name": "Porto - Ecru And Blue Square Crochet Knitted Shirt",
+      "previousPrice": 306.24,
+      "bestPrice": 168.96,
+      "dailyDropDollars": 137.28,
+      "dailyDropPct": 45,
       "discountPct": 40,
       "countries": [
-        "CA"
+        "GB"
       ],
-      "bestShopSlug": "nomad"
+      "bestShopSlug": "wax-london"
     },
     {
-      "slug": "498905-oak-and-fort-oversized-cable-knit-sweater",
-      "brandName": "Oak + Fort",
-      "name": "OVERSIZED CABLE KNIT SWEATER",
-      "previousPrice": 54.6,
-      "bestPrice": 48,
-      "dailyDropDollars": 6.6,
-      "dailyDropPct": 12,
+      "slug": "375714-wax-london-kimpton-navy-washed-linen-jacket",
+      "brandName": "Wax London",
+      "name": "Kimpton - Navy Washed Linen Jacket",
+      "previousPrice": 237.6,
+      "bestPrice": 130.24,
+      "dailyDropDollars": 107.36,
+      "dailyDropPct": 45,
+      "discountPct": 55,
+      "countries": [
+        "GB"
+      ],
+      "bestShopSlug": "wax-london"
+    },
+    {
+      "slug": "213472-trove-carnation-cami-dress-outerworn",
+      "brandName": "Trove",
+      "name": "Carnation Cami Dress - Outerworn",
+      "previousPrice": 200.1,
+      "bestPrice": 110.39,
+      "dailyDropDollars": 89.71,
+      "dailyDropPct": 45,
+      "discountPct": 55,
+      "countries": [
+        "US"
+      ],
+      "bestShopSlug": "outerknown"
+    },
+    {
+      "slug": "783949-trove-ambassador-slim-fit-outerworn",
+      "brandName": "Trove",
+      "name": "Ambassador Slim Fit - Outerworn",
+      "previousPrice": 200.1,
+      "bestPrice": 110.4,
+      "dailyDropDollars": 89.7,
+      "dailyDropPct": 45,
+      "discountPct": 46,
+      "countries": [
+        "US"
+      ],
+      "bestShopSlug": "outerknown"
+    },
+    {
+      "slug": "713098-trove-hightide-snap-shirt-outerworn",
+      "brandName": "Trove",
+      "name": "Hightide Snap Shirt  - Outerworn",
+      "previousPrice": 200.1,
+      "bestPrice": 110.4,
+      "dailyDropDollars": 89.7,
+      "dailyDropPct": 45,
+      "discountPct": 42,
+      "countries": [
+        "US"
+      ],
+      "bestShopSlug": "outerknown"
+    },
+    {
+      "slug": "701362-trove-scout-flannel-shirt-outerworn",
+      "brandName": "Trove",
+      "name": "Scout Flannel Shirt - Outerworn",
+      "previousPrice": 200.1,
+      "bestPrice": 110.4,
+      "dailyDropDollars": 89.7,
+      "dailyDropPct": 45,
+      "discountPct": 42,
+      "countries": [
+        "US"
+      ],
+      "bestShopSlug": "outerknown"
+    },
+    {
+      "slug": "473130-wax-london-ivy-washed-blue-cotton-knitted-shirt",
+      "brandName": "Wax London",
+      "name": "Ivy - Washed Blue Cotton Knitted Shirt",
+      "previousPrice": 190.08,
+      "bestPrice": 103.84,
+      "dailyDropDollars": 86.24,
+      "dailyDropPct": 45,
+      "discountPct": 60,
+      "countries": [
+        "GB"
+      ],
+      "bestShopSlug": "wax-london"
+    },
+    {
+      "slug": "457951-wax-london-naples-sea-green-retro-diamond-knitted-polo",
+      "brandName": "Wax London",
+      "name": "Naples - Sea Green Retro Diamond Knitted Polo",
+      "previousPrice": 193.6,
+      "bestPrice": 107.36,
+      "dailyDropDollars": 86.24,
+      "dailyDropPct": 45,
+      "discountPct": 50,
+      "countries": [
+        "GB"
+      ],
+      "bestShopSlug": "wax-london"
+    },
+    {
+      "slug": "383440-ok-womens-luna-wrap-dress-final-sale",
+      "brandName": "Ok Womens",
+      "name": "Luna Wrap Dress - FINAL SALE",
+      "previousPrice": 186.3,
+      "bestPrice": 102.12,
+      "dailyDropDollars": 84.18,
+      "dailyDropPct": 45,
+      "discountPct": 50,
+      "countries": [
+        "US"
+      ],
+      "bestShopSlug": "outerknown"
+    },
+    {
+      "slug": "446241-trove-levi-s-wellthread-511-slim-fit-outerworn",
+      "brandName": "Trove",
+      "name": "Levi's Wellthread 511 Slim Fit - Outerworn",
+      "previousPrice": 179.4,
+      "bestPrice": 99.3,
+      "dailyDropDollars": 80.1,
+      "dailyDropPct": 45,
+      "discountPct": 44,
+      "countries": [
+        "US"
+      ],
+      "bestShopSlug": "outerknown"
+    },
+    {
+      "slug": "649940-trove-the-wanderer-pant-outerworn",
+      "brandName": "Trove",
+      "name": "The Wanderer Pant - Outerworn",
+      "previousPrice": 165.6,
+      "bestPrice": 91.22,
+      "dailyDropDollars": 74.38,
+      "dailyDropPct": 45,
+      "discountPct": 52,
+      "countries": [
+        "US"
+      ],
+      "bestShopSlug": "outerknown"
+    },
+    {
+      "slug": "738524-trove-currents-dress-outerworn",
+      "brandName": "Trove",
+      "name": "CURRENTS DRESS - Outerworn",
+      "previousPrice": 158.7,
+      "bestPrice": 87.13,
+      "dailyDropDollars": 71.57,
+      "dailyDropPct": 45,
       "discountPct": 51,
       "countries": [
-        "CA"
+        "US"
       ],
-      "bestShopSlug": "oak-and-fort"
+      "bestShopSlug": "outerknown"
+    },
+    {
+      "slug": "789197-trove-ellison-slip-dress-outerworn",
+      "brandName": "Trove",
+      "name": "Ellison Slip Dress - Outerworn",
+      "previousPrice": 151.8,
+      "bestPrice": 82.8,
+      "dailyDropDollars": 69,
+      "dailyDropPct": 45,
+      "discountPct": 64,
+      "countries": [
+        "US"
+      ],
+      "bestShopSlug": "outerknown"
+    },
+    {
+      "slug": "262328-trove-francis-jacket-outerworn",
+      "brandName": "Trove",
+      "name": "Francis Jacket  - Outerworn",
+      "previousPrice": 420.9,
+      "bestPrice": 237.36,
+      "dailyDropDollars": 183.54,
+      "dailyDropPct": 44,
+      "discountPct": 57,
+      "countries": [
+        "US"
+      ],
+      "bestShopSlug": "outerknown"
+    },
+    {
+      "slug": "702250-trove-statesman-relaxed-fit-outerworn",
+      "brandName": "Trove",
+      "name": "Statesman Relaxed Fit - Outerworn",
+      "previousPrice": 393.3,
+      "bestPrice": 220.8,
+      "dailyDropDollars": 172.5,
+      "dailyDropPct": 44,
+      "discountPct": 46,
+      "countries": [
+        "US"
+      ],
+      "bestShopSlug": "outerknown"
+    },
+    {
+      "slug": "495957-trove-nova-cashmere-sweater-outerworn",
+      "brandName": "Trove",
+      "name": "Nova Cashmere Sweater  - Outerworn",
+      "previousPrice": 393.3,
+      "bestPrice": 220.8,
+      "dailyDropDollars": 172.5,
+      "dailyDropPct": 44,
+      "discountPct": 46,
+      "countries": [
+        "US"
+      ],
+      "bestShopSlug": "outerknown"
+    },
+    {
+      "slug": "452428-trove-generation-slim-selvedge-outerworn",
+      "brandName": "Trove",
+      "name": "Generation Slim Selvedge - Outerworn",
+      "previousPrice": 386.4,
+      "bestPrice": 217.53,
+      "dailyDropDollars": 168.87,
+      "dailyDropPct": 44,
+      "discountPct": 52,
+      "countries": [
+        "US"
+      ],
+      "bestShopSlug": "outerknown"
+    },
+    {
+      "slug": "504277-trove-generation-selvedge-crop-outerworn",
+      "brandName": "Trove",
+      "name": "Generation Selvedge Crop - Outerworn",
+      "previousPrice": 386.4,
+      "bestPrice": 217.53,
+      "dailyDropDollars": 168.87,
+      "dailyDropPct": 44,
+      "discountPct": 52,
+      "countries": [
+        "US"
+      ],
+      "bestShopSlug": "outerknown"
+    },
+    {
+      "slug": "263698-ok-womens-roma-sweater-final-sale",
+      "brandName": "OK Womens",
+      "name": "Roma Sweater - FINAL SALE",
+      "previousPrice": 338.1,
+      "bestPrice": 188.78,
+      "dailyDropDollars": 149.32,
+      "dailyDropPct": 44,
+      "discountPct": 40,
+      "countries": [
+        "US"
+      ],
+      "bestShopSlug": "outerknown"
+    },
+    {
+      "slug": "588256-ok-womens-bonfire-cardigan-final-sale",
+      "brandName": "OK Womens",
+      "name": "Bonfire Cardigan - FINAL SALE",
+      "previousPrice": 296.7,
+      "bestPrice": 164.77,
+      "dailyDropDollars": 131.93,
+      "dailyDropPct": 44,
+      "discountPct": 70,
+      "countries": [
+        "US"
+      ],
+      "bestShopSlug": "outerknown"
+    },
+    {
+      "slug": "307169-ok-mens-pacifica-sweater-final-sale",
+      "brandName": "OK Mens",
+      "name": "Pacifica Sweater - FINAL SALE",
+      "previousPrice": 276,
+      "bestPrice": 155.66,
+      "dailyDropDollars": 120.34,
+      "dailyDropPct": 44,
+      "discountPct": 40,
+      "countries": [
+        "US"
+      ],
+      "bestShopSlug": "outerknown"
+    },
+    {
+      "slug": "635517-trove-bonfire-cardigan-outerworn",
+      "brandName": "Trove",
+      "name": "Bonfire Cardigan - Outerworn",
+      "previousPrice": 269.1,
+      "bestPrice": 151.8,
+      "dailyDropDollars": 117.3,
+      "dailyDropPct": 44,
+      "discountPct": 72,
+      "countries": [
+        "US"
+      ],
+      "bestShopSlug": "outerknown"
+    },
+    {
+      "slug": "741894-trove-highline-sweater-outerworn",
+      "brandName": "Trove",
+      "name": "Highline Sweater  - Outerworn",
+      "previousPrice": 255.3,
+      "bestPrice": 144.18,
+      "dailyDropDollars": 111.12,
+      "dailyDropPct": 44,
+      "discountPct": 47,
+      "countries": [
+        "US"
+      ],
+      "bestShopSlug": "outerknown"
+    },
+    {
+      "slug": "319048-trove-the-strand-straight-jean-outerworn",
+      "brandName": "Trove",
+      "name": "The Strand Straight Jean - Outerworn",
+      "previousPrice": 248.4,
+      "bestPrice": 138,
+      "dailyDropDollars": 110.4,
+      "dailyDropPct": 44,
+      "discountPct": 49,
+      "countries": [
+        "US"
+      ],
+      "bestShopSlug": "outerknown"
+    },
+    {
+      "slug": "719387-ok-womens-the-denim-weekend-shirt-final-sale",
+      "brandName": "OK Womens",
+      "name": "The Denim Weekend Shirt - FINAL SALE",
+      "previousPrice": 248.4,
+      "bestPrice": 139.1,
+      "dailyDropDollars": 109.3,
+      "dailyDropPct": 44,
+      "discountPct": 40,
+      "countries": [
+        "US"
+      ],
+      "bestShopSlug": "outerknown"
     }
   ],
   "topRecordLows": [
     {
-      "slug": "331608-oak-and-fort-diagonal-zip-cardigan",
-      "brandName": "Oak + Fort",
-      "name": "DIAGONAL ZIP CARDIGAN",
-      "previousLow": 82.6,
-      "bestPrice": 58,
+      "slug": "342110-stussy-stussy-fur-print-shirt-pink",
+      "brandName": "Stüssy",
+      "name": "Stüssy Fur Print Shirt Pink",
+      "previousLow": 37.8,
+      "bestPrice": 27,
+      "discountPct": 79,
+      "countries": [
+        "CA"
+      ]
+    },
+    {
+      "slug": "842225-beams-plus-beams-plus-puffy-jacket-beige",
+      "brandName": "Beams Plus",
+      "name": "Beams Plus Puffy Jacket Beige",
+      "previousLow": 147.5,
+      "bestPrice": 105,
+      "discountPct": 75,
+      "countries": [
+        "CA"
+      ]
+    },
+    {
+      "slug": "473130-wax-london-ivy-washed-blue-cotton-knitted-shirt",
+      "brandName": "Wax London",
+      "name": "Ivy - Washed Blue Cotton Knitted Shirt",
+      "previousLow": 105.6,
+      "bestPrice": 103.84,
+      "discountPct": 60,
+      "countries": [
+        "GB"
+      ]
+    },
+    {
+      "slug": "423901-oliver-spencer-westbury-jacket-lowe-brown-stripe",
+      "brandName": "Oliver Spencer",
+      "name": "Westbury Jacket Lowe Brown Stripe",
+      "previousLow": 510,
+      "bestPrice": 509,
+      "discountPct": 57,
+      "countries": [
+        "CA",
+        "GB"
+      ]
+    },
+    {
+      "slug": "412234-oliver-spencer-hawes-v-neck-jumper-lunsford-houndstooth-multi",
+      "brandName": "Oliver Spencer",
+      "name": "Hawes V Neck Jumper Lunsford Houndstooth Multi",
+      "previousLow": 339,
+      "bestPrice": 338,
+      "discountPct": 57,
+      "countries": [
+        "CA",
+        "GB"
+      ]
+    },
+    {
+      "slug": "824648-oliver-spencer-westbury-jacket-fink-beige",
+      "brandName": "Oliver Spencer",
+      "name": "Westbury Jacket Fink Beige",
+      "previousLow": 527,
+      "bestPrice": 526,
+      "discountPct": 57,
+      "countries": [
+        "CA",
+        "GB"
+      ]
+    },
+    {
+      "slug": "476342-oliver-spencer-tamworth-double-breasted-overcoat-panes-houndst",
+      "brandName": "Oliver Spencer",
+      "name": "Tamworth Double Breasted Overcoat Panes Houndstooth Charcoal",
+      "previousLow": 618,
+      "bestPrice": 617,
+      "discountPct": 55,
+      "countries": [
+        "CA",
+        "GB"
+      ]
+    },
+    {
+      "slug": "604750-andersson-bell-black-flow-trainer-sneaker",
+      "brandName": "Andersson Bell",
+      "name": "Black Flow Trainer Sneaker",
+      "previousLow": 257,
+      "bestPrice": 256,
+      "discountPct": 53,
+      "countries": [
+        "CA"
+      ]
+    },
+    {
+      "slug": "729334-pilgrim-surf-supply-salathe-recycled-poly-climbing-pant-olive",
+      "brandName": "PILGRIM SURF SUPPLY",
+      "name": "Salathe Recycled Poly Climbing Pant - Olive",
+      "previousLow": 129,
+      "bestPrice": 128,
+      "discountPct": 52,
+      "countries": [
+        "CA"
+      ]
+    },
+    {
+      "slug": "502033-oliver-spencer-quito-overshirt-ivers-corduroy-brown",
+      "brandName": "Oliver Spencer",
+      "name": "Quito Overshirt Ivers Corduroy Brown",
+      "previousLow": 232,
+      "bestPrice": 231,
+      "discountPct": 51,
+      "countries": [
+        "CA",
+        "GB"
+      ]
+    },
+    {
+      "slug": "778653-oliver-spencer-graves-v-neck-vest-brady-green",
+      "brandName": "Oliver Spencer",
+      "name": "Graves V Neck Vest Brady Green",
+      "previousLow": 232,
+      "bestPrice": 231,
+      "discountPct": 51,
+      "countries": [
+        "CA",
+        "GB"
+      ]
+    },
+    {
+      "slug": "809297-nanga-nanga-vertere-down-jacket-black",
+      "brandName": "Nanga",
+      "name": "Nanga Vertere Down Jacket Black",
+      "previousLow": 399,
+      "bestPrice": 398,
+      "discountPct": 51,
+      "countries": [
+        "CA",
+        "US"
+      ]
+    },
+    {
+      "slug": "423834-nanga-nanga-vertere-down-jacket-khaki",
+      "brandName": "Nanga",
+      "name": "Nanga Vertere Down Jacket Khaki",
+      "previousLow": 399,
+      "bestPrice": 398,
+      "discountPct": 51,
+      "countries": [
+        "CA",
+        "US"
+      ]
+    },
+    {
+      "slug": "676885-our-legacy-men-s-sneak-in-loafer-sombre-satin-bone-a2257sss",
+      "brandName": "Our Legacy",
+      "name": "Men's Sneak In Loafer Sombre Satin Bone A2257SSS",
+      "previousLow": 255,
+      "bestPrice": 254,
       "discountPct": 51,
       "countries": [
         "CA"
       ]
     },
     {
-      "slug": "866334-oak-and-fort-draped-wrap-long-sleeve-top",
-      "brandName": "Oak + Fort",
-      "name": "DRAPED WRAP LONG SLEEVE TOP",
-      "previousLow": 47.6,
-      "bestPrice": 34,
+      "slug": "262836-our-legacy-quest-boot-black-tensile-cattle-hide-a4257qb",
+      "brandName": "Our Legacy",
+      "name": "Quest Boot Black Tensile Cattle Hide A4257QB",
+      "previousLow": 405,
+      "bestPrice": 404,
+      "discountPct": 51,
+      "countries": [
+        "CA"
+      ]
+    },
+    {
+      "slug": "720991-our-legacy-moto-boot-deep-black-leather-a24267md",
+      "brandName": "Our Legacy",
+      "name": "Moto Boot Deep Black Leather A24267MD",
+      "previousLow": 725.2,
+      "bestPrice": 515,
+      "discountPct": 51,
+      "countries": [
+        "CA"
+      ]
+    },
+    {
+      "slug": "334355-wales-bonner-men-s-kamala-leather-jacket-rooibos-ua26le05-le01",
+      "brandName": "Wales Bonner",
+      "name": "Men's Kamala Leather Jacket Rooibos UA26LE05-LE01-330",
+      "previousLow": 1053,
+      "bestPrice": 1051,
       "discountPct": 50,
       "countries": [
         "CA"
       ]
     },
     {
-      "slug": "733826-oak-and-fort-wide-neck-sweater",
-      "brandName": "Oak + Fort",
-      "name": "WIDE NECK SWEATER",
-      "previousLow": 47.6,
-      "bestPrice": 34,
+      "slug": "818826-junya-watanabe-men-s-junya-watanabe-x-new-manual-custom-patchw",
+      "brandName": "Junya Watanabe",
+      "name": "Men's Junya Watanabe x New Manual Custom Patchwork Denim Pants Indigo Mix WR-P907-100",
+      "previousLow": 687,
+      "bestPrice": 686,
       "discountPct": 50,
       "countries": [
         "CA"
       ]
     },
     {
-      "slug": "299181-carhartt-work-in-progress-men-s-landon-pant-smith-denim-blue-d",
+      "slug": "869285-junya-watanabe-men-s-junya-watanabe-x-new-manual-custom-patchw",
+      "brandName": "Junya Watanabe",
+      "name": "Men's Junya Watanabe x New Manual Custom Patchwork Denim Jacket Indigo Mix WR-J915-100",
+      "previousLow": 859,
+      "bestPrice": 858,
+      "discountPct": 50,
+      "countries": [
+        "CA"
+      ]
+    },
+    {
+      "slug": "440604-rick-owens-drkshdw-men-s-stefan-cargo-gravel-du02f6368",
+      "brandName": "Rick Owens DRKSHDW",
+      "name": "Men's Stefan Cargo Gravel DU02F6368",
+      "previousLow": 491,
+      "bestPrice": 490,
+      "discountPct": 50,
+      "countries": [
+        "CA"
+      ]
+    },
+    {
+      "slug": "481607-comme-des-garcons-homme-plus-men-s-polyester-heavy-kersey-garm",
+      "brandName": "Comme des Garcons Homme Plus",
+      "name": "Men's Polyester Heavy Kersey Garment Dyed Blazer PR-J024-051-1",
+      "previousLow": 853,
+      "bestPrice": 852,
+      "discountPct": 50,
+      "countries": [
+        "CA"
+      ]
+    },
+    {
+      "slug": "326180-carhartt-work-in-progress-men-s-payson-pant-blue-i037534",
       "brandName": "Carhartt Work In Progress",
-      "name": "Men's Landon Pant Smith Denim Blue Destroy Wash I034733",
-      "previousLow": 166.8,
-      "bestPrice": 139,
+      "name": "Men's Payson Pant Blue I037534",
+      "previousLow": 81,
+      "bestPrice": 80,
       "discountPct": 50,
       "countries": [
         "CA"
       ]
     },
     {
-      "slug": "301659-homme-plisse-issey-miyake-cover-and-fold-jacket-black-hp66-jc2",
-      "brandName": "Homme Plisse Issey Miyake",
-      "name": "Cover And Fold Jacket Black HP66-JC201-15",
-      "previousLow": 924,
-      "bestPrice": 792,
-      "discountPct": 40,
+      "slug": "392506-nike-nike-air-max-95-big-bubble-premium",
+      "brandName": "Nike",
+      "name": "NIKE AIR MAX 95 BIG BUBBLE PREMIUM",
+      "previousLow": 226.48,
+      "bestPrice": 141.55,
+      "discountPct": 50,
       "countries": [
-        "CA"
+        "IT",
+        "US"
+      ]
+    },
+    {
+      "slug": "811302-oliver-spencer-suede-hardwick-jacket-suede-taupe",
+      "brandName": "Oliver Spencer",
+      "name": "Suede Hardwick Jacket Suede Taupe",
+      "previousLow": 871.2,
+      "bestPrice": 862.4,
+      "discountPct": 50,
+      "countries": [
+        "GB"
+      ]
+    },
+    {
+      "slug": "696404-asics-gel-nyc-sneakers-cream-cream",
+      "brandName": "ASICS",
+      "name": "GEL-NYC Sneakers Cream / Cream",
+      "previousLow": 166.88,
+      "bestPrice": 119.2,
+      "discountPct": 50,
+      "countries": [
+        "IT"
       ]
     }
   ]
