@@ -1,86 +1,72 @@
 {
-  "date": "2026-12-30",
+  "date": "2026-12-31",
   "totalTracked": 2600,
-  "freshDropsCount": 62,
-  "newRecordLowsCount": 245,
+  "freshDropsCount": 17,
+  "newRecordLowsCount": 45,
   "topFreshDrops": [
     {
-      "slug": "324086-trove-water-less-mock-neck-outerworn",
-      "brandName": "Trove",
-      "name": "Water-Less Mock Neck - Outerworn",
-      "previousPrice": 193.2,
-      "bestPrice": 108.19,
-      "dailyDropDollars": 85.01,
-      "dailyDropPct": 44,
-      "discountPct": 39,
-      "countries": [
-        "US"
-      ],
-      "bestShopSlug": "outerknown"
-    },
-    {
-      "slug": "569497-trove-the-isla-sailor-jean-outerworn",
-      "brandName": "Trove",
-      "name": "The Isla Sailor Jean  - Outerworn",
-      "previousPrice": 255.3,
-      "bestPrice": 144.58,
-      "dailyDropDollars": 110.72,
+      "slug": "626607-faherty-stretch-terry-patch-pocket-pant-forest-olive",
+      "brandName": "Faherty",
+      "name": "Stretch Terry Patch Pocket Pant - Forest Olive",
+      "previousPrice": 165.6,
+      "bestPrice": 95.22,
+      "dailyDropDollars": 70.38,
       "dailyDropPct": 43,
-      "discountPct": 38,
+      "discountPct": 61,
       "countries": [
         "US"
       ],
-      "bestShopSlug": "outerknown"
+      "bestShopSlug": "faherty"
     },
     {
-      "slug": "736256-nike-air-rift-breathe-sneaker-in-white-white-pure-platinum",
+      "slug": "757150-nike-zoom-streak-3-sneaker-in-black-volt-summit-white",
       "brandName": "Nike",
-      "name": "Air Rift Breathe Sneaker in White/White/Pure Platinum",
-      "previousPrice": 158.7,
-      "bestPrice": 106.95,
-      "dailyDropDollars": 51.75,
+      "name": "Zoom Streak 3 Sneaker in Black/Volt/Summit White",
+      "previousPrice": 162.84,
+      "bestPrice": 109.71,
+      "dailyDropDollars": 53.13,
       "dailyDropPct": 33,
-      "discountPct": 38,
+      "discountPct": 36,
       "countries": [
         "US"
       ],
       "bestShopSlug": "notre"
     },
     {
-      "slug": "727478-allbirds-women-s-canvas-cruiser-slip-on-blizzard-blizzard-sole",
-      "brandName": "Allbirds",
-      "name": "Women's Canvas Cruiser Slip On - Blizzard (Blizzard Sole)",
-      "previousPrice": 93.84,
-      "bestPrice": 64.17,
-      "dailyDropDollars": 29.67,
-      "dailyDropPct": 32,
-      "discountPct": 38,
+      "slug": "332538-nike-zoom-streak-3-sneaker-in-white-volt-flat-pewter-black",
+      "brandName": "Nike",
+      "name": "Zoom Streak 3 Sneaker in White/Volt/Flat Pewter/Black",
+      "previousPrice": 162.84,
+      "bestPrice": 109.71,
+      "dailyDropDollars": 53.13,
+      "dailyDropPct": 33,
+      "discountPct": 36,
       "countries": [
         "US"
       ],
-      "bestShopSlug": "allbirds"
+      "bestShopSlug": "notre"
     },
     {
-      "slug": "282671-folk-patch-overshirt-dark-olive-moleskin",
-      "brandName": "Folk",
-      "name": "Patch Overshirt - Dark Olive Moleskin",
-      "previousPrice": 362.56,
-      "bestPrice": 251.68,
-      "dailyDropDollars": 110.88,
-      "dailyDropPct": 31,
-      "discountPct": 39,
+      "slug": "535586-oliver-spencer-bembridge-jacket-killick-dark-multi",
+      "brandName": "Oliver Spencer",
+      "name": "Bembridge Jacket Killick Dark Multi",
+      "previousPrice": 818.4,
+      "bestPrice": 554.4,
+      "dailyDropDollars": 264,
+      "dailyDropPct": 32,
+      "discountPct": 49,
       "countries": [
         "GB"
       ],
-      "bestShopSlug": "folk-clothing"
+      "bestShopSlug": "oliver-spencer"
     },
     {
-      "slug": "872388-junya-watanabe-men-s-cotton-selvage-denim-multi-fabrics-trouse",
-      "brandName": "Junya Watanabe",
-      "name": "Men's Cotton Selvage Denim Multi Fabrics Trousers Black Mix WR-P007-051",
-      "previousPrice": 1445,
-      "bestPrice": 1022,
-      "dailyDropDollars": 423,
+      "slug": "200519-wales-bonner-men-s-studio-jean-indigo-vintage-wash-ma26de05-c0",
+      "brandName": "Wales Bonner",
+      "name": "Men's Studio Jean Indigo Vintage Wash MA26DE05-C007-520",
+      "previousPrice": 420,
+      "bestPrice": 297,
+      "dailyDropDollars": 123,
       "dailyDropPct": 29,
       "discountPct": 50,
       "countries": [
@@ -89,494 +75,248 @@
       "bestShopSlug": "nomad"
     },
     {
-      "slug": "455083-percival-shugart-knit-cardigan-alpaca-wool-light-blue",
-      "brandName": "Percival",
-      "name": "Shugart Knit Cardigan | Alpaca Wool | Light Blue",
-      "previousPrice": 413.6,
-      "bestPrice": 308,
-      "dailyDropDollars": 105.6,
-      "dailyDropPct": 26,
-      "discountPct": 39,
+      "slug": "358939-wax-london-porto-ecru-and-blue-square-crochet-knitted-shirt",
+      "brandName": "Wax London",
+      "name": "Porto - Ecru And Blue Square Crochet Knitted Shirt",
+      "previousPrice": 167.2,
+      "bestPrice": 139.04,
+      "dailyDropDollars": 28.16,
+      "dailyDropPct": 17,
+      "discountPct": 50,
       "countries": [
         "GB"
       ],
-      "bestShopSlug": "percival"
+      "bestShopSlug": "wax-london"
     },
     {
-      "slug": "430457-percival-gardner-knit-zip-cardigan-cotton-espresso",
-      "brandName": "Percival",
-      "name": "Gardner Knit Zip Cardigan | Cotton | Espresso",
-      "previousPrice": 369.6,
-      "bestPrice": 272.8,
-      "dailyDropDollars": 96.8,
-      "dailyDropPct": 26,
-      "discountPct": 39,
-      "countries": [
-        "GB"
-      ],
-      "bestShopSlug": "percival"
-    },
-    {
-      "slug": "753504-percival-nixon-knit-collared-cardigan-cotton-navy",
-      "brandName": "Percival",
-      "name": "Nixon Knit Collared Cardigan | Cotton | Navy",
-      "previousPrice": 369.6,
-      "bestPrice": 272.8,
-      "dailyDropDollars": 96.8,
-      "dailyDropPct": 26,
-      "discountPct": 39,
-      "countries": [
-        "GB"
-      ],
-      "bestShopSlug": "percival"
-    },
-    {
-      "slug": "686921-asics-asics-gel-cumulus-16-cream-illusion-blue",
-      "brandName": "ASICS",
-      "name": "ASICS GEL-CUMULUS 16 Cream / Illusion Blue",
-      "previousPrice": 145,
-      "bestPrice": 115,
-      "dailyDropDollars": 30,
-      "dailyDropPct": 21,
-      "discountPct": 39,
-      "countries": [
-        "CA"
-      ],
-      "bestShopSlug": "livestock"
-    },
-    {
-      "slug": "618374-salomon-xt-6-gtx",
+      "slug": "315221-salomon-xt-6",
       "brandName": "Salomon",
-      "name": "XT-6 GTX",
-      "previousPrice": 297.93,
-      "bestPrice": 238.33,
-      "dailyDropDollars": 59.6,
-      "dailyDropPct": 20,
-      "discountPct": 20,
-      "countries": [
-        "IT",
-        "CA"
-      ],
-      "bestShopSlug": "special-milano"
-    },
-    {
-      "slug": "361837-asics-asics-gel-1130-verdigris-pure-silver",
-      "brandName": "ASICS",
-      "name": "ASICS GEL-1130 Verdigris / Pure Silver",
-      "previousPrice": 105,
-      "bestPrice": 85,
-      "dailyDropDollars": 20,
-      "dailyDropPct": 19,
-      "discountPct": 39,
-      "countries": [
-        "CA"
-      ],
-      "bestShopSlug": "livestock"
-    },
-    {
-      "slug": "809941-nike-air-max-goadome-low-sp-black",
-      "brandName": "Nike",
-      "name": "Air Max Goadome Low SP \"Black\"",
-      "previousPrice": 268.2,
-      "bestPrice": 220.45,
-      "dailyDropDollars": 47.75,
-      "dailyDropPct": 18,
-      "discountPct": 20,
-      "countries": [
-        "IT"
-      ],
-      "bestShopSlug": "special-milano"
-    },
-    {
-      "slug": "500118-adidas-adidas-x-brain-dead-fleece-jacket-rich-mauve",
-      "brandName": "adidas",
-      "name": "adidas x Brain Dead Fleece Jacket / Rich Mauve",
-      "previousPrice": 245,
-      "bestPrice": 200,
-      "dailyDropDollars": 45,
-      "dailyDropPct": 18,
-      "discountPct": 39,
-      "countries": [
-        "CA"
-      ],
-      "bestShopSlug": "livestock"
-    },
-    {
-      "slug": "364920-asics-asics-x-above-the-clouds-gel-sd-lyte-black-gunmetal",
-      "brandName": "ASICS",
-      "name": "ASICS x Above The Clouds GEL-SD-LYTE Black / Gunmetal",
-      "previousPrice": 175,
-      "bestPrice": 145,
-      "dailyDropDollars": 30,
-      "dailyDropPct": 17,
-      "discountPct": 50,
-      "countries": [
-        "CA"
-      ],
-      "bestShopSlug": "livestock"
-    },
-    {
-      "slug": "415521-nike-air-max-95-sp-washed-qs",
-      "brandName": "Nike",
-      "name": "Air Max 95 Sp Washed Qs",
-      "previousPrice": 174.26,
-      "bestPrice": 145.28,
-      "dailyDropDollars": 28.98,
-      "dailyDropPct": 17,
-      "discountPct": 50,
-      "countries": [
-        "IT"
-      ],
-      "bestShopSlug": "special-milano"
-    },
-    {
-      "slug": "647031-new-balance-2010",
-      "brandName": "New Balance",
-      "name": "2010",
-      "previousPrice": 142.97,
-      "bestPrice": 119.13,
-      "dailyDropDollars": 23.84,
-      "dailyDropPct": 17,
-      "discountPct": 56,
-      "countries": [
-        "IT"
-      ],
-      "bestShopSlug": "special-milano"
-    },
-    {
-      "slug": "585022-nike-sabrina-3",
-      "brandName": "Nike",
-      "name": "Sabrina 3",
-      "previousPrice": 116.15,
-      "bestPrice": 96.78,
-      "dailyDropDollars": 19.37,
-      "dailyDropPct": 17,
-      "discountPct": 50,
-      "countries": [
-        "IT"
-      ],
-      "bestShopSlug": "special-milano"
-    },
-    {
-      "slug": "793361-puma-suede-classic",
-      "brandName": "PUMA",
-      "name": "Suede Classic",
-      "previousPrice": 80.39,
-      "bestPrice": 66.98,
-      "dailyDropDollars": 13.41,
-      "dailyDropPct": 17,
-      "discountPct": 50,
-      "countries": [
-        "IT"
-      ],
-      "bestShopSlug": "special-milano"
-    },
-    {
-      "slug": "531292-nike-jordan-air-jordan-1-retro-low-og-chicago",
-      "brandName": "Nike Jordan",
-      "name": "Air Jordan 1 Retro Low Og Chicago",
-      "previousPrice": 165.32,
-      "bestPrice": 142.97,
-      "dailyDropDollars": 22.35,
-      "dailyDropPct": 14,
-      "discountPct": 40,
-      "countries": [
-        "IT"
-      ],
-      "bestShopSlug": "special-milano"
-    },
-    {
-      "slug": "456125-jordan-brooklyn-puffer-jacket-black",
-      "brandName": "Jordan",
-      "name": "Brooklyn Puffer Jacket Black",
-      "previousPrice": 168,
-      "bestPrice": 147,
-      "dailyDropDollars": 21,
-      "dailyDropPct": 13,
-      "discountPct": 45,
+      "name": "XT-6",
+      "previousPrice": 214.49,
+      "bestPrice": 179.99,
+      "dailyDropDollars": 34.5,
+      "dailyDropPct": 16,
+      "discountPct": 33,
       "countries": [
         "CA",
         "IT"
       ],
-      "bestShopSlug": "nrml"
+      "bestShopSlug": "gravitypope"
     },
     {
-      "slug": "580670-arcteryx-beta-sl-jacket",
-      "brandName": "Arc'teryx",
-      "name": "Beta SL Jacket",
-      "previousPrice": 670.43,
-      "bestPrice": 595.93,
-      "dailyDropDollars": 74.5,
-      "dailyDropPct": 11,
-      "discountPct": 20,
-      "countries": [
-        "IT"
-      ],
-      "bestShopSlug": "special-milano"
-    },
-    {
-      "slug": "771514-percival-bomber-jacket-nylon-brown",
-      "brandName": "Percival",
-      "name": "Bomber Jacket | Nylon | Brown",
-      "previousPrice": 360.8,
-      "bestPrice": 325.6,
-      "dailyDropDollars": 35.2,
-      "dailyDropPct": 10,
-      "discountPct": 49,
-      "countries": [
-        "GB"
-      ],
-      "bestShopSlug": "percival"
-    },
-    {
-      "slug": "737284-percival-fleece-jacket-wool-ombre-blue",
-      "brandName": "Percival",
-      "name": "Fleece Jacket | Wool | Ombre Blue",
-      "previousPrice": 308,
-      "bestPrice": 281.6,
-      "dailyDropDollars": 26.4,
-      "dailyDropPct": 9,
+      "slug": "334605-oliver-spencer-treviscoe-shirt-hudson-cord-green",
+      "brandName": "Oliver Spencer",
+      "name": "Treviscoe Shirt Hudson Cord Green",
+      "previousPrice": 220,
+      "bestPrice": 211.2,
+      "dailyDropDollars": 8.8,
+      "dailyDropPct": 4,
       "discountPct": 50,
       "countries": [
         "GB"
       ],
-      "bestShopSlug": "percival"
+      "bestShopSlug": "oliver-spencer"
     },
     {
-      "slug": "255101-percival-fleece-jacket-wool-burgundy",
-      "brandName": "Percival",
-      "name": "Fleece Jacket | Wool | Burgundy",
-      "previousPrice": 308,
-      "bestPrice": 281.6,
-      "dailyDropDollars": 26.4,
-      "dailyDropPct": 9,
+      "slug": "896954-oliver-spencer-treviscoe-shirt-warland-green-multi",
+      "brandName": "Oliver Spencer",
+      "name": "Treviscoe Shirt Warland Green Multi",
+      "previousPrice": 220,
+      "bestPrice": 211.2,
+      "dailyDropDollars": 8.8,
+      "dailyDropPct": 4,
       "discountPct": 50,
       "countries": [
         "GB"
       ],
-      "bestShopSlug": "percival"
+      "bestShopSlug": "oliver-spencer"
+    },
+    {
+      "slug": "381867-oliver-spencer-lambeth-jacket-regent-charcoal",
+      "brandName": "Oliver Spencer",
+      "name": "Lambeth Jacket Regent Charcoal",
+      "previousPrice": 492.8,
+      "bestPrice": 484,
+      "dailyDropDollars": 8.8,
+      "dailyDropPct": 2,
+      "discountPct": 51,
+      "countries": [
+        "GB"
+      ],
+      "bestShopSlug": "oliver-spencer"
+    },
+    {
+      "slug": "432906-oliver-spencer-westbury-jacket-taplin-brown",
+      "brandName": "Oliver Spencer",
+      "name": "Westbury Jacket Taplin Brown",
+      "previousPrice": 580.8,
+      "bestPrice": 572,
+      "dailyDropDollars": 8.8,
+      "dailyDropPct": 2,
+      "discountPct": 50,
+      "countries": [
+        "GB"
+      ],
+      "bestShopSlug": "oliver-spencer"
+    },
+    {
+      "slug": "594798-oliver-spencer-westbury-jacket-richards-charcoal",
+      "brandName": "Oliver Spencer",
+      "name": "Westbury Jacket Richards Charcoal",
+      "previousPrice": 580.8,
+      "bestPrice": 572,
+      "dailyDropDollars": 8.8,
+      "dailyDropPct": 2,
+      "discountPct": 50,
+      "countries": [
+        "GB"
+      ],
+      "bestShopSlug": "oliver-spencer"
+    },
+    {
+      "slug": "615538-oliver-spencer-westbury-jacket-killick-dark-multi",
+      "brandName": "Oliver Spencer",
+      "name": "Westbury Jacket Killick Dark Multi",
+      "previousPrice": 580.8,
+      "bestPrice": 572,
+      "dailyDropDollars": 8.8,
+      "dailyDropPct": 2,
+      "discountPct": 50,
+      "countries": [
+        "GB"
+      ],
+      "bestShopSlug": "oliver-spencer"
+    },
+    {
+      "slug": "523583-oliver-spencer-westbury-jacket-doherty-black",
+      "brandName": "Oliver Spencer",
+      "name": "Westbury Jacket Doherty Black",
+      "previousPrice": 580.8,
+      "bestPrice": 572,
+      "dailyDropDollars": 8.8,
+      "dailyDropPct": 2,
+      "discountPct": 50,
+      "countries": [
+        "GB"
+      ],
+      "bestShopSlug": "oliver-spencer"
+    },
+    {
+      "slug": "818515-oliver-spencer-lambeth-jacket-feldon-khaki",
+      "brandName": "Oliver Spencer",
+      "name": "Lambeth Jacket Feldon Khaki",
+      "previousPrice": 492.8,
+      "bestPrice": 484,
+      "dailyDropDollars": 8.8,
+      "dailyDropPct": 2,
+      "discountPct": 50,
+      "countries": [
+        "GB"
+      ],
+      "bestShopSlug": "oliver-spencer"
+    },
+    {
+      "slug": "531643-oliver-spencer-finsbury-jacket-claydon-navy",
+      "brandName": "Oliver Spencer",
+      "name": "Finsbury Jacket Claydon Navy",
+      "previousPrice": 580.8,
+      "bestPrice": 572,
+      "dailyDropDollars": 8.8,
+      "dailyDropPct": 2,
+      "discountPct": 50,
+      "countries": [
+        "GB"
+      ],
+      "bestShopSlug": "oliver-spencer"
+    },
+    {
+      "slug": "470523-oliver-spencer-norton-jacket-hudson-cord-tan",
+      "brandName": "Oliver Spencer",
+      "name": "Norton Jacket Hudson Cord Tan",
+      "previousPrice": 431.2,
+      "bestPrice": 422.4,
+      "dailyDropDollars": 8.8,
+      "dailyDropPct": 2,
+      "discountPct": 50,
+      "countries": [
+        "GB"
+      ],
+      "bestShopSlug": "oliver-spencer"
     }
   ],
   "topRecordLows": [
     {
-      "slug": "482061-folk-lightweight-liner-jacket-black",
-      "brandName": "Folk",
-      "name": "Lightweight Liner Jacket - Black",
-      "previousLow": 161.92,
-      "bestPrice": 160.16,
-      "discountPct": 71,
-      "countries": [
-        "GB"
-      ]
-    },
-    {
-      "slug": "718421-oliver-spencer-britten-knitted-cardigan-colvin-sand",
-      "brandName": "Oliver Spencer",
-      "name": "Britten Knitted Cardigan Colvin Sand",
-      "previousLow": 262,
-      "bestPrice": 261,
-      "discountPct": 68,
-      "countries": [
-        "CA",
-        "GB"
-      ]
-    },
-    {
-      "slug": "594040-folk-rib-knit-top-navy-brown-stripe",
-      "brandName": "Folk",
-      "name": "Rib Knit Top - Navy / Brown Stripe",
-      "previousLow": 161.92,
-      "bestPrice": 160.16,
-      "discountPct": 68,
-      "countries": [
-        "GB"
-      ]
-    },
-    {
-      "slug": "855446-folk-rib-knit-top-navy",
-      "brandName": "Folk",
-      "name": "Rib Knit Top - Navy",
-      "previousLow": 161.92,
-      "bestPrice": 160.16,
-      "discountPct": 68,
-      "countries": [
-        "GB"
-      ]
-    },
-    {
-      "slug": "881711-folk-boxy-sweatshirt-motivation-daniel-johnston",
-      "brandName": "Folk",
-      "name": "Boxy Sweatshirt - Motivation | Daniel Johnston",
-      "previousLow": 93.28,
-      "bestPrice": 91.52,
-      "discountPct": 67,
-      "countries": [
-        "GB"
-      ]
-    },
-    {
-      "slug": "840103-folk-assembly-jacket-heavy-bleached-denim",
-      "brandName": "Folk",
-      "name": "Assembly Jacket - Heavy Bleached Denim",
-      "previousLow": 161.92,
-      "bestPrice": 160.16,
-      "discountPct": 67,
-      "countries": [
-        "GB"
-      ]
-    },
-    {
-      "slug": "362717-folk-classic-shirt-khaki-flannel",
-      "brandName": "Folk",
-      "name": "Classic Shirt - Khaki Flannel",
-      "previousLow": 93.28,
-      "bestPrice": 91.52,
-      "discountPct": 64,
-      "countries": [
-        "GB"
-      ]
-    },
-    {
-      "slug": "603210-folk-classic-shirt-black-flannel",
-      "brandName": "Folk",
-      "name": "Classic Shirt - Black Flannel",
-      "previousLow": 93.28,
-      "bestPrice": 91.52,
-      "discountPct": 64,
-      "countries": [
-        "GB"
-      ]
-    },
-    {
-      "slug": "890153-folk-quilted-gilet-fossil-slub",
-      "brandName": "Folk",
-      "name": "Quilted Gilet - Fossil Slub",
-      "previousLow": 184.8,
-      "bestPrice": 183.04,
-      "discountPct": 64,
-      "countries": [
-        "GB"
-      ]
-    },
-    {
-      "slug": "649359-folk-quilted-gilet-indigo-textured-check",
-      "brandName": "Folk",
-      "name": "Quilted Gilet - Indigo Textured Check",
-      "previousLow": 184.8,
-      "bestPrice": 183.04,
-      "discountPct": 64,
-      "countries": [
-        "GB"
-      ]
-    },
-    {
-      "slug": "491558-folk-qulited-boxy-gilet-wine",
-      "brandName": "Folk",
-      "name": "Qulited Boxy Gilet - Wine",
-      "previousLow": 139.04,
-      "bestPrice": 137.28,
-      "discountPct": 64,
-      "countries": [
-        "GB"
-      ]
-    },
-    {
-      "slug": "830225-folk-archive-jacket-bleached-denim",
-      "brandName": "Folk",
-      "name": "Archive Jacket - Bleached Denim",
-      "previousLow": 184.8,
-      "bestPrice": 183.04,
-      "discountPct": 64,
-      "countries": [
-        "GB"
-      ]
-    },
-    {
-      "slug": "703701-folk-chain-crew-indigo-mix",
-      "brandName": "Folk",
-      "name": "Chain Crew - Indigo Mix",
-      "previousLow": 161.92,
-      "bestPrice": 160.16,
-      "discountPct": 62,
-      "countries": [
-        "GB"
-      ]
-    },
-    {
-      "slug": "721294-latitid-iconico-2013-swimsuit-brick-red",
+      "slug": "216463-latitid-maretta-one-piece-swuimsuit-la-spiaggia",
       "brandName": "LATITID",
-      "name": "ICÓNICO 2013 SWIMSUIT | BRICK RED",
-      "previousLow": 104.3,
-      "bestPrice": 102.81,
+      "name": "MARETTA ONE-PIECE SWUIMSUIT | LA SPIAGGIA",
+      "previousLow": 125.16,
+      "bestPrice": 123.67,
       "discountPct": 62,
       "countries": [
         "PT"
       ]
     },
     {
-      "slug": "254221-filippa-k-fold-collar-blouse",
-      "brandName": "Filippa K",
-      "name": "Fold Collar Blouse",
-      "previousLow": 123,
-      "bestPrice": 122,
-      "discountPct": 60,
-      "countries": [
-        "CA"
-      ]
-    },
-    {
-      "slug": "724529-new-balance-new-balance-gator-run-cream",
-      "brandName": "New Balance",
-      "name": "New Balance Gator Run - Cream",
-      "previousLow": 71.76,
-      "bestPrice": 69,
-      "discountPct": 60,
+      "slug": "626607-faherty-stretch-terry-patch-pocket-pant-forest-olive",
+      "brandName": "Faherty",
+      "name": "Stretch Terry Patch Pocket Pant - Forest Olive",
+      "previousLow": 165.6,
+      "bestPrice": 95.22,
+      "discountPct": 61,
       "countries": [
         "US"
       ]
     },
     {
-      "slug": "677574-oliver-spencer-fisher-hat-rib-black",
-      "brandName": "Oliver Spencer",
-      "name": "Fisher Hat Rib Black",
-      "previousLow": 83,
-      "bestPrice": 82,
-      "discountPct": 58,
+      "slug": "360398-latitid-segreto-one-piece-swimsuit-velvet-bordeaux",
+      "brandName": "LATITID",
+      "name": "SEGRETO ONE-PIECE SWIMSUIT | VELVET BORDEAUX",
+      "previousLow": 125.16,
+      "bestPrice": 123.67,
+      "discountPct": 60,
       "countries": [
-        "CA",
-        "GB"
+        "PT"
+      ]
+    },
+    {
+      "slug": "463313-latitid-perla-one-piece-swuimsuit-la-spiaggia",
+      "brandName": "LATITID",
+      "name": "PERLA ONE-PIECE SWUIMSUIT | LA SPIAGGIA",
+      "previousLow": 125.16,
+      "bestPrice": 123.67,
+      "discountPct": 60,
+      "countries": [
+        "PT"
+      ]
+    },
+    {
+      "slug": "325269-latitid-the-getaway-one-piece-i-salty-white",
+      "brandName": "LATITID",
+      "name": "THE GETAWAY ONE-PIECE I SALTY WHITE",
+      "previousLow": 125.16,
+      "bestPrice": 123.67,
+      "discountPct": 60,
+      "countries": [
+        "PT"
+      ]
+    },
+    {
+      "slug": "398202-latitid-negroni-one-piece-swimsuit-pearl-white",
+      "brandName": "LATITID",
+      "name": "NEGRONI ONE-PIECE SWIMSUIT | PEARL WHITE",
+      "previousLow": 125.16,
+      "bestPrice": 123.67,
+      "discountPct": 60,
+      "countries": [
+        "PT"
       ]
     },
     {
       "slug": "423901-oliver-spencer-westbury-jacket-lowe-brown-stripe",
       "brandName": "Oliver Spencer",
       "name": "Westbury Jacket Lowe Brown Stripe",
-      "previousLow": 509,
-      "bestPrice": 507,
-      "discountPct": 57,
-      "countries": [
-        "CA",
-        "GB"
-      ]
-    },
-    {
-      "slug": "815896-oliver-spencer-hawes-v-neck-jumper-colvin-charcoal",
-      "brandName": "Oliver Spencer",
-      "name": "Hawes V Neck Jumper Colvin Charcoal",
-      "previousLow": 282,
-      "bestPrice": 280,
-      "discountPct": 57,
-      "countries": [
-        "CA",
-        "GB"
-      ]
-    },
-    {
-      "slug": "696176-oliver-spencer-crosby-coat-fink-beige",
-      "brandName": "Oliver Spencer",
-      "name": "Crosby Coat Fink Beige",
-      "previousLow": 531,
-      "bestPrice": 529,
+      "previousLow": 507,
+      "bestPrice": 506,
       "discountPct": 57,
       "countries": [
         "CA",
@@ -587,8 +327,8 @@
       "slug": "824648-oliver-spencer-westbury-jacket-fink-beige",
       "brandName": "Oliver Spencer",
       "name": "Westbury Jacket Fink Beige",
-      "previousLow": 526,
-      "bestPrice": 524,
+      "previousLow": 524,
+      "bestPrice": 523,
       "discountPct": 57,
       "countries": [
         "CA",
@@ -596,49 +336,190 @@
       ]
     },
     {
-      "slug": "552947-folk-worker-overshirt-denim-herringbone",
-      "brandName": "Folk",
-      "name": "Worker Overshirt - Denim Herringbone",
-      "previousLow": 161.92,
-      "bestPrice": 160.16,
-      "discountPct": 57,
-      "countries": [
-        "GB"
-      ]
-    },
-    {
-      "slug": "412234-oliver-spencer-hawes-v-neck-jumper-lunsford-houndstooth-multi",
+      "slug": "381867-oliver-spencer-lambeth-jacket-regent-charcoal",
       "brandName": "Oliver Spencer",
-      "name": "Hawes V Neck Jumper Lunsford Houndstooth Multi",
-      "previousLow": 338,
-      "bestPrice": 337,
-      "discountPct": 56,
+      "name": "Lambeth Jacket Regent Charcoal",
+      "previousLow": 492.8,
+      "bestPrice": 484,
+      "discountPct": 51,
       "countries": [
-        "CA",
         "GB"
       ]
     },
     {
-      "slug": "647031-new-balance-2010",
-      "brandName": "New Balance",
-      "name": "2010",
-      "previousLow": 142.97,
-      "bestPrice": 119.13,
-      "discountPct": 56,
+      "slug": "358939-wax-london-porto-ecru-and-blue-square-crochet-knitted-shirt",
+      "brandName": "Wax London",
+      "name": "Porto - Ecru And Blue Square Crochet Knitted Shirt",
+      "previousLow": 167.2,
+      "bestPrice": 139.04,
+      "discountPct": 50,
       "countries": [
-        "IT"
+        "GB"
       ]
     },
     {
-      "slug": "476342-oliver-spencer-tamworth-double-breasted-overcoat-panes-houndst",
+      "slug": "306478-wax-london-otto-light-blue-and-ecru-quilted-jacquard-overshirt",
+      "brandName": "Wax London",
+      "name": "Otto - Light Blue And Ecru Quilted Jacquard Overshirt",
+      "previousLow": 168.96,
+      "bestPrice": 167.2,
+      "discountPct": 50,
+      "countries": [
+        "GB"
+      ]
+    },
+    {
+      "slug": "432906-oliver-spencer-westbury-jacket-taplin-brown",
       "brandName": "Oliver Spencer",
-      "name": "Tamworth Double Breasted Overcoat Panes Houndstooth Charcoal",
-      "previousLow": 617,
-      "bestPrice": 614,
-      "discountPct": 55,
+      "name": "Westbury Jacket Taplin Brown",
+      "previousLow": 580.8,
+      "bestPrice": 572,
+      "discountPct": 50,
       "countries": [
-        "CA",
         "GB"
+      ]
+    },
+    {
+      "slug": "594798-oliver-spencer-westbury-jacket-richards-charcoal",
+      "brandName": "Oliver Spencer",
+      "name": "Westbury Jacket Richards Charcoal",
+      "previousLow": 580.8,
+      "bestPrice": 572,
+      "discountPct": 50,
+      "countries": [
+        "GB"
+      ]
+    },
+    {
+      "slug": "615538-oliver-spencer-westbury-jacket-killick-dark-multi",
+      "brandName": "Oliver Spencer",
+      "name": "Westbury Jacket Killick Dark Multi",
+      "previousLow": 580.8,
+      "bestPrice": 572,
+      "discountPct": 50,
+      "countries": [
+        "GB"
+      ]
+    },
+    {
+      "slug": "523583-oliver-spencer-westbury-jacket-doherty-black",
+      "brandName": "Oliver Spencer",
+      "name": "Westbury Jacket Doherty Black",
+      "previousLow": 580.8,
+      "bestPrice": 572,
+      "discountPct": 50,
+      "countries": [
+        "GB"
+      ]
+    },
+    {
+      "slug": "288643-oliver-spencer-big-coat-pino-khaki",
+      "brandName": "Oliver Spencer",
+      "name": "Big Coat Pino Khaki",
+      "previousLow": 624.8,
+      "bestPrice": 616,
+      "discountPct": 50,
+      "countries": [
+        "GB"
+      ]
+    },
+    {
+      "slug": "623954-oliver-spencer-big-coat-pino-brown",
+      "brandName": "Oliver Spencer",
+      "name": "Big Coat Pino Brown",
+      "previousLow": 624.8,
+      "bestPrice": 616,
+      "discountPct": 50,
+      "countries": [
+        "GB"
+      ]
+    },
+    {
+      "slug": "818515-oliver-spencer-lambeth-jacket-feldon-khaki",
+      "brandName": "Oliver Spencer",
+      "name": "Lambeth Jacket Feldon Khaki",
+      "previousLow": 492.8,
+      "bestPrice": 484,
+      "discountPct": 50,
+      "countries": [
+        "GB"
+      ]
+    },
+    {
+      "slug": "531643-oliver-spencer-finsbury-jacket-claydon-navy",
+      "brandName": "Oliver Spencer",
+      "name": "Finsbury Jacket Claydon Navy",
+      "previousLow": 580.8,
+      "bestPrice": 572,
+      "discountPct": 50,
+      "countries": [
+        "GB"
+      ]
+    },
+    {
+      "slug": "573319-oliver-spencer-albion-coat-mosedale-navy",
+      "brandName": "Oliver Spencer",
+      "name": "Albion Coat Mosedale Navy",
+      "previousLow": 624.8,
+      "bestPrice": 616,
+      "discountPct": 50,
+      "countries": [
+        "GB"
+      ]
+    },
+    {
+      "slug": "334605-oliver-spencer-treviscoe-shirt-hudson-cord-green",
+      "brandName": "Oliver Spencer",
+      "name": "Treviscoe Shirt Hudson Cord Green",
+      "previousLow": 220,
+      "bestPrice": 211.2,
+      "discountPct": 50,
+      "countries": [
+        "GB"
+      ]
+    },
+    {
+      "slug": "470523-oliver-spencer-norton-jacket-hudson-cord-tan",
+      "brandName": "Oliver Spencer",
+      "name": "Norton Jacket Hudson Cord Tan",
+      "previousLow": 431.2,
+      "bestPrice": 422.4,
+      "discountPct": 50,
+      "countries": [
+        "GB"
+      ]
+    },
+    {
+      "slug": "896954-oliver-spencer-treviscoe-shirt-warland-green-multi",
+      "brandName": "Oliver Spencer",
+      "name": "Treviscoe Shirt Warland Green Multi",
+      "previousLow": 220,
+      "bestPrice": 211.2,
+      "discountPct": 50,
+      "countries": [
+        "GB"
+      ]
+    },
+    {
+      "slug": "334355-wales-bonner-men-s-kamala-leather-jacket-rooibos-ua26le05-le01",
+      "brandName": "Wales Bonner",
+      "name": "Men's Kamala Leather Jacket Rooibos UA26LE05-LE01-330",
+      "previousLow": 1047,
+      "bestPrice": 1046,
+      "discountPct": 50,
+      "countries": [
+        "CA"
+      ]
+    },
+    {
+      "slug": "818826-junya-watanabe-men-s-junya-watanabe-x-new-manual-custom-patchw",
+      "brandName": "Junya Watanabe",
+      "name": "Men's Junya Watanabe x New Manual Custom Patchwork Denim Pants Indigo Mix WR-P907-100",
+      "previousLow": 683,
+      "bestPrice": 682,
+      "discountPct": 50,
+      "countries": [
+        "CA"
       ]
     }
   ]
